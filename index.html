@@ -136,12 +136,12 @@ img{border:0}
 @media (hover:hover){.card-kakao:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(20,23,26,.22)}}
 
 /* ── single full-width quick button : 4쪽 화보형 PDF 무료 저장 ── */
-.quick{display:block;margin-top:10px;border:1px solid #423A24;border-radius:8px;background:#14171A;overflow:hidden}
-.quick-link{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-size:13px;font-weight:700;letter-spacing:-.01em;color:#FFFFFF;text-decoration:none;line-height:1;white-space:nowrap}
-.quick-link .q-k{font-family:var(--disp);font-style:italic;font-weight:700;font-size:12.5px;color:#DFB454;letter-spacing:.01em}
-.quick-link .q-a{font-size:12.5px;color:#FFFFFF}
-.quick-link:active{background:#22272C}
-@media (hover:hover){.quick-link:hover{background:#1C2126}}
+.quick{display:block;margin-top:10px;border:1px solid var(--hair);border-radius:8px;background:var(--card);overflow:hidden}
+.quick-link{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;line-height:1;white-space:nowrap}
+.quick-link .q-k{font-family:var(--disp);font-style:italic;font-weight:700;font-size:12.5px;color:var(--ox);letter-spacing:.01em}
+.quick-link .q-a{font-size:12.5px;color:var(--mute)}
+.quick-link:active{background:var(--tint)}
+@media (hover:hover){.quick-link:hover{background:var(--tint)}}
 
 /* ── links 03 — 05 ─────────────────────────────────────────── */
 .sec{padding:24px 16px 0}
@@ -216,6 +216,13 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 .toast{margin:10px 0 0;min-height:17px;font-size:12px;font-weight:400;color:var(--ink);letter-spacing:-.01em;text-align:center;line-height:1.55}
 .closeBtn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:1px solid var(--hair);background:var(--card);border-radius:6px;font-weight:700;font-size:13px;letter-spacing:-.01em;margin-top:8px;color:var(--ink)}
 .closeBtn:active{transform:translateY(1px)}
+
+/* ── 01 red CTA + PDF quick button : 3.6s diagonal shimmer (keyframes matched to 8tongolf-check) ── */
+@keyframes shimmer{0%{transform:translateX(-280%) skewX(-18deg)}42%,100%{transform:translateX(620%) skewX(-18deg)}}
+.ccta,.quick-link{position:relative;overflow:hidden}
+.ccta::after,.quick-link::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:24%;pointer-events:none;background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.48) 50%,transparent 100%);transform:translateX(-280%) skewX(-18deg);animation:shimmer 3.6s ease-in-out infinite}
+.quick-link::after{background:linear-gradient(100deg,transparent 0%,rgba(212,167,44,.22) 32%,rgba(255,255,255,.65) 50%,rgba(212,167,44,.22) 68%,transparent 100%);animation-delay:.9s}
+@media (prefers-reduced-motion:reduce){.ccta::after,.quick-link::after{animation:none}}
 
 </style>
 </head>
