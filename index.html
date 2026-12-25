@@ -501,15 +501,49 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   });
 })();
 </script>
+<style id="editorial-card-system-20261226">
+
+/* ══ 2026-12-26 8TONGOLF Editorial Card 01 design system — bio (LOCAL PREVIEW) ══ */
+/* masthead : matte-black editorial banner + crimson/gold double rule (2026-12-26 IMG_6930, no profile face) */
+.mast{background-color:#14171A !important;background-image:linear-gradient(to bottom,#8F1216 0 4px,#D4A72C 4px 6px) !important;background-repeat:no-repeat !important;background-size:100% 6px !important;background-position:bottom !important;border-top:0 !important;border-bottom:0 !important;display:block !important;height:auto !important;position:relative}
+.mast .ribbon{display:flex;align-items:center;gap:8px;height:auto;min-height:46px;background:transparent !important;padding:8px 16px 6px;line-height:1;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.14)}
+.mast .ribbon .rb1{display:inline-flex;align-items:center;flex:0 0 auto}
+.mast .ribbon .rb1::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#D4A72C;margin-left:10px}
+.mast .ribbon .rb-wm{display:block;height:19px;width:auto;object-fit:contain}
+.mast .ribbon .rb2{flex:0 1 auto;min-width:0;color:#FEFDE1 !important;font-weight:800;font-size:14px;letter-spacing:-.01em;white-space:normal;word-break:keep-all;line-height:1.15}
+.mast .mast-sub{display:flex !important;justify-content:space-between;align-items:center;gap:8px;position:relative;height:auto !important;min-height:26px;padding:4px 16px 8px;background:transparent !important;border-bottom:0 !important;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#E3BD5B;line-height:1.2}
+.mast .mast-sub::after{display:none !important}
+.mast .mast-sub .ms-r{color:#C9CDD0;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+/* footer — keep the approved bio footer exactly; only add the Card 01 crimson+gold top rule */
+.foot{background-color:var(--ink) !important;background-image:linear-gradient(to bottom,#8F1216 0 4px,#D4A72C 4px 6px,transparent 6px) !important;background-repeat:no-repeat !important;background-size:100% 6px !important;background-position:top !important}
+/* small editorial tokens */
+.tabred{border-radius:4px}
+.kline{background:var(--hair)}
+.cover-deck{border-left-color:var(--bronze)}
+@media (min-width:960px){
+  .mast .ribbon{min-height:clamp(44px,3.4vw,62px);padding:7px var(--px) 6px}
+  .mast .ribbon .rb-wm{height:clamp(19px,1.5vw,28px)}
+  .mast .ribbon .rb2{font-size:clamp(15px,1.15vw,22px)}
+  .mast .mast-sub{min-height:clamp(24px,1.8vw,32px);padding:4px var(--px) 8px;font-size:clamp(10.5px,.8vw,14px)}
+  /* hero-top : sits on the right side of the black ribbon (same layout budget as before) */
+  .hero-top{position:absolute !important;top:0;right:var(--px);height:clamp(44px,3.4vw,62px) !important;display:flex;align-items:flex-end;padding:0 0 9px;border-bottom:0 !important;z-index:4}
+  .hero-top .h-no{color:#FEFDE1}
+  .hero-top .h-lab{color:rgba(254,253,225,.86)}
+  .hero-top .h-right{color:#FEFDE1;border-left:1px solid rgba(254,253,225,.45)}
+}
+
+</style>
 </head>
 <body>
 <main class="app">
 
-  <!-- masthead : deep-red ribbon + light cream header (compact) -->
+  <!-- masthead : matte-black editorial banner + crimson/gold double rule (IMG_6930, no circular face) -->
   <header class="mast">
-    <div class="mast-lock">
-      <img class="logo" src="assets/logo_wordmark_black.png" width="2400" height="243" alt="원플레인 스윙은 8TONGOLF 공식 로고">
+    <div class="ribbon">
+      <span class="rb1"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></span>
+      <span class="rb2">원플레인 스윙 공식 프로필</span>
     </div>
+    <div class="mast-sub"><span>SWING FUNDAMENTALS · VOL. 01</span><span class="ms-r">원플레인 스윙 교습 · 서울 논현</span></div>
   </header>
 
   <!-- 01 self check (flipped to top, CTA inside first 390x844) -->
