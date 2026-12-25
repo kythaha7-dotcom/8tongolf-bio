@@ -1,0 +1,20 @@
+{
+ "name": "8TONGOLF · 원플레인 스윙 공식 프로필",
+ "short_name": "8TONGOLF",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#FAF6EC",
+ "theme_color": "#8F1216",
+ "icons": [
+  {
+   "src": "assets/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/mark_oneplane.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
