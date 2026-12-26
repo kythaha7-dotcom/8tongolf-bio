@@ -735,7 +735,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 
   <!-- 02 kakao 1:1 lesson : charcoal card + tour-gold border trace + silk sweep -->
   <section class="lesson" aria-labelledby="lessonTitle">
-    <a class="card-kakao" href="https://open.kakao.com/o/sTO6vx6e" target="_blank" rel="noopener">
+    <a class="card-kakao" href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener">
       <span class="numbox kbox">02</span>
       <span class="ktxt">
         <span class="klab">PRIVATE LESSON</span>
@@ -953,7 +953,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     var href = el.getAttribute('href') || '';
     if(!href) return;
     var loc = el.classList.contains('soc') ? 'social_grid' : 'main_card';
-    if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'bio', loc: loc });
+    if(href.indexOf('pf.kakao.com') > -1) ev('lesson_kakao', { page: 'bio', loc: loc });
     else if(href.indexOf('8tongolf-check') > -1 || href.indexOf('8tongolf.com/check') > -1 || href.indexOf('/check/') === 0) ev('self_check', { page: 'bio', loc: loc === 'main_card' && el.id === 'resumeCheck' ? 'resume_banner' : loc });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'bio', loc: loc });
     else if(href.indexOf('smartstore.naver.com') > -1) ev('smartstore', { page: 'bio', loc: loc });
