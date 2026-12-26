@@ -582,6 +582,99 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   .foot-legal{font-size:clamp(11px,.78vw,13px);min-height:30px}
 }
 </style>
+<style id="pc-fit-0scroll-20261227">
+/* ══ 2026-12-27 PC 0-scroll fit (hub) · min-width:960px 전용 — 모바일 ≤959px 무변경 ══ */
+@media (min-width:960px){
+  .app{
+    --pc-mast: clamp(44px, 6.2dvh, 66px);
+    --pc-foot: clamp(54px, 7.6dvh, 76px);
+    --pc-fgap: clamp(6px, 1dvh, 12px);
+    --pc-colw: calc((100dvh - var(--pc-mast) - var(--pc-foot) - var(--pc-fgap) - 19.6vw - 34px) * 1.2056 + 14px + var(--px));
+    grid-template-columns: minmax(0, min(calc(47% - .47 * var(--gap)), var(--pc-colw))) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    min-height: 100dvh;
+  }
+  .mast{height: var(--pc-mast) !important; min-height: 0 !important;}
+  .mast .ribbon{min-height: 0 !important; height: 100% !important; padding: 0 var(--px) !important;}
+  .mast .ribbon .rb-wm{height: clamp(17px, 2.4dvh, 28px) !important;}
+
+  /* 좌 컬럼 : 헤드라인 + 비교 사진 카드 */
+  .hero{padding: clamp(2px, .6dvh, 8px) 0 0;}
+  .cover-h1{font-size: clamp(26px, 2.62vw, 50px);}
+  .cover-deck{margin-top: clamp(4px, .8dvh, 10px); font-size: clamp(12.5px, .98vw, 18px); line-height: 1.42;}
+  .check-card{margin-top: clamp(6px, 1dvh, 12px);}
+  .fig-tabs{height: clamp(24px, 3dvh, 38px);}
+  .fig-tab{font-size: clamp(12.5px, .95vw, 18px);}
+  .check-body{padding: clamp(6px, .8dvh, 12px) clamp(14px, 1.4vw, 28px) 0;}
+  .ctitle{font-size: clamp(16px, 1.3vw, 25px);}
+  .ccta{height: clamp(42px, 5.2dvh, 66px); margin: clamp(6px, .9dvh, 12px) clamp(12px, 1.25vw, 24px) 0; font-size: clamp(16px, 1.3vw, 26px);}
+  .cgo{width: clamp(30px, 3.8dvh, 50px); height: clamp(30px, 3.8dvh, 50px);}
+  .cmeta{margin-top: 0; padding: clamp(4px, .6dvh, 8px) 14px clamp(6px, .8dvh, 12px); font-size: clamp(11px, .82vw, 15px); line-height: 1.35;}
+
+  /* 우 컬럼 : 소개 · 1:1 레슨 · 링크 · 팔로우 */
+  .intro{padding: clamp(4px, 1dvh, 14px) 0 clamp(4px, .8dvh, 10px);}
+  .tagline{font-size: clamp(12px, .95vw, 17px); line-height: 1.4;}
+  .philo{font-size: clamp(14px, 1.05vw, 20px); margin-top: 3px; line-height: 1.38;}
+  .loc{font-size: clamp(11px, .8vw, 15px); margin-top: 4px;}
+  .lesson{padding: clamp(6px, 1.05dvh, 16px) 0 0;}
+  .card-kakao{padding: clamp(7px, .9dvh, 14px) clamp(10px, 1vw, 18px); gap: clamp(8px, .8vw, 14px);}
+  .card-kakao .kbox{width: clamp(28px, 3.7dvh, 48px); height: clamp(28px, 3.7dvh, 48px); font-size: clamp(11px, .95vw, 18px);}
+  .klab{font-size: clamp(8.5px, .6vw, 12px);}
+  .ktitle{font-size: clamp(15px, 1.2vw, 23px); margin-top: 2px;}
+  .ksub{font-size: clamp(10.5px, .8vw, 15px); margin-top: 2px; line-height: 1.35;}
+  .kgo{width: clamp(30px, 4dvh, 52px); height: clamp(30px, 4dvh, 52px); font-size: clamp(14px, 1.1vw, 22px);}
+  .quick{margin-top: clamp(5px, .8dvh, 10px);}
+  .quick-link{height: clamp(32px, 4.4dvh, 52px); font-size: clamp(12px, .9vw, 17px);}
+
+  .sec{padding: clamp(6px, 1.15dvh, 16px) 0 0;}
+  .sec-rule{margin: 0 0 clamp(4px, .7dvh, 10px);}
+  .tabred{font-size: clamp(8.5px, .62vw, 11px); padding: 4px 7px 3px;}
+  .kright{font-size: clamp(9px, .66vw, 12px);}
+  .sec-h2{font-size: clamp(16px, 1.42vw, 26px); margin-top: 3px; line-height: 1.2;}
+  .links{margin-top: clamp(5px, .8dvh, 10px); gap: clamp(4px, .65dvh, 10px);}
+  .link{padding: clamp(5px, .65dvh, 10px) clamp(8px, .7vw, 12px) clamp(5px, .65dvh, 10px) clamp(10px, .9vw, 16px); gap: clamp(8px, .7vw, 12px);}
+  .link .numbox{width: clamp(24px, 3.1dvh, 40px); height: clamp(24px, 3.1dvh, 40px); font-size: clamp(12px, .95vw, 18px);}
+  .lab{font-size: clamp(8.5px, .6vw, 12px);}
+  .mbadge{height: 16px; padding: 0 6px; font-size: 8px;}
+  .ltitle{font-size: clamp(13px, 1vw, 19px); margin-top: 1px; line-height: 1.3;}
+  .lsub{font-size: clamp(10.5px, .76vw, 14px); margin-top: 1px; line-height: 1.4;}
+  .go{width: clamp(24px, 3.1dvh, 40px); height: clamp(24px, 3.1dvh, 40px); font-size: clamp(13px, 1vw, 20px);}
+
+  .follow{margin-top: clamp(6px, 1dvh, 14px);}
+  .follow-rule{margin: 0 0 clamp(4px, .7dvh, 10px);}
+  .socials{margin-top: clamp(5px, .7dvh, 10px); gap: clamp(5px, .5vw, 10px);}
+  .soc{height: clamp(34px, 5dvh, 56px); gap: 3px;}
+  .soc svg{width: clamp(14px, 1.1vw, 20px); height: clamp(14px, 1.1vw, 20px);}
+  .soc span{font-size: clamp(8px, .6vw, 11px);}
+  .soc-go{width: 15px; height: 15px; font-size: 7px;}
+  @container sidecol (min-width:620px){
+    .links{gap: clamp(4px, .65dvh, 10px);}
+    .link{min-height: clamp(44px, 6.6dvh, 72px);}
+  }
+
+  /* 푸터 : 2줄 슬림 매트 블랙 밴드 (문구·링크 전부 유지) */
+  .foot{
+    margin-top: var(--pc-fgap) !important;
+    height: var(--pc-foot);
+    padding: 0 var(--px) !important;
+    display: grid;
+    grid-template-columns: auto auto auto auto auto;
+    grid-template-areas: "brand tag line meta legal" "brand copy copy copy copy";
+    column-gap: clamp(10px, 1.1vw, 20px);
+    row-gap: 1px;
+    align-content: center;
+    align-items: center;
+  }
+  .foot-brand{grid-area: brand; align-items: center;}
+  .foot-logo{height: clamp(18px, 2.5dvh, 26px);}
+  .foot-tag{grid-area: tag; margin: 0 !important; font-size: clamp(8.5px, .62vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  .foot-line{grid-area: line; margin: 0 !important; font-size: clamp(10.5px, .78vw, 13px) !important; line-height: 1.3 !important; white-space: nowrap;}
+  .foot-meta{grid-area: meta; margin: 0 !important; padding: 0 !important; border-top: 0 !important; font-size: clamp(8.5px, .62vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  .foot-copy{grid-area: copy; margin: 0 !important; font-size: clamp(8.5px, .6vw, 11px) !important; letter-spacing: .03em; line-height: 1.25 !important; justify-self: end;}
+  .foot-legal{grid-area: legal; margin: 0 !important; min-height: 0 !important; font-size: clamp(10px, .72vw, 12.5px) !important; line-height: 1.25 !important; justify-self: end;}
+}
+</style>
+
 </head>
 <body>
 <main class="app">

@@ -1720,6 +1720,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
 
     <!-- ══════════ INTRO ══════════ -->
     <section class="screen" id="screen-intro" aria-labelledby="coverH1">
+      <div class="dwrap i-ltop">
       <div class="kicker"><span class="chip">ONE PLANE vs. TWO PLANE</span><span class="kline"></span><span class="kright">6-STEP SELF CHECK</span></div>
       <div id="studioBanner" class="studio-banner" hidden>
         <span class="sb-pill">8TONGOLF STUDIO CHECK MODE</span>
@@ -1737,8 +1738,10 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       <p class="cover-deck">Find which swing fundamentals match your feel: compare the two swings at each step and tap the closer one in <mark>8 seconds</mark>. It is not about which is better; each step simply follows its own condition.</p>
 
       <p class="start-sub">No sign-up · 8-second check · result right after step 6</p>
-      <p style="margin:6px 0 9px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#3A3F43;line-height:1.45;word-break:keep-all;">Made and shared so every golfer can find their own swing<br>Concept & analysis <strong style="color:#14171A;">Coach Yuntaek Kim</strong> · <strong style="color:#8F1216;">8TONGOLF</strong> (@8tongolf)</p>
+      <p class="credit-line" style="margin:6px 0 9px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#3A3F43;line-height:1.45;word-break:keep-all;">Made and shared so every golfer can find their own swing<br>Concept & analysis <strong style="color:#14171A;">Coach Yuntaek Kim</strong> · <strong style="color:#8F1216;">8TONGOLF</strong> (@8tongolf)</p>
 
+      </div>
+      <div class="dwrap i-lfig">
       <figure class="hero-fig">
         <div class="fig-tabs">
           <span class="fig-tab one"><img class="mark" src="../assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span><b>One</b> plane</span></span>
@@ -1749,6 +1752,8 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
         </div>
         <figcaption class="fig-cap"><b>The same swing, opposite conditions.</b> Left <b>No. 1 One Plane</b> · Right <b>No. 2 Two Plane</b> · the same moment side by side at every step.</figcaption>
       </figure>
+      </div>
+      <div class="dwrap i-ract">
       <div style="margin:14px 0 6px;padding:7px 10px;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:6px;box-shadow:0 2px 12px rgba(20,23,26,.06);font-size:13px;font-weight:900;color:#8F1216;text-align:center;">Open for now · will move to paid membership later</div>
       <div class="mode-guide" id="modeGuide"><span class="mg-badge">Pick 1 check method below</span></div>
       <div class="mode-toggle" id="modeToggle" role="radiogroup" aria-label="Choose how to check">
@@ -1790,7 +1795,9 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
         <li><b>03</b><span>Send the result to a friend on Kakao: <strong>“Are you One plane or Two plane?”</strong></span></li>
       </ol>
 
-      <footer class="site-foot foot">
+      
+      </div>
+<footer class="site-foot foot">
         <div class="foot-main">
           <div class="foot-brand"><img class="foot-logo" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></div>
           <div class="foot-tag">ONE PLANE SWING SPECIALIST</div>
@@ -3933,7 +3940,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     cardShareFile = null;
     var canShare = false;
     try {
-      if (navigator.canShare && window.File) {
+      if (IS_MOBILE_SHARE && navigator.canShare && window.File) {
         var file = dataUrlToPngFile(dataUrl, filename);
         if (navigator.canShare({ files: [file] })) { cardShareFile = file; canShare = true; }
       }
@@ -3992,6 +3999,8 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   var rpModalWhich = 1, rpModalDataUrl = "", rpModalFileName = RESULT_PHOTO_NAME;
   var UA_STR = navigator.userAgent || "";
   var IS_IOS_UA = /iPhone|iPad|iPod/i.test(UA_STR) || (/Macintosh/i.test(UA_STR) && (navigator.maxTouchPoints || 0) > 1);
+  /* 2026-12-27: file share sheet (Web Share files) on mobile only. macOS/Windows desktop Safari returns canShare(files)=true, so skip share and use <a download> */
+  var IS_MOBILE_SHARE = IS_IOS_UA || /Android/i.test(navigator.userAgent || "");
 
    
   var PRACTICE_PLANE = {
@@ -5662,6 +5671,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   }
 
   function canShareResultPhoto(file) {
+    if (!IS_MOBILE_SHARE) return false;   /* 2026-12-27: never use the share sheet on desktop (Mac/Windows) → <a download> */
     try { return !!(navigator.canShare && navigator.share && file && navigator.canShare({ files: [file] })); }
     catch (e) { return false; }
   }
@@ -5732,6 +5742,11 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     var fname = which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
     if (IN_APP || IS_IOS_UA) { openResultPhotoModal(dataUrl, d, which); return; }
     try {
+      if (downloadDataUrlAsFile(dataUrl, fname)) {
+        toast("Saved!");
+        gaEv("result_image_download", { page: "en", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1" });
+        return;
+      }
       var a = document.createElement("a");
       a.href = dataUrl; a.download = fname; a.rel = "noopener";
       a.style.display = "none";
@@ -5779,7 +5794,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       try { f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f2 = null; }
        
       try {
-        if (f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })) {
+        if (IS_MOBILE_SHARE && f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })) {
           var p = navigator.share({ files: [f1, f2], title: "8TONGOLF swing check result card" });
           if (p && p.then) {
             p.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e) {} },
@@ -5797,7 +5812,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
           if (IN_APP || !ok1 || !ok2) toast("If it doesn’t scroll, press and hold each card to save");
           else toast("Both photos saved!");
         }, 650);
-      }, 450);
+      }, 300);
       try { gaEv("result_image_download", { page: "en", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e) {}
     };
     var cached1 = resultPhotoDataUrl, cached2 = resultPhoto2DataUrl;
@@ -8639,5 +8654,126 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
 })();
 
 </script>
+<style id="pc-fit-0scroll-20261227">
+/* ══ 2026-12-27 PC 0-scroll fit (check/en · 8tongolf.com/check/en/) · min-width:960px 전용 — 모바일 ≤959px 무변경 ══ */
+.dwrap{display:contents}
+@media (min-width:960px){
+  :root{
+    --px: clamp(24px, 4vw, 72px);
+    --gap: clamp(24px, 3vw, 48px);
+    --pc-mast: clamp(44px, 6.2dvh, 66px);
+    --pc-foot: clamp(78px, 9.4dvh, 96px);
+    --pc-fgap: clamp(6px, 1dvh, 12px);
+    --pc-mpad: clamp(6px, 1dvh, 14px);
+  }
+  body.on-intro .app{max-width:none; width:100%; border-left:0; border-right:0;}
+  body.on-intro .main{padding: var(--pc-mpad) var(--px) 0;}
+  .mast{height: var(--pc-mast) !important; min-height: 0 !important;}
+  .ribbon{min-height: 0 !important; height: 100% !important; padding: 0 var(--px) !important;}
+  .ribbon .rb1 .rb-wm{height: clamp(17px, 2.4dvh, 28px) !important;}
+  .ribbon .ribbon-lang{min-height: 30px !important;}
+
+  /* ── INTRO (EN) ─────────────────────────────────────────── */
+  #screen-intro{
+    --pc-icolw: calc((100dvh - var(--pc-mast) - var(--pc-mpad) - var(--pc-foot) - var(--pc-fgap) - 20.4vw - 46px) * 1.2056 + 14px);
+    display: grid;
+    grid-template-columns: minmax(0, min(calc(52% - .52 * var(--gap)), var(--pc-icolw))) minmax(0, 1fr);
+    grid-template-areas: "lt act" "lf act" "foot foot";
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--gap);
+    min-height: calc(100dvh - var(--pc-mast) - var(--pc-mpad));
+  }
+  #screen-intro > .dwrap{display: block; min-width:0;}
+  #screen-intro > .i-ltop{grid-area: lt; min-width:0;}
+  #screen-intro > .i-lfig{grid-area: lf; min-width:0;}
+  #screen-intro > .i-ract{
+    grid-area: act; align-self: stretch; min-width:0;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: clamp(6px, 1.2dvh, 14px);
+  }
+  #screen-intro > .site-foot{grid-area: foot; align-self: end;}
+
+  #screen-intro .kicker .chip{font-size: clamp(10px, .72vw, 13px); padding: 4px 8px 3px;}
+  #screen-intro .kicker .kright{font-size: clamp(9.5px, .7vw, 13px);}
+  #screen-intro .cover-h1{font-size: clamp(26px, 2.5vw, 48px); line-height: 1.04; margin-top: clamp(5px, .9dvh, 12px);}
+  #screen-intro .cover-deck{font-size: clamp(12px, .92vw, 17px); line-height: 1.4; margin-top: clamp(4px, .7dvh, 9px);}
+  #screen-intro .start-sub{font-size: clamp(11px, .82vw, 15px); margin-top: clamp(4px, .8dvh, 10px);}
+  #screen-intro .credit-line{font-size: clamp(9.5px, .7vw, 12px) !important; margin: clamp(2px, .5dvh, 6px) 0 0 !important; line-height: 1.28 !important;}
+
+  #screen-intro .hero-fig{margin-top: clamp(4px, .8dvh, 10px);}
+  #screen-intro .fig-tabs{height: clamp(26px, 3.4dvh, 42px);}
+  #screen-intro .fig-tab{font-size: clamp(12px, .92vw, 17px);}
+  #screen-intro .fig-tab .mark{width: clamp(18px, 2.4dvh, 28px); height: clamp(18px, 2.4dvh, 28px);}
+  #screen-intro .fig-shot img{width: 100%; height: auto; aspect-ratio: 938 / 778; object-fit: cover; display: block;}
+  #screen-intro .fig-cap{font-size: clamp(10.5px, .74vw, 13px); margin-top: clamp(2px, .5dvh, 6px); line-height: 1.3;}
+
+  #screen-intro .i-ract > div[style]{margin: 0 !important; padding: clamp(4px, .6dvh, 8px) 10px !important; font-size: clamp(10.5px, .8vw, 13px) !important;}
+  #screen-intro .mode-guide{margin: 0 0 clamp(4px, .8dvh, 10px); font-size: clamp(11px, .82vw, 14px);}
+  #screen-intro .mode-guide .mg-badge{font-size: clamp(12px, .95vw, 16px); padding: 6px 14px 5px;}
+  #screen-intro .mode-toggle{gap: clamp(6px, .7vw, 12px);}
+  #screen-intro .mode-opt{padding: clamp(9px, 1.5dvh, 20px) clamp(10px, 1vw, 18px) clamp(10px, 1.6dvh, 22px); min-height: clamp(76px, 16dvh, 156px);}
+  #screen-intro .mode-opt .mo-t{font-size: clamp(15px, 1.25vw, 22px);}
+  #screen-intro .mode-opt .mo-s{font-size: clamp(10.5px, .85vw, 15px);}
+  #screen-intro .mode-note{margin: clamp(6px, 1dvh, 14px) 0 0; font-size: clamp(12.5px, .92vw, 16px);}
+  #screen-intro #startBtn{
+    margin: 0 !important;
+    min-height: clamp(60px, 11dvh, 110px); font-size: clamp(18px, 1.5vw, 28px); border-radius: 10px;
+  }
+  #screen-intro .how{margin-top: 0; margin-bottom: 0;}
+  #screen-intro .how li{font-size: clamp(13px, 1vw, 18px); padding: clamp(9px, 1.6dvh, 20px) 0;}
+
+  /* ── EN intro 전용 슬림 매트 블랙 푸터 (문구·링크·QR 전부 유지) ── */
+  #screen-intro > .site-foot{
+    margin-top: var(--pc-fgap) !important;
+    padding: clamp(5px, .8dvh, 9px) var(--px) !important;
+    display: grid !important;
+    grid-template-columns: auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:
+      "brand tag   line  legal qr"
+      "brand links copy  meta  qr"
+      "fine  fine  fine  fine  qr"
+      "cred  cred  cred  cred  qr";
+    column-gap: clamp(8px, .9vw, 16px);
+    row-gap: 0;
+    align-items: center;
+    align-content: center;
+    min-height: var(--pc-foot);
+  }
+  #screen-intro > .site-foot .foot-brand{grid-area: brand; align-items: center;}
+  #screen-intro > .site-foot .foot-logo{height: clamp(17px, 2.3dvh, 24px);}
+  #screen-intro > .site-foot .foot-tag{grid-area: tag; margin: 0 !important; font-size: clamp(8px, .58vw, 10.5px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  #screen-intro > .site-foot .foot-line{grid-area: line; margin: 0 !important; font-size: clamp(9.5px, .68vw, 12px) !important; line-height: 1.3 !important; white-space: nowrap;}
+  #screen-intro > .site-foot .foot-meta{grid-area: meta; margin: 0 !important; padding: 0 !important; border-top: 0 !important; font-size: clamp(8px, .58vw, 10.5px) !important; line-height: 1.2 !important; white-space: normal; text-align: right;}
+  #screen-intro > .site-foot .foot-links{grid-area: links; margin: 0 !important; gap: 0 10px; flex-wrap: nowrap; white-space: nowrap;}
+  #screen-intro > .site-foot .foot-links a{min-height: 0 !important; font-size: clamp(9.5px, .68vw, 12px) !important; line-height: 1.25 !important;}
+  #screen-intro > .site-foot .foot-copy{grid-area: copy; margin: 0 !important; font-size: clamp(8px, .58vw, 10.5px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  #screen-intro > .site-foot .foot-legal{grid-area: legal; margin: 0 !important; min-height: 0 !important; font-size: clamp(9.5px, .68vw, 12px) !important; line-height: 1.25 !important; justify-self: end; align-self: center;}
+  #screen-intro > .site-foot .foot-credit{grid-area: cred; margin: 0 !important; font-size: clamp(8px, .58vw, 10.5px) !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+  #screen-intro > .site-foot .fine{grid-area: fine; margin: 0 !important; font-size: clamp(8px, .58vw, 10.5px) !important; line-height: 1.26 !important;}
+  #screen-intro > .site-foot .foot-qr{grid-area: qr; align-self: center; justify-self: end; gap: 2px; padding-top: 0;}
+  #screen-intro > .site-foot .foot-qr-card{width: clamp(48px, 6.6dvh, 62px); height: clamp(48px, 6.6dvh, 62px); padding: 3px;}
+  #screen-intro > .site-foot .foot-qr-cap{font-size: 8px !important; line-height: 1.1 !important;}
+  /* 960~1279px 좁은 데스크톱 : 푸터 5열이 좁아져 1fr 열이 0으로 무너지지 않게 3열 스택형으로 */
+  @media (min-width:960px) and (max-width:1279px){
+    #screen-intro > .site-foot{
+      grid-template-columns: auto auto auto auto auto;
+      grid-template-areas:
+        "brand tag   meta  legal qr"
+        "brand line  copy  .     qr"
+        "links links links .     qr"
+        "fine  fine  fine  fine  qr"
+        "cred  cred  cred  cred  qr";
+    }
+  }
+
+}
+</style>
+
+
+
+
+
+
+
 </body>
 </html>

@@ -2084,6 +2084,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   html[lang="en"] #resHero .res-hero-r .spot-half .spot-pl{max-width:calc(100% - 6px) !important;font-size:7.6px !important}
 }
 </style>
+
 </head>
 <body>
 <div class="app" id="app">
@@ -4362,7 +4363,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     cardShareFile = null;
     var canShare = false;
     try {
-      if (navigator.canShare && window.File) {
+      if (IS_MOBILE_SHARE && navigator.canShare && window.File) {
         var file = dataUrlToPngFile(dataUrl, filename);
         if (navigator.canShare({ files: [file] })) { cardShareFile = file; canShare = true; }
       }
@@ -4424,6 +4425,8 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   var rpModalWhich = 1, rpModalDataUrl = "", rpModalFileName = RESULT_PHOTO_NAME;
   var UA_STR = navigator.userAgent || "";
   var IS_IOS_UA = /iPhone|iPad|iPod/i.test(UA_STR) || (/Macintosh/i.test(UA_STR) && (navigator.maxTouchPoints || 0) > 1);
+  /* 2026-12-27: 파일 공유 시트(Web Share files)는 모바일(iOS·iPadOS·Android)에서만. macOS·Windows 데스크톱 Safari 는 canShare(files)=true 여도 공유 시트 대신 <a download> 즉시 저장 */
+  var IS_MOBILE_SHARE = IS_IOS_UA || /Android/i.test(navigator.userAgent || "");
 
   /* 연습법 — 2026-12-25 사용자 확정(IMG_6789 원문 복구): 오타 '재'→'쟤'만 고치고 문구는 그대로 · 줄임말 서브 문구 없음 */
   var PRACTICE_PLANE = {
@@ -6096,6 +6099,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   }
 
   function canShareResultPhoto(file) {
+    if (!IS_MOBILE_SHARE) return false;   /* 2026-12-27: PC(맥·윈도우)에서는 공유 시트 금지 → <a download> 저장 */
     try { return !!(navigator.canShare && navigator.share && file && navigator.canShare({ files: [file] })); }
     catch (e) { return false; }
   }
@@ -6166,6 +6170,11 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     var fname = which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
     if (IN_APP || IS_IOS_UA) { openResultPhotoModal(dataUrl, d, which); return; }
     try {
+      if (downloadDataUrlAsFile(dataUrl, fname)) {
+        toast("저장 완료!");
+        gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1" });
+        return;
+      }
       var a = document.createElement("a");
       a.href = dataUrl; a.download = fname; a.rel = "noopener";
       a.style.display = "none";
@@ -6213,7 +6222,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       try { f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f2 = null; }
       /* 1) iOS Safari · Chrome 모바일: 공유 시트에 파일 2장 → 한 번에 사진 앨범 저장 */
       try {
-        if (f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })) {
+        if (IS_MOBILE_SHARE && f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })) {
           var p = navigator.share({ files: [f1, f2], title: "8TONGOLF 스윙 진단 결과 카드" });
           if (p && p.then) {
             p.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e) {} },
@@ -6222,7 +6231,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
           return;
         }
       } catch (e) { /* 아래 연속 다운로드로 폴백 */ }
-      /* 2) 데스크톱 · 공유 시트가 막힌 인앱: 카드 01 → 450ms 뒤 카드 02 연속 다운로드 */
+      /* 2) 데스크톱 · 공유 시트가 막힌 인앱: 카드 01 → 300ms 뒤 카드 02 연속 다운로드 */
       toast("1/2 요약 저장 → 2/2 교정법 저장");
       var ok1 = downloadDataUrlAsFile(url1, RESULT_PHOTO_NAME);
       setTimeout(function () {
@@ -6231,7 +6240,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
           if (IN_APP || !ok1 || !ok2) toast("안 내려가면 각 카드 길게 눌러 저장");
           else toast("2장 저장 완료!");
         }, 650);
-      }, 450);
+      }, 300);
       try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e) {}
     };
     var cached1 = resultPhotoDataUrl, cached2 = resultPhoto2DataUrl;
@@ -8853,9 +8862,19 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
           sec.insertBefore(cols, sf);
           ["r-top", "r-sum", "r-body", "r-foot"].forEach(function (c) { var el = sec.querySelector(":scope > ." + c); if (el) colL.appendChild(el); });
           ["r-photo", "r-save"].forEach(function (c) { var el = sec.querySelector(":scope > ." + c); if (el) colR.appendChild(el); });
+          /* 2026-12-27 PC 결과 2컬럼 균형 : 1:1 레슨 안내 · 처음부터 다시 진단 → 오른쪽 컬럼(저장 옵션 더보기 아래) */
+          var ctaBox = sec.querySelector("#lessonCtaBox"), resetRow = sec.querySelector(".reset-row");
+          if (ctaBox && resetRow) { colR.appendChild(ctaBox); colR.appendChild(resetRow); }
         }
         sec.classList.add("dk-cols");
       } else if (!dk && has) {
+        /* 2026-12-27 PC 전용 이동 복원 : 레슨 안내 · 다시 진단 → r-foot 원래 자리(첫 자식)로 */
+        var rf0 = sec.querySelector(".r-foot");
+        var cta0 = sec.querySelector("#lessonCtaBox"), rst0 = sec.querySelector(".reset-row");
+        if (rf0 && cta0 && rst0 && cta0.parentElement !== rf0) {
+          rf0.insertBefore(cta0, rf0.firstChild);
+          rf0.insertBefore(rst0, cta0);
+        }
         var sf2 = footEl();
         ["r-top", "r-sum", "r-photo", "r-body", "r-save", "r-foot"].forEach(function (c) {
           var el = sec.querySelector("." + c);
@@ -9334,5 +9353,205 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
 })();
 
 </script>
+<style id="pc-fit-0scroll-20261227">
+/* ══ 2026-12-27 PC 0-scroll fit (check · 8tongolf.com/check/) · min-width:960px 전용 — 모바일 ≤959px 무변경 ══ */
+@media (min-width:960px){
+  :root{
+    --pc-mast: clamp(44px, 6.2dvh, 66px);
+    --pc-foot: clamp(84px, 9.6dvh, 100px);
+    --pc-fgap: clamp(6px, 1dvh, 12px);
+    --pc-mpad: clamp(6px, 1dvh, 14px);
+  }
+  .mast{height: var(--pc-mast) !important; min-height: 0 !important;}
+  .ribbon{min-height: 0 !important; height: 100% !important; padding: 0 var(--px) !important;}
+  .ribbon .rb1 .rb-wm{height: clamp(17px, 2.4dvh, 28px) !important;}
+  .ribbon .ribbon-lang{min-height: 30px !important;}
+  .main{padding: var(--pc-mpad) var(--px) 0 !important;}
+
+  /* ── INTRO ─────────────────────────────────────────────── */
+  #screen-intro{
+    --pc-icolw: calc((100dvh - var(--pc-mast) - var(--pc-mpad) - var(--pc-foot) - var(--pc-fgap) - 19.4vw - 36px) * 1.2056 + 14px);
+    grid-template-columns: minmax(0, min(calc(52% - .52 * var(--gap)), var(--pc-icolw))) minmax(0, 1fr);
+    grid-template-areas: "lt act" "lf act" "foot foot";
+    grid-template-rows: auto auto 1fr;
+    min-height: calc(100dvh - var(--pc-mast) - var(--pc-mpad));
+  }
+  #screen-intro > .i-ltop{grid-area: lt;}
+  #screen-intro > .i-lfig{grid-area: lf;}
+  #screen-intro > .i-ract{
+    grid-area: act; align-self: stretch;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: clamp(6px, 1.2dvh, 14px);
+  }
+  #screen-intro > .site-foot{grid-area: foot; align-self: end;}
+
+  #screen-intro .kicker .chip{font-size: clamp(10px, .72vw, 13px); padding: 4px 8px 3px;}
+  #screen-intro .kicker .kright{font-size: clamp(9.5px, .7vw, 13px);}
+  #screen-intro .cover-h1{font-size: clamp(28px, 2.68vw, 52px); line-height: 1.04; margin-top: clamp(5px, .9dvh, 12px);}
+  #screen-intro .cover-deck{font-size: clamp(12.5px, .98vw, 18px); line-height: 1.45; margin-top: clamp(5px, .8dvh, 10px);}
+  #screen-intro .start-sub{font-size: clamp(11px, .82vw, 15px); margin-top: clamp(4px, .8dvh, 10px);}
+  #screen-intro .credit-line{font-size: clamp(10.5px, .76vw, 13px) !important; margin: clamp(3px, .6dvh, 8px) 0 0 !important; line-height: 1.35 !important;}
+
+  #screen-intro .hero-fig{margin-top: clamp(4px, .8dvh, 10px);}
+  #screen-intro .fig-tabs{height: clamp(26px, 3.4dvh, 42px);}
+  #screen-intro .fig-tab{font-size: clamp(12px, .92vw, 17px);}
+  #screen-intro .fig-tab .mark{width: clamp(18px, 2.4dvh, 28px); height: clamp(18px, 2.4dvh, 28px);}
+  #screen-intro .fig-shot img{width: 100%; height: auto; aspect-ratio: 938 / 778; object-fit: cover; display: block;}
+  #screen-intro .fig-cap{font-size: clamp(11px, .8vw, 14px); margin-top: clamp(3px, .6dvh, 8px); line-height: 1.4;}
+
+  #screen-intro .mode-guide{margin: 0 0 clamp(4px, .8dvh, 10px); font-size: clamp(11px, .82vw, 14px);}
+  #screen-intro .mode-guide .mg-badge{font-size: clamp(12px, .95vw, 16px); padding: 6px 14px 5px;}
+  #screen-intro .mode-toggle{gap: clamp(6px, .7vw, 12px);}
+  #screen-intro .mode-opt{padding: clamp(9px, 1.5dvh, 20px) clamp(10px, 1vw, 18px) clamp(10px, 1.6dvh, 22px); min-height: clamp(76px, 16dvh, 156px);}
+  #screen-intro .mode-opt .mo-t{font-size: clamp(16px, 1.32vw, 24px);}
+  #screen-intro .mode-opt .mo-s{font-size: clamp(11px, .9vw, 16px);}
+  #screen-intro .mode-note{margin: clamp(6px, 1dvh, 14px) 0 0; font-size: clamp(13px, .95vw, 17px);}
+  #screen-intro #startBtn{
+    margin: 0 !important;
+    min-height: clamp(60px, 11dvh, 110px); font-size: clamp(19px, 1.68vw, 32px); border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(143,18,22,.28);
+  }
+  #screen-intro .how{margin-top: 0; margin-bottom: 0;}
+  #screen-intro .how li{font-size: clamp(14px, 1.05vw, 19px); padding: clamp(10px, 1.7dvh, 21px) 0;}
+
+  /* ── 공통 슬림 매트 블랙 푸터 (문구·링크·QR 전부 유지) ── */
+  .site-foot{
+    margin-top: var(--pc-fgap) !important;
+    padding: clamp(6px, 1dvh, 10px) var(--px) !important;
+    display: grid !important;
+    grid-template-columns: auto auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:
+      "brand tag   line  meta   legal qr"
+      "brand links copy  .      .     qr"
+      "fine  fine  fine  fine   fine  qr"
+      "cred  cred  cred  cred   cred  qr";
+    column-gap: clamp(10px, 1.2vw, 22px);
+    row-gap: 0;
+    align-items: center;
+    align-content: center;
+    min-height: var(--pc-foot);
+  }
+  .site-foot .foot-brand{grid-area: brand; align-items: center;}
+  .site-foot .foot-logo{height: clamp(18px, 2.5dvh, 26px);}
+  .site-foot .foot-tag{grid-area: tag; margin: 0 !important; font-size: clamp(8.5px, .62vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  .site-foot .foot-line{grid-area: line; margin: 0 !important; font-size: clamp(10px, .74vw, 12.5px) !important; line-height: 1.3 !important; white-space: nowrap;}
+  .site-foot .foot-meta{grid-area: meta; margin: 0 !important; padding: 0 !important; border-top: 0 !important; font-size: clamp(8.5px, .62vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  .site-foot .foot-links{grid-area: links; margin: 0 !important; gap: 0 12px; flex-wrap: nowrap; white-space: nowrap;}
+  .site-foot .foot-links a{min-height: 0 !important; font-size: clamp(10px, .74vw, 12.5px) !important; line-height: 1.25 !important;}
+  .site-foot .foot-copy{grid-area: copy; margin: 0 !important; font-size: clamp(8.5px, .6vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap;}
+  .site-foot .foot-legal{grid-area: legal; margin: 0 !important; min-height: 0 !important; font-size: clamp(10px, .72vw, 12.5px) !important; line-height: 1.25 !important; justify-self: end; align-self: center;}
+  .site-foot .foot-credit{grid-area: cred; margin: 0 !important; font-size: clamp(8px, .6vw, 11px) !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+  .site-foot .fine{grid-area: fine; margin: 0 !important; font-size: clamp(8.5px, .62vw, 11px) !important; line-height: 1.28 !important;}
+  .site-foot .foot-qr{grid-area: qr; align-self: center; justify-self: end; gap: 2px; padding-top: 0;}
+  .site-foot .foot-qr-card{width: clamp(50px, 7dvh, 64px); height: clamp(50px, 7dvh, 64px); padding: 3px;}
+  .site-foot .foot-qr-cap{font-size: 8px !important; line-height: 1.1 !important;}
+  /* ── RESULT (핵심만 보기) — PC 2컬럼 재배치·압축 : 우컬럼 = 저장카드 + 1:1 레슨 안내 + 처음부터 다시 ── */
+  #screen-result.dk-cols:not([hidden]){display: flex !important; flex-direction: column; min-height: calc(100dvh - var(--pc-mast) - var(--pc-mpad));}
+  #screen-result.dk-cols > .r-cols{flex: 1 1 auto; width: 100%;}
+  #screen-result.dk-cols > .site-foot{flex: 0 0 auto; margin-top: var(--pc-fgap) !important;}
+
+  #screen-result .r-top > div:first-child{margin-bottom: clamp(4px, .8dvh, 10px) !important;}
+  #screen-result .r-top .back-btn,#screen-result .r-top .fx-toggle{padding: 4px 9px !important; min-height: 0 !important; font-size: clamp(10.5px, .8vw, 12.5px) !important; line-height: 1.2 !important;}
+  #screen-result .res-eyebrow{margin: 0 0 clamp(4px, .8dvh, 10px) !important;}
+  #screen-result .res-eyebrow .res-kicker{font-size: clamp(10px, .78vw, 13px) !important; padding: 4px 10px !important;}
+
+  #resHero.res-hero{grid-template-columns: minmax(0,1fr) auto clamp(120px, 17dvh, 210px) !important; column-gap: clamp(10px, 1.2vw, 20px) !important; align-items: center !important;}
+  #resHero.no-seal{grid-template-columns: minmax(0,1fr) clamp(120px, 17dvh, 210px) !important;}
+  #resHero .res-title{font-size: clamp(28px, 2.5vw, 46px) !important;}
+  #resHero .tier-banner{margin-top: clamp(3px, .6dvh, 8px) !important;}
+  #resHero .tier-badge{font-size: clamp(9.5px, .75vw, 13px) !important; padding: 0 0 3px !important;}
+  #resHero .tier-banner .tier-line{font-size: clamp(11px, .85vw, 15px) !important; margin-top: 3px !important;}
+  #resHero .res-idbox{margin-top: clamp(3px, .6dvh, 8px) !important; gap: 3px !important;}
+  #resHero .rid-mark{width: clamp(18px, 2.2dvh, 26px) !important; height: clamp(18px, 2.2dvh, 26px) !important;}
+  #resHero .rid-chip{font-size: clamp(10px, .8vw, 14px) !important; padding: 2px 10px !important;}
+  #resHero .rid-bar{height: 6px !important;}
+  #resHero .rid-nums{font-size: clamp(9px, .7vw, 12px) !important;}
+  #resHero .res-hero-r{width: auto !important; min-width: 0 !important;}
+  #resHero .res-hero-r .spot-cap{font-size: clamp(9px, .7vw, 12px) !important; padding: 3px 5px !important;}
+  #resHero .res-hero-c .seal-img{width: clamp(48px, 6dvh, 84px) !important; height: clamp(48px, 6dvh, 84px) !important;}
+  #resHero .res-hero-c .seal-tag{font-size: clamp(9px, .7vw, 12px) !important; padding: 1px 7px !important;}
+
+  #screen-result #resStamps{margin-top: clamp(6px, 1dvh, 12px) !important; padding-top: clamp(5px, .8dvh, 10px) !important;}
+  #screen-result .stamp-head{margin-bottom: clamp(4px, .6dvh, 8px) !important;}
+  #screen-result .stamp-head .stamp-h{font-size: clamp(11px, .85vw, 15px) !important;}
+  #screen-result .stamp-head .stamp-sub{font-size: clamp(9px, .7vw, 12px) !important;}
+  #screen-result #resStamps .score-strip .sc{min-height: clamp(52px, 7.4dvh, 90px) !important; padding: clamp(4px, .5dvh, 8px) 2px !important;}
+  #screen-result #resStamps .score-strip .sc .sc-v{font-size: clamp(16px, 1.4vw, 26px) !important;}
+  #screen-result #resStamps .score-strip .sc .sc-l{font-size: clamp(9px, .78vw, 13px) !important;}
+  #screen-result #resStamps .score-hint{margin-top: 3px !important; font-size: clamp(9px, .7vw, 12px) !important;}
+
+  #screen-result .r-sum{margin-top: clamp(6px, 1dvh, 12px) !important;}
+  #screen-result #quickSummary{padding: clamp(8px, 1dvh, 14px) clamp(10px, 1vw, 18px) clamp(8px, 1dvh, 12px) !important;}
+  #screen-result #quickSummary .qs-h{font-size: clamp(10px, .78vw, 13px) !important; margin-bottom: 3px !important;}
+  #screen-result #quickSummary .qs-row{padding: clamp(3px, .5dvh, 6px) 0 !important;}
+  #screen-result #quickSummary .qs-k{font-size: clamp(9.5px, .75vw, 12.5px) !important; padding: 2px 5px !important;}
+  #screen-result #quickSummary .qs-v{font-size: clamp(12px, .92vw, 16px) !important; line-height: 1.4 !important;}
+  #screen-result #resQuickTools{margin-top: clamp(5px, .8dvh, 10px) !important; gap: clamp(6px, .6vw, 10px) !important;}
+  #screen-result .rqt-btn{min-height: clamp(38px, 5dvh, 56px) !important; padding: clamp(5px, .7dvh, 10px) clamp(8px, .8vw, 14px) !important; gap: 1px !important;}
+  #screen-result .rqt-k{font-size: clamp(8.5px, .68vw, 12px) !important;}
+  #screen-result .rqt-v{font-size: clamp(11px, .88vw, 15px) !important;}
+
+  #screen-result .r-body{margin-top: clamp(6px, 1dvh, 12px) !important;}
+  #screen-result .res-evidence > summary{min-height: clamp(36px, 4.8dvh, 52px) !important; padding: 0 clamp(10px, 1vw, 16px) !important;}
+  #screen-result .res-evidence .re-t{font-size: clamp(12px, .92vw, 16px) !important;}
+  #screen-result .res-evidence .re-s{font-size: clamp(9.5px, .74vw, 12.5px) !important;}
+  #screen-result .r-foot{margin-top: clamp(6px, 1dvh, 12px) !important;}
+  #screen-result #moreOpenBtn{min-height: clamp(36px, 4.8dvh, 52px) !important; margin-top: 0 !important; font-size: clamp(12px, .92vw, 16px) !important;}
+
+  #screen-result .res-actions{gap: clamp(6px, .8dvh, 10px) !important;}
+  #screen-result .ras-main{min-height: clamp(48px, 6.4dvh, 68px) !important; padding: 5px 14px !important;}
+  #screen-result .ras-main .ras-k{font-size: clamp(15px, 1.2vw, 21px) !important;}
+  #screen-result .ras-main .ras-s{font-size: clamp(10px, .75vw, 13px) !important;}
+  #screen-result .ras-sub{min-height: clamp(38px, 5dvh, 50px) !important; font-size: clamp(12.5px, .95vw, 16px) !important;}
+  #screen-result #resSaveMore{margin-top: clamp(6px, .8dvh, 10px) !important;}
+  #screen-result #resSaveMore > summary{min-height: clamp(34px, 4.4dvh, 46px) !important;}
+  #screen-result #resSaveMore .sm-t{font-size: clamp(12px, .92vw, 16px) !important;}
+
+  #screen-result #lessonCtaBox{margin: clamp(8px, 1.1dvh, 14px) 0 0 !important; padding: clamp(8px, 1.1dvh, 12px) clamp(10px, .9vw, 14px) !important; line-height: 1.42 !important;}
+  #screen-result #lessonCtaBox > div:first-child{font-size: clamp(10.5px, .8vw, 13px) !important; margin-bottom: 3px !important;}
+  #screen-result #lessonCtaBox > p:first-of-type{font-size: clamp(14px, 1.12vw, 18px) !important; line-height: 1.25 !important;}
+  #screen-result #mixedNote{margin: clamp(4px, .6dvh, 8px) 0 !important; padding: clamp(5px, .7dvh, 9px) clamp(7px, .7vw, 12px) !important; font-size: clamp(11px, .84vw, 13.5px) !important; line-height: 1.38 !important; border-radius: 5px !important;}
+  #screen-result #mixedNote .mt2{margin-top: 4px !important; padding: 4px 7px !important;}
+  #screen-result #mixedNote .mt2 .mt2-h{font-size: clamp(10.5px, .82vw, 13px) !important; margin-bottom: 2px !important;}
+  #screen-result #mixedNote .mt2 .mt2-l{font-size: clamp(10px, .78vw, 12.5px) !important; line-height: 1.32 !important; margin-top: 2px !important;}
+  #screen-result #lessonCtaBox > p{font-size: clamp(11.5px, .88vw, 14px) !important; line-height: 1.45 !important; margin-top: 3px !important;}
+  #screen-result #lessonCtaBox > div:last-child{margin-top: clamp(5px, .7dvh, 9px) !important; padding-top: clamp(5px, .7dvh, 9px) !important;}
+  #screen-result #lessonCtaBox > div:last-child > div:first-child{font-size: clamp(11px, .84vw, 13.5px) !important; margin-bottom: 4px !important;}
+  #screen-result #confuseChips{gap: 4px !important;}
+  #screen-result #confuseChips .c-chip{padding: 3px 7px !important; font-size: clamp(10.5px, .8vw, 12.5px) !important; border-radius: 4px !important; line-height: 1.2 !important; min-height: clamp(24px, 3.4dvh, 34px) !important;}
+  #screen-result #resCode{margin-top: 6px !important;}
+  #screen-result #resCode .tool-card{margin-top: 0 !important; padding: clamp(6px, .8dvh, 10px) clamp(8px, .8vw, 12px) !important;}
+  #screen-result #resCode .tool-head{font-size: clamp(10.5px, .82vw, 13px) !important;}
+  #screen-result #resCode .code-big{font-size: clamp(15px, 1.25vw, 20px) !important; margin-top: 3px !important; padding: 4px 8px !important;}
+  #screen-result #resCode .code-line{font-size: clamp(10.5px, .78vw, 12.5px) !important; line-height: 1.38 !important; margin-top: 4px !important;}
+  #screen-result #codeCopyBtn{min-height: clamp(34px, 4.4dvh, 46px) !important; margin-top: 5px !important; padding: 5px 10px !important; font-size: clamp(11px, .82vw, 13.5px) !important;}
+  #screen-result #resCode .cc-flow{font-size: clamp(9.5px, .72vw, 11.5px) !important; margin-top: 4px !important;}
+  #screen-result #lessonQuickBtn{margin-top: 6px !important; padding: 8px 12px !important; font-size: clamp(12.5px, .95vw, 16px) !important; min-height: clamp(36px, 4.8dvh, 50px) !important;}
+  #screen-result #lessonQuickHint{margin-top: 3px !important; font-size: clamp(9.5px, .72vw, 11.5px) !important; line-height: 1.3 !important;}
+  #screen-result .reset-row{margin-top: clamp(6px, .8dvh, 10px) !important;}
+  #screen-result .reset-btn{min-height: clamp(30px, 3.8dvh, 40px) !important; font-size: clamp(12px, .9vw, 15px) !important;}
+
+  /* 960~1279px 좁은 데스크톱 : 푸터 5열이 좁아져 1fr 열이 0으로 무너지지 않게 3열 스택형으로 */
+  @media (min-width:960px) and (max-width:1279px){
+    .site-foot{
+      grid-template-columns: auto auto auto auto auto;
+      grid-template-areas:
+        "brand tag   meta  legal qr"
+        "brand line  copy  .     qr"
+        "links links links .     qr"
+        "fine  fine  fine  fine  qr"
+        "cred  cred  cred  cred  qr";
+    }
+  }
+
+}
+</style>
+
+
+
+
+
+
+
 </body>
 </html>
