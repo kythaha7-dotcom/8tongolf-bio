@@ -16,3 +16,9 @@
 /go/store/   https://smartstore.naver.com/8tongolf  301
 /go/member   https://www.youtube.com/@8TonGolf/join  301
 /go/member/  https://www.youtube.com/@8TonGolf/join  301
+
+# 2026-12-26 single integration: check moved to https://8tongolf.com/check/
+/go/check   https://8tongolf.com/check/  301
+/go/check/   https://8tongolf.com/check/  301
+/go/pdf   https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf  301
+/go/pdf/   https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf  301

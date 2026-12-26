@@ -547,6 +547,22 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   .mast .ribbon .rb-wm{height:clamp(20px,1.6vw,30px) !important}
 }
 </style>
+<style id="hub-resume-banner-20261226">
+/* 최근 진단 결과 이어보기 — small banner on 8tongolf.com hub (reads check localStorage, same origin) */
+.resume-check{display:flex;align-items:center;gap:10px;margin:10px 16px 0;padding:10px 13px;border:1px solid #14171A;border-left:4px solid #D4A72C;border-radius:9px;background:#14171A;color:#FEFDE1;text-decoration:none;box-shadow:0 4px 14px rgba(20,23,26,.14);word-break:keep-all}
+.resume-check[hidden]{display:none !important}
+.resume-check:active{transform:scale(.99)}
+.resume-check .rc-k{flex:0 0 auto;font-family:var(--disp,'Playfair Display',serif);font-style:italic;font-weight:700;font-size:10px;letter-spacing:.1em;color:#D4A72C;line-height:1}
+.resume-check .rc-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.resume-check strong{font-size:13px;font-weight:900;letter-spacing:-.02em;color:#FFFFFF}
+.resume-check .rc-v{font-size:11.5px;font-weight:700;color:#E3D9C2}
+.resume-check .rc-go{flex:0 0 auto;font-size:17px;line-height:1;color:#D4A72C}
+@media (min-width:960px){
+  .resume-check{margin:0 0 clamp(8px,calc(var(--u) * .6),12px);padding:11px 16px}
+  .resume-check strong{font-size:clamp(13px,1vw,18px)}
+  .resume-check .rc-v{font-size:clamp(11.5px,.9vw,16px)}
+}
+</style>
 </head>
 <body>
 <main class="app">
@@ -562,6 +578,11 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 
   <!-- 01 self check (flipped to top, CTA inside first 390x844) -->
   <div class="dcol dcol-l">
+  <a class="resume-check" id="resumeCheck" href="/check/" hidden aria-label="최근 진단 결과 이어보기">
+    <span class="rc-k">MY CHECK</span>
+    <span class="rc-t"><strong>최근 진단 결과 이어보기</strong><span class="rc-v" id="resumeCheckVal"></span></span>
+    <span class="rc-go" aria-hidden="true">→</span>
+  </a>
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-top">
       <span class="hero-k"><i class="h-no">01</i><span class="h-lab">SELF CHECK</span></span>
@@ -570,7 +591,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     <h1 class="cover-h1" id="heroTitle">내 스윙, 섞였을까?<span class="l2">원플레인 <em class="vs-mark" aria-label="vs."><svg class="vs-svg" viewBox="427 -303 2315 1860" aria-hidden="true" focusable="false"><g transform="translate(0 1500) skewX(-26) scale(0.86 -1)"><path d="M728 344H742L1096 1448H1428L928 0H542L40 1448H376Z" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/><path d="M658 1216Q583 1216 529.5 1194.5Q476 1173 448.0 1135.0Q420 1097 420 1048Q420 978 483.0 936.0Q546 894 652 870L782 838Q983 793 1099.5 689.5Q1216 586 1216 414Q1216 281 1149.0 183.5Q1082 86 956.0 33.0Q830 -20 656 -20Q480 -20 350.5 34.0Q221 88 149.5 193.5Q78 299 74 452H366Q373 345 450.5 288.5Q528 232 652 232Q730 232 789.0 255.0Q848 278 880.0 319.0Q912 360 912 414Q912 484 851.5 525.0Q791 566 664 598L506 636Q112 733 112 1030Q112 1160 182.5 1259.5Q253 1359 378.0 1413.5Q503 1468 660 1468Q818 1468 939.0 1413.0Q1060 1358 1127.0 1259.5Q1194 1161 1196 1034H908Q899 1120 833.0 1168.0Q767 1216 658 1216Z" transform="translate(1300 0)" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/></g></svg></em> 투플레인</span></h1>
     <p class="cover-deck">둘 다 맞습니다. 차이는 방향뿐. 여섯 단계 톡톡 <mark>8초</mark>면 내 스윙 타입까지.</p>
 
-    <a class="check-card" href="https://check.8tongolf.com/">
+    <a class="check-card" href="https://8tongolf.com/check/">
       <figure class="hero-fig">
         <div class="fig-tabs">
           <span class="fig-tab one"><img class="mark" src="assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span><b>One</b> plane</span></span>
@@ -821,7 +842,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     if(!href) return;
     var loc = el.classList.contains('soc') ? 'social_grid' : 'main_card';
     if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'bio', loc: loc });
-    else if(href.indexOf('8tongolf-check') > -1) ev('self_check', { page: 'bio', loc: loc });
+    else if(href.indexOf('8tongolf-check') > -1 || href.indexOf('8tongolf.com/check') > -1 || href.indexOf('/check/') === 0) ev('self_check', { page: 'bio', loc: loc === 'main_card' && el.id === 'resumeCheck' ? 'resume_banner' : loc });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'bio', loc: loc });
     else if(href.indexOf('smartstore.naver.com') > -1) ev('smartstore', { page: 'bio', loc: loc });
     else if(href.indexOf('wa.me/') > -1) ev('whatsapp', { page: 'bio', loc: 'biz_modal' });
@@ -835,5 +856,43 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 </script>
 
 
+<script id="hub-resume-banner-script">
+(function(){
+  var el=document.getElementById('resumeCheck'); if(!el) return;
+  var val=document.getElementById('resumeCheckVal');
+  function read(k){ try{ var raw=localStorage.getItem(k); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+  function labelOf(kind,o,t){
+    if(kind==='pure-one') return '순수 원플레인 6/6';
+    if(kind==='pure-two') return '순수 투플레인 6/6';
+    return '혼합형 · 원플 '+o+' · 투플 '+t;
+  }
+  var now=Date.now();
+  var href=null, txt=null;
+  var st=read('8tongolf_check_saved_state_v1');
+  if(st && st.v===1 && st.state && st.state.length===6 && typeof st.ts==='number' && (now-st.ts) <= 30*60*1000 && (st.screen==='step'||st.screen==='result')){
+    var filled=0, code='';
+    for(var i=0;i<6;i++){ if(st.state[i]==='one'||st.state[i]==='two'){ filled++; code+= st.state[i]==='one'?'1':'2'; } else code+='2'; }
+    if(filled>0){
+      if(st.screen==='result' && filled===6){
+        var o1=(code.match(/1/g)||[]).length, t1=6-o1;
+        var k1= o1===6?'pure-one':(o1===0?'pure-two':'mixed');
+        txt=labelOf(k1,o1,t1); href='/check/?r='+code;
+      } else if(st.screen==='step'){
+        txt='진단 중 · '+(Math.min(filled,5)+1)+'단계 이어하기'; href='/check/';
+      }
+    }
+  }
+  if(!txt){
+    var lr=read('8tg_last_result');
+    if(lr && lr.code && /^[12]{6}$/.test(lr.code) && typeof lr.ts==='number' && (now-lr.ts) <= 30*24*60*60*1000){
+      txt=labelOf(lr.kind, lr.o, lr.t); href='/check/?r='+lr.code;
+    }
+  }
+  if(!txt || !href) return;
+  if(val) val.textContent=txt;
+  el.setAttribute('href', href);
+  el.hidden=false;
+})();
+</script>
 </body>
 </html>
