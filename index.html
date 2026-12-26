@@ -563,6 +563,25 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   .resume-check .rc-v{font-size:clamp(11.5px,.9vw,16px)}
 }
 </style>
+<style id="footer-slim-20261226">
+/* ══ 2026-12-26 하단 매트 블랙 푸터 슬림화 — 푸터 내부 여백·간격만 압축 (색·빨강4/골드2 선·문구 불변) ══ */
+.foot{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.foot-logo{height:20px}
+.foot-tag{margin-top:5px}
+.foot-line{margin-top:3px;line-height:1.45}
+.foot-meta{margin-top:8px;padding-top:6px;line-height:1.4}
+.foot-copy{margin-top:3px}
+.foot-legal{min-height:30px;margin-top:0}
+@media (min-width:960px){
+  .foot{padding:16px var(--px) 16px}
+  .foot-logo{height:clamp(19px,1.5vw,28px)}
+  .foot-tag{font-size:clamp(9.5px,.68vw,12px)}
+  .foot-line{font-size:clamp(11.5px,.82vw,15px)}
+  .foot-meta{font-size:clamp(9.5px,.66vw,12px)}
+  .foot-copy{font-size:clamp(9.5px,.68vw,12px)}
+  .foot-legal{font-size:clamp(11px,.78vw,13px);min-height:30px}
+}
+</style>
 </head>
 <body>
 <main class="app">

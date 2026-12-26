@@ -9125,6 +9125,40 @@ html.dark .ras-sub .ras-tag{background:#E9E5DB;color:#14171A}
 html.dark #resStamps .score-strip .sc{background:#1A1F25 !important;border-color:#D4A72C !important}
 html.dark #resStamps .score-strip .sc.one{background:#1A1F25 !important;border-color:#E9E5DB !important}
 html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
+
+/* ══ 2026-12-26 하단 매트 블랙 푸터 슬림화 — 푸터 내부 여백·간격·QR 크기만 압축 (색·빨강4/골드2 선·문구·링크 불변) ══ */
+.site-foot{display:grid !important;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:12px 16px calc(14px + env(safe-area-inset-bottom)) !important}
+.site-foot .foot-main{display:contents}
+.site-foot .foot-brand{grid-column:1;grid-row:1;min-width:0}
+.site-foot .foot-logo{height:19px}
+.site-foot .foot-tag{grid-column:1;grid-row:2;margin-top:4px;font-size:9.5px;line-height:1.2}
+.site-foot .foot-line{grid-column:1;grid-row:3;margin-top:2px;font-size:11px;line-height:1.45}
+.site-foot .foot-meta{grid-column:1;grid-row:4;margin-top:6px;padding-top:5px;font-size:8.5px;line-height:1.4}
+.site-foot .foot-links{grid-column:1;grid-row:5;margin-top:1px;gap:0 12px}
+.site-foot .foot-links a{min-height:26px;font-size:11px}
+.site-foot .fine{grid-column:1 / -1;grid-row:6;margin:3px 0 0;font-size:9.5px;line-height:1.42}
+.site-foot .foot-copy{grid-column:1;grid-row:7;margin-top:3px;font-size:9px;align-self:center}
+.site-foot .foot-legal{grid-column:2;grid-row:7;justify-self:end;align-self:center;min-height:26px;margin-top:0;font-size:11px}
+.site-foot .foot-credit{grid-column:1 / -1;grid-row:8;margin:2px 0 0;font-size:9.5px;line-height:1.38}
+.site-foot .foot-qr{grid-column:2;grid-row:1 / span 5;justify-self:end;gap:4px;padding-top:1px}
+.site-foot .foot-qr-card{width:76px;height:76px;padding:4px}
+.site-foot .foot-qr-cap{font-size:9px}
+@media (max-width:959.98px){
+  body.on-step #screen-step > .site-foot{padding-bottom:calc(26px + env(safe-area-inset-bottom)) !important}
+}
+@media (min-width:960px){
+  .site-foot{padding:13px var(--px) 13px !important}
+  .site-foot .foot-logo{height:clamp(19px,1.4vw,24px)}
+  .site-foot .foot-tag{font-size:clamp(9.5px,.68vw,12px)}
+  .site-foot .foot-line{font-size:clamp(11.5px,.8vw,14px)}
+  .site-foot .foot-meta{font-size:clamp(9px,.65vw,12px)}
+  .site-foot .foot-links a{font-size:clamp(11px,.78vw,13px);min-height:24px}
+  .site-foot .fine{font-size:clamp(9.5px,.68vw,12px)}
+  .site-foot .foot-copy,.site-foot .foot-credit{font-size:clamp(9.5px,.68vw,12px)}
+  .site-foot .foot-legal{font-size:clamp(10.5px,.75vw,13px);min-height:26px}
+  .site-foot .foot-qr-card{width:clamp(76px,5.7vw,90px);height:clamp(76px,5.7vw,90px)}
+  .site-foot .foot-qr-cap{font-size:clamp(9px,.62vw,11px)}
+}
 </style>
 
 <script id="master-merge-20261226-script">
