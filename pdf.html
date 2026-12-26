@@ -192,6 +192,19 @@ a{color:var(--ox);text-underline-offset:2px}
 .foot-meta{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);font-size:9.5px;letter-spacing:.1em;color:#9AA0A6;line-height:1.5}
 .foot-copy{margin-top:5px;font-size:10px;color:#8E959B;letter-spacing:.05em}
 .foot-legal{display:inline-flex;align-items:center;min-height:36px;margin-top:2px;font-size:11.5px;font-weight:500;color:#C9CDD0;letter-spacing:-.01em;text-decoration:underline;text-decoration-color:rgba(255,255,255,.38);text-decoration-thickness:1px;text-underline-offset:4px}
+
+/* ══ 2026-12-26 최종 상단 배너 — 매트 블랙 + 워드마크만(부제·중간 라벨 제거) + 빨강 4px/골드 2px ══ */
+.topbar .tb-rib{justify-content:flex-start !important;min-height:52px !important;padding:0 16px !important;border-bottom:0 !important;gap:8px !important}
+.topbar .tb-rib .tb-dot{display:none !important}
+.topbar .tb-rib .rb2{display:none !important}
+.topbar .tb-rib .rb-wm{height:19px !important}
+.topbar .topbar-in{grid-template-columns:auto auto !important;justify-content:space-between;height:44px !important;padding:0 10px 0 6px !important;border-top:1px solid rgba(255,255,255,.14)}
+.topbar .tb-mid{display:none !important}
+@media (min-width:960px){
+  .topbar .tb-rib{min-height:60px !important;padding:0 var(--px) !important}
+  .topbar .tb-rib .rb-wm{height:clamp(19px,1.5vw,28px) !important}
+  .topbar .topbar-in{padding:0 var(--px) !important}
+}
 </style>
 </head>
 <body>
@@ -201,15 +214,14 @@ a{color:var(--ox);text-underline-offset:2px}
     <div class="tb-rib"><span class="rb1"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"><i class="tb-dot" aria-hidden="true"></i></span><span class="rb2">4쪽 화보형 가이드</span></div>
     <div class="topbar-in">
       <a class="tb-back" href="./" aria-label="8TONGOLF 바이오로 돌아가기"><span class="arr" aria-hidden="true">←</span> 바이오로</a>
-      <span class="tb-mid">4-PAGE GUIDE · FREE</span>
       <a class="tb-orig" href="https://check.8tongolf.com/assets/8tongolf-swing-guide-4p.pdf" download>원본 PDF</a>
     </div>
   </header>
 
   <section class="lede" aria-labelledby="guideTitle">
-    <div class="kicker"><span class="tabred">4-PAGE GUIDE</span><span class="kline" aria-hidden="true"></span><span class="kright">FREE · 01 — 04</span></div>
+    <div class="kicker"><span class="tabred">4-PAGE GUIDE</span><span class="kline" aria-hidden="true"></span><span class="kright">01 — 04</span></div>
     <h1 id="guideTitle">원플레인 <em>vs.</em> 투플레인 <span class="h-sub">내 스윙 타입 찾기표 · 6단계 자가진단</span></h1>
-    <p class="lede-deck">4쪽 전체 무료 · 가입 없이 바로 저장. 각 장 이미지를 <strong>꾹 누르면 사진첩에 저장</strong>되고, 원본 PDF는 위 오른쪽 버튼에서 받습니다.</p>
+    <p class="lede-deck">가입 없이 바로 저장. 각 장 이미지를 <strong>꾹 누르면 사진첩에 저장</strong>되고, 원본 PDF는 위 오른쪽 버튼에서 받습니다.</p>
   </section>
 
   <section class="pages" aria-label="4쪽 화보형 가이드 이미지 4장">
@@ -247,7 +259,7 @@ a{color:var(--ox);text-underline-offset:2px}
   </section>
 
   <section class="cta" aria-labelledby="ctaTitle">
-    <div class="kicker"><span class="tabred">NEXT STEP</span><span class="kline" aria-hidden="true"></span><span class="kright">SELF CHECK · 무료</span></div>
+    <div class="kicker"><span class="tabred">NEXT STEP</span><span class="kline" aria-hidden="true"></span><span class="kright">SELF CHECK</span></div>
     <h2 class="cta-h" id="ctaTitle">내 스윙 타입, 8초면 확인됩니다<small>내 영상과 같은 쪽을 눌러 6단계를 체크하면 원플레인·투플레인·혼합형이 바로 나옵니다.</small></h2>
     <a class="cta-main" href="https://check.8tongolf.com/"><span>8초 자가진단 해보기</span><span class="cgo" aria-hidden="true">→</span></a>
     <a class="cta-sub" href="https://check.8tongolf.com/assets/8tongolf-swing-guide-4p.pdf" download><span>원본 PDF 다운로드</span><em>(약 9.8MB)</em></a>

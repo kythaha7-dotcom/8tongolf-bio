@@ -203,7 +203,7 @@ img{border:0}
 .kgo{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--bronze);color:#14171A;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;padding-bottom:1px}
 @media (hover:hover){.card-kakao:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(20,23,26,.22)}}
 
-/* ── single full-width quick button : 4쪽 화보형 PDF 무료 저장 ── */
+/* ── single full-width quick button : 4쪽 화보형 PDF 저장 ── */
 .quick{display:block;margin-top:10px;border:1px solid var(--hair);border-radius:8px;background:var(--card);overflow:hidden}
 .quick-link{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;line-height:1;white-space:nowrap}
 .quick-link .q-k{font-family:var(--disp);font-style:italic;font-weight:700;font-size:12.5px;color:var(--ox);letter-spacing:.01em}
@@ -532,6 +532,20 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   .hero-top .h-right{color:#FEFDE1;border-left:1px solid rgba(254,253,225,.45)}
 }
 
+
+/* ══ 2026-12-26 최종 상단 배너 — 1줄 매트 블랙: 워드마크만 + 빨강 4px/골드 2px 이중 선 (부제·메타·hero-top 제거) ══ */
+.mast{display:flex !important;align-items:center !important;height:auto !important;min-height:56px !important;padding:0 !important}
+.mast .ribbon{display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;width:100%;min-height:56px !important;padding:0 16px !important;border-bottom:0 !important;background:transparent !important}
+.mast .ribbon .rb1::after{display:none !important;content:none !important}
+.mast .ribbon .rb-wm{display:block;height:21px !important;width:auto !important;object-fit:contain}
+.mast .ribbon .rb2{display:none !important}
+.mast .mast-sub{display:none !important}
+.hero-top{display:none !important}
+@media (min-width:960px){
+  .mast{min-height:68px !important}
+  .mast .ribbon{min-height:68px !important;padding:0 var(--px) !important}
+  .mast .ribbon .rb-wm{height:clamp(20px,1.6vw,30px) !important}
+}
 </style>
 </head>
 <body>
@@ -570,11 +584,10 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
         <span class="numbox">01</span>
         <div class="ctxt">
           <div class="ctitle">내 스윙 타입 6단계 자가진단</div>
-          <span class="cflag">현재 무료 공개 · 추후 유료 전환 예정</span>
-        </div>
+                  </div>
       </div>
       <div class="ccta"><span>지금 눌러서 8초 자가진단</span><span class="cgo" aria-hidden="true">→</span></div>
-      <div class="cmeta">가입 없이 8초 · 4쪽 화보형 PDF 무료 저장 포함</div>
+      <div class="cmeta">가입 없이 8초 · 4쪽 화보형 PDF 저장 포함</div>
     </a>
   </section>
   </div>
@@ -599,8 +612,8 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
       <span class="kgo" aria-hidden="true">↗</span>
       <svg class="ktrace" aria-hidden="true" focusable="false"><rect x="0" y="0" width="100%" height="100%" rx="9" ry="9"/></svg>
     </a>
-    <nav class="quick" aria-label="4쪽 화보형 PDF 무료 저장">
-      <a class="quick-link" href="./pdf.html">4쪽 화보형 <span class="q-k">PDF</span> 무료 저장 <span class="q-a" aria-hidden="true">↗</span></a>
+    <nav class="quick" aria-label="4쪽 화보형 PDF 저장">
+      <a class="quick-link" href="./pdf.html">4쪽 화보형 <span class="q-k">PDF</span> 저장 <span class="q-a" aria-hidden="true">↗</span></a>
     </nav>
   </section>
 
@@ -624,9 +637,9 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
       <a class="link" href="https://www.youtube.com/@8TonGolf/join" target="_blank" rel="noopener">
         <span class="numbox">04</span>
         <span class="ltxt">
-          <span class="lhead"><span class="lab">YOUTUBE</span><span class="mbadge">무료 구독</span></span>
+          <span class="lhead"><span class="lab">YOUTUBE</span><span class="mbadge">구독</span></span>
           <span class="ltitle">8TONGOLF 공식 채널</span>
-          <span class="lsub">스윙 교과서 영상 · 무료 구독</span>
+          <span class="lsub">스윙 교과서 영상 · 구독</span>
         </span>
         <span class="go" aria-hidden="true">↗</span>
       </a>
