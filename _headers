@@ -1,0 +1,27 @@
+# 8tongolf.com · Cloudflare Pages _headers (2026-12-27)
+# 성능 병목 2번: /check/ 외부화 CSS/JS 장기 캐시(버전 쿼리 ?v= 로 갱신) + HTML no-cache
+# 규칙은 비겹침(Cloudflare Pages _headers 는 같은 헤더가 겹치면 값을 , 로 이어붙임)
+
+/check/assets/check-app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/check/assets/check-app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/check/assets/check-app-tail.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: no-cache
+
+/check/
+  Cache-Control: no-cache
+
+/check/en/
+  Cache-Control: no-cache
+
+/pdf
+  Cache-Control: no-cache
+
+/privacy
+  Cache-Control: no-cache
