@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261228r3">
+<link rel="stylesheet" href="assets/check-app.css?v=20261228r4">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -388,10 +388,12 @@
       <div class="dwrap r-save">
       <div class="res-actions" id="resActions" aria-label="저장 및 공유">
         <button type="button" class="ras ras-main" id="resMainSaveBtn"><span class="ras-k">내 스윙 카드 저장</span><span class="ras-s" id="resMainSaveSub">요약 사진 + 교정 처방 · 2장</span></button>
-        <a class="ras ras-sub" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261228r3" download="8TONGOLF_4쪽가이드.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4쪽 PDF</span></a>
+        <a class="ras ras-sub" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261228r4" download="8TONGOLF_4쪽가이드.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4쪽 PDF</span></a>
         <button type="button" class="ras ras-sub" id="resShareBtn"><span class="ras-tag" aria-hidden="true">K</span><span class="ras-k">카톡 공유</span></button>
       </div>
       <p class="inapp-tip" id="inappTip" hidden>인스타·틱톡 앱에서는 저장이 막힐 수 있어요 · 오른쪽 위 ⋯ → Safari/Chrome으로 열기</p>
+      <!-- r4(2026-12-28): 저장 영역(#resActions) 바로 밑 — STEP BY STEP 비교 카드(사진 + 동작·체크·주의) + 사진 끝난 직후 하단 '내 스윙 카드 저장' 버튼 -->
+      <div class="sbs-wrap" id="resStepByStepWrap" hidden></div>
       <details class="save-more" id="resSaveMore">
         <summary><span class="sm-t">저장 옵션 더보기</span><span class="sm-s">개별 사진 · PNG · 공유</span><span class="sm-arr" aria-hidden="true">▾</span></summary>
         <div class="sm-body" id="resSaveMoreBody">
@@ -576,9 +578,15 @@
   <div class="rp-modal-in">
     <div class="rp-modal-top"><span class="rp-modal-h" id="rpHeading">내 스윙 결과 카드 · 1080×1350 PNG</span><button type="button" class="rp-modal-x" id="rpCloseBtn">닫기 ✕</button></div>
     <img class="rp-modal-img" id="rpPreview" alt="내 스윙 타입 결과 카드 사진" width="1080" height="1350" decoding="async">
+    <img class="rp-modal-img" id="rpPreview2" alt="교정 처방 카드 02 사진" width="1080" height="1350" decoding="async" hidden>
     <button type="button" class="rp-save-btn" id="rpSaveBtn">📥 사진 저장하기</button>
+    <div class="rp-pair-btns" id="rpPairBtns" hidden>
+      <button type="button" class="rp-dl" id="rpSave1">① 요약 사진 저장</button>
+      <button type="button" class="rp-dl" id="rpSave2">② 교정 방법 저장</button>
+    </div>
+    <a class="rp-open" id="rpOpenChrome" hidden href="#" target="_blank" rel="noopener">🌐 Chrome으로 열기</a>
     <p class="rp-modal-guide" id="rpGuide">버튼이 막힌 인앱 앱에선 위 사진을 꾹 눌러 '사진에 추가'하세요.</p>
-    <p class="rp-hint">인스타·카톡 앱 안에서는 우측 상단 ⋯ → ‘Safari에서 열기’ 후 저장하는 것이 가장 확실합니다.</p>
+    <p class="rp-hint" id="rpHint">인스타·카톡 앱 안에서는 우측 상단 ⋯ → ‘Safari에서 열기’ 후 저장하는 것이 가장 확실합니다.</p>
   </div>
 </div>
 
@@ -666,7 +674,7 @@
 <div class="mstep-bar" id="mobileStepBar" role="group" aria-label="STEP 진행도"></div>
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>나도 8초 확인 →</button>
 
-<script src="assets/check-app.js?v=20261228r3"></script>
+<script src="assets/check-app.js?v=20261228r4"></script>
 
 
 
@@ -695,15 +703,15 @@
 
 
 <div id="uxmImpact" class="uxm-impact" aria-hidden="true"></div>
-<div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="빠른 이동">
-  <a class="utc-primary" id="uxmCtaKakao" href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener">내 결과로 1줄 확인</a>
+<div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="결과 사진 2장 저장">
+  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="결과 사진 2장 저장 (요약 · 교정법)"><span class="utc-ico" aria-hidden="true">⬇</span>결과 사진 2장 저장 <span class="utc-sub">(요약 · 교정법)</span></button>
 </div>
 
 
 
 
 
-<script src="assets/check-app-tail.js?v=20261228r3"></script>
+<script src="assets/check-app-tail.js?v=20261228r4"></script>
 
 
 

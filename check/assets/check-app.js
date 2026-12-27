@@ -96,7 +96,7 @@
       three: "백스윙 탑에서 클럽 샤프트 방향 · 손 높이",
       one: {
         metaphor: "", img: "assets/step3_side_op.jpg", altImg: "assets/step3_front_op.jpg",
-        pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "O:샤프트는 레이오프 ~ 타겟 평행 (단일 벡터 회전)", "X:크로스오버", "허용 각도 ±20°는 프로님 감각 기준 (원전 데이터 추가 확인 필요)", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
+        pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "O:샤프트는 레이오프 ~ 타겟 평행 (단일 벡터 회전)", "X:크로스오버", "탑에서 ±20° 이내 허용 범위 유지", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
         pts2: ["오른어깨보다 손 두덩이 등 뒤", "O:레이오프 ~ 타겟 평행", "X:크로스오버"]
       },
       two: {
@@ -1751,8 +1751,8 @@
     return new File([arr], name, { type: "image/png" });
   }
 
-  /* iOS 인스타·카톡 인앱 브라우저 감지 · <a download>·canvas 길게 누르기가 막히는 환경 안내 */
-  var IN_APP = /Instagram|KAKAOTALK|FBAN|FBAV|Line|NAVER/i.test(navigator.userAgent || "");
+  /* iOS·Android 인스타·카톡·틱톡·네이버·페북 인앱 브라우저 감지 · <a download>·canvas 길게 누르기가 막히는 환경 안내 */
+  var IN_APP = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line|NAVER|TikTok|musical_ly|Bytedance|Threads/i.test(navigator.userAgent || "");
 
   /* 3·11) 모든 PNG 모달 공통: 실제 <img src="data:image/png;base64,..."> 미리보기 + 공유 시트 우선 + 길게 눌러 ‘사진에 저장’ 안내 */
   function openCardSheet(dataUrl, opts) {
@@ -1763,8 +1763,8 @@
     var w = opts.w || 1080, h = opts.h || 1080;
     $("cardModalH").textContent = heading;
     $("cardSaveGuide").textContent = IN_APP
-      ? "인스타·카톡에서는 아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 우측 상단 ⋯ → Safari에서 여십시오."
-      : "아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 공유 시트로 저장하십시오.";
+      ? (IS_ANDROID_UA ? "인앱 앱에서는 아래 이미지를 길게 눌러 \"사진에 저장\" 하거나, 우측 상단 ⋯ → Chrome에서 열어 저장하십시오." : "인스타·카톡에서는 아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 우측 상단 ⋯ → Safari에서 여십시오.")
+      : "아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, PNG 저장 버튼으로 저장하십시오.";
     var img = $("cardPreview");
     img.src = dataUrl;
     img.setAttribute("width", String(w));
@@ -1778,7 +1778,8 @@
     cardShareFile = null;
     var canShare = false;
     try {
-      if (IS_MOBILE_SHARE && navigator.canShare && window.File) {
+      /* r4: 공유 시트 저장 버튼은 iOS 전용 — Android Chrome·삼성인터넷은 바로 <a download> 저장(공유 시트엔 '저장' 선택지가 없음) */
+      if (IS_MOBILE_SHARE && !IS_ANDROID_UA && navigator.canShare && window.File) {
         var file = dataUrlToPngFile(dataUrl, filename);
         if (navigator.canShare({ files: [file] })) { cardShareFile = file; canShare = true; }
       }
@@ -1787,8 +1788,9 @@
     $("cardDl").classList.toggle("secondary", canShare);
     modal.hidden = false;
     if (!canShare) {
-      if (!IN_APP) { try { $("cardDl").click(); } catch (e) {} }
-      toast(IN_APP ? "아래 이미지를 꾹 눌러 ‘사진에 저장’을 누르십시오." : "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오.");
+      var dlOk = false;
+      if (!IN_APP) { dlOk = triggerDownload(dataUrl, filename); }
+      toast(IN_APP ? "아래 이미지를 꾹 눌러 ‘사진에 저장’을 누르십시오." : (dlOk ? "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오." : "저장이 막혔습니다 · 아래 이미지를 길게 눌러 저장하십시오."));
     } else {
       toast("‘공유 시트로 저장’ 또는 이미지를 길게 눌러 ‘사진에 저장’ 하십시오.");
     }
@@ -1838,10 +1840,12 @@
 
   var rpModalShareFile = null;
   var rpModalWhich = 1, rpModalDataUrl = "", rpModalFileName = RESULT_PHOTO_NAME;
+  var rpModalItems = [];
   var UA_STR = navigator.userAgent || "";
+  var IS_ANDROID_UA = /Android/i.test(UA_STR);
   var IS_IOS_UA = /iPhone|iPad|iPod/i.test(UA_STR) || (/Macintosh/i.test(UA_STR) && (navigator.maxTouchPoints || 0) > 1);
   /* 2026-12-27: 파일 공유 시트(Web Share files)는 모바일(iOS·iPadOS·Android)에서만. macOS·Windows 데스크톱 Safari 는 canShare(files)=true 여도 공유 시트 대신 <a download> 즉시 저장 */
-  var IS_MOBILE_SHARE = IS_IOS_UA || /Android/i.test(navigator.userAgent || "");
+  var IS_MOBILE_SHARE = IS_IOS_UA || IS_ANDROID_UA;
 
   /* 연습법 — 2026-12-25 사용자 확정(IMG_6789 원문 복구): 오타 '재'→'쟤'만 고치고 문구는 그대로 · 줄임말 서브 문구 없음 */
   var PRACTICE_PLANE = {
@@ -1866,7 +1870,7 @@
       avoid: "출발 순서(손 두덩이↔헤드)·아크 크기 섞기 금지" },
     { one: "오른어깨보다 손 두덩이 등 뒤 · O:레이오프 ~ 타겟 평행 · X:크로스오버",
       two: "오른귀~오른어깨 사이 안쪽 · O:크로스오버 ~ 타겟 평행 · X:레이오프",
-      avoid: "탑 위치·샤프트 라인 섞기 금지 · ±20°는 감각 기준" },
+      avoid: "탑 위치·샤프트 라인 섞기 금지" },
     { one: "구심력 · 왼발 지면 차기 · 왼어깨 많이 열림",
       two: "원심력 · 우→좌 체중 이동 · 왼쪽 벽 · 덜 열림",
       avoid: "구심력↔원심력 · 왼발 차기↔우→좌 이동 섞기 금지" },
@@ -1884,7 +1888,7 @@
       two: { kp: "우측 기울임 · 왼골반 왼쪽", act: "좁은 스탠스 · 왼발 닫음 · 오른발 살짝 오픈 (등지기)", chk: "척추가 우측으로 살짝 기울어 평면적", cau: "깊게 숙이거나 왼골반을 옮기지 않기" } },
     { one: { kp: "손 두덩이 먼저 · 작은 아크", act: "오른팔꿈치 위·뒤 접힘 · 왼겨드랑이 밀착", chk: "헤드 약간 닫혀 보임 = 척추각 스퀘어", cau: "스웨이 없이 제자리에서 · 헤드를 먼저 빼지 않기" },
       two: { kp: "헤드 먼저 · 넓은 아크", act: "팔꿈치 뻗음 · 우측 이동(스웨이) 허용", chk: "헤드 지면과 일자(수직) = 살짝 열림", cau: "손 두덩이부터 빼지 않기" } },
-    { one: { kp: "오른어깨보다 손 두덩이가 등 뒤", act: "영상은 몸 가까이 · O:샤프트 레이오프 ~ 타겟 평행 · X:크로스오버", chk: "허용 각도 ±20° · 시각적 회전은 적어도 코일(장력)↑", cau: "±20°는 프로님 감각 기준(원전 데이터 확인 필요)" },
+    { one: { kp: "오른어깨보다 손 두덩이가 등 뒤", act: "영상은 몸 가까이 · O:샤프트 레이오프 ~ 타겟 평행 · X:크로스오버", chk: "허용 각도 ±20° · 시각적 회전은 적어도 코일(장력)↑", cau: "과한 레이오프·크로스오버 없이 타겟 평행 범위 유지" },
       two: { kp: "오른귀~오른어깨 사이 안쪽", act: "오른팔꿈치 오른가슴 앞 · O:샤프트 크로스오버 ~ 타겟 평행 · X:레이오프", chk: "등진 자세 · 시각적 회전량이 더 큼", cau: "레이오프·아웃-인으로 깎아치지 않기" } },
     { one: { kp: "구심력 · 왼발 지면 차기", act: "오른발 뒤로 빼기 · 왼골반 뒤로", chk: "왼어깨·왼쪽이 훨씬 많이 열림", cau: "골반을 옆으로 밀지 않기 · 체중 이동 적게" },
       two: { kp: "원심력 · 우→좌 체중 이동", act: "왼골반 왼쪽 밀기 · 왼쪽 벽 · 오른 복숭아뼈", chk: "원플 대비 덜 열림 (등진 상태 유지)", cau: "제자리 회전만 하지 않기" } },
@@ -2887,6 +2891,25 @@
     var CW = W - M * 2;
     var trace = [];
     var photoTrace = [];
+    /* r4 (2026-12-28) — 웹 .oxseg 와 같은 O/X 배지 줄 분리용: ' · ' 로 나눠 O:/X: 세그먼트를 배지로 (캔버스) */
+    function oxSplitSegs(txt) {
+      var out = [];
+      String(txt == null ? "" : txt).split(" · ").forEach(function (seg) {
+        var mm = /^([OX]):(.*)$/.exec(seg);
+        if (mm) out.push({ badge: mm[1], text: mm[2] });
+        else if (out.length && !out[out.length - 1].badge) out[out.length - 1].text += " · " + seg;
+        else out.push({ badge: null, text: seg });
+      });
+      return out;
+    }
+    function drawOxBadge(badge, cx, cy, r) {
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fillStyle = badge === "O" ? "#1B6B33" : "#8F1216"; c.fill();
+      c.font = "900 " + Math.round(r * 1.36) + "px " + SANS;
+      c.fillStyle = "#FFFFFF"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(badge, cx, cy + Math.round(r * 0.06));
+      c.textBaseline = "alphabetic"; c.textAlign = "left";
+    }
     var isMixed = d.kind === "mixed";
     var mSteps = resultMixedSteps(d);
     var practice = resultPhotoPractice(d);
@@ -3051,7 +3074,7 @@
         gb4.addColorStop(0, "#F3DC92"); gb4.addColorStop(0.52, "#D9AE38"); gb4.addColorStop(1, "#BE8F1B");
         c.fillStyle = gb4; rr(M + 14, bnY + 11, wq, 32, 5); c.fill();
         put(q1, M + 29, bnY + 33, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
-        var dnoteTxt = "섞인 단계 없음 · 반대쪽(" + othPl + ") 연습법은 섞지 않습니다";
+        var dnoteTxt = "피해야 할 반대쪽: " + othPl + " · 섞으면 꼬이는 동작";
         var dnoteFs = 20, dnoteMaxW = CW - 28 - wq - 16; c.font = "800 " + dnoteFs + "px " + SANS;
         while (dnoteFs > 12 && c.measureText(dnoteTxt).width > dnoteMaxW) { dnoteFs -= 1; c.font = "800 " + dnoteFs + "px " + SANS; }
         put(dnoteTxt, M + 14 + wq + 16, bnY + 33, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
@@ -3104,8 +3127,8 @@
 
       /* 6 · 섹션 헤더 */
       var secY = reasonBottom + (isMixed ? 26 : 28);
-      put(isMixed ? "STEP BY STEP · 섞인 단계만 옮기기" : "STEP BY STEP · 내 6단계 한 줄 기준", M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
-      put(isMixed ? "왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향" : "내가 고른 방향 그대로", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
+      put(isMixed ? "STEP BY STEP · 섞인 단계만 옮기기" : ("STEP BY STEP · " + (practice.side === "one" ? "원플 vs 피해야 할 투플" : "투플 vs 피해야 할 원플")), M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
+      put(isMixed ? "왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향" : "내 스윙(유지) vs 피해야 할 반대쪽", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
       c.fillStyle = INK; c.fillRect(M, secY + 8, CW, 3);
       var rowsBottom = secY + 20;
 
@@ -3164,8 +3187,18 @@
           put(b.lab, textX + pillW / 2, byy + Math.round(pillH * 0.5 + labFs * 0.36), labFont, "#FFFFFF", "center", pillW - 2, "c2-3l-k");
           c.font = bodyFont;
           for (var li3 = 0; li3 < b.runs.length; li3++) {
+            var ln3 = b.runs[li3];
+            var toks3 = ln3.toks || ln3;
             var ly3 = y + Math.round(fs2 * 0.98) + li3 * lh, lx3 = tX, ltxt3 = "";
-            var toks3 = b.runs[li3];
+            if (ln3.badge) {
+              /* r4: [O] 초록 / [X] 빨강 배지 — 웹 .oxb 와 같은 색(#1B6B33 / #8F1216) + 새 줄 */
+              var br3 = Math.max(4.5, Math.round(fs2 * 0.5));
+              drawOxBadge(ln3.badge, tX + br3 + 1, ly3 - Math.round(fs2 * 0.34), br3);
+              lx3 = tX + br3 * 2 + 5;
+              ltxt3 = ln3.badge + " ";
+            } else if (ln3.indent) {
+              lx3 = tX + ln3.indent;   /* 배지 줄의 둘째 줄 — 글자 시작점에 맞춰 들여쓰기 */
+            }
             for (var ti3 = 0; ti3 < toks3.length; ti3++) {
               var tk3 = toks3[ti3];
               c.font = tk3.font; c.fillStyle = tk3.color; c.textAlign = "left";
@@ -3201,12 +3234,38 @@
           var fB = "900 " + bFs + "px " + SANS, fR = "700 " + bFs + "px " + SANS;
           var enFs2 = Math.max(8, Math.round(bFs * 0.66)), fE = "700 " + enFs2 + "px " + SANS, ENC = "#5C6873";
           var kp = v3.kp || "";
-          var actTxt = oxPlain(v3.act);
-          var actRuns = kp ? [{ t: kp, font: fB, color: INK }, { t: " · " + actTxt, font: fR, color: INK }] : [{ t: actTxt, font: fR, color: INK }];
-          var actLines = wrapRuns(actRuns, bodyMaxW).map(function (ln) {
-            var tk = ln.toks.slice();
-            while (tk.length && /^\s+$/.test(tk[tk.length - 1].t)) tk.pop();
-            return tk;
+          var badgeW = Math.round(bFs * 1.06) + 6;
+          var actLines = [], firstPlain = true;
+          /* r4: 웹 STEP BY STEP 처럼 O:/X: 세그먼트는 초록 [O] / 빨강 [X] 배지 + 새 줄로 분리 (연속 평문은 한 줄로 합쳐 wrap) */
+          var actSegs = [], curP = null;
+          String(v3.act).split(" · ").forEach(function (seg) {
+            var mm0 = /^([OX]):(.*)$/.exec(seg);
+            if (mm0) { curP = null; actSegs.push({ k: mm0[1], t: mm0[2] }); }
+            else if (curP) { curP.t += " · " + seg; }
+            else { curP = { k: null, t: seg }; actSegs.push(curP); }
+          });
+          actSegs.forEach(function (sg) {
+            if (sg.k) {
+              firstPlain = false;
+              var colB = sg.k === "O" ? "#1B6B33" : "#8F1216";
+              c.font = fR;
+              wrap(sg.t, Math.max(40, bodyMaxW - badgeW)).forEach(function (lt, lti) {
+                var arrB = [{ t: lt, font: fR, color: colB }];
+                if (lti === 0) arrB.badge = sg.k; else arrB.indent = badgeW;
+                actLines.push(arrB);
+              });
+            } else {
+              var runs = [];
+              if (firstPlain && kp) { runs.push({ t: kp, font: fB, color: INK }); runs.push({ t: " · " + sg.t, font: fR, color: INK }); }
+              else runs.push({ t: sg.t, font: fR, color: INK });
+              firstPlain = false;
+              c.font = fR;
+              wrapRuns(runs, bodyMaxW).forEach(function (lnA) {
+                var tkA = lnA.toks.slice();
+                while (tkA.length && /^\s+$/.test(tkA[tkA.length - 1].t)) tkA.pop();
+                actLines.push(tkA);
+              });
+            }
           });
           if (v3.en) {
             c.font = fE;
@@ -3282,11 +3341,21 @@
           var sbSplit = relSplit(STEP_BRIEF[pi][side]);
           var enFsP = Math.max(10, Math.round(pFs2 * 0.62)), enLHP = Math.round(enFsP * 1.36);
           c.font = "700 " + pFs2 + "px " + SANS;
-          var bl = wrap(oxPlain(sbSplit[0]), P_TEXT_W);
+          var bl = [], blBadgeW = Math.round(pFs2 * 1.06) + 6;
+          /* r4: 순수 카드도 STEP 03 의 O:/X: 를 웹처럼 초록 [O] / 빨강 [X] 배지 + 새 줄로 분리 */
+          oxSplitSegs(sbSplit[0]).forEach(function (sg) {
+            if (sg.badge) {
+              c.font = "900 " + pFs2 + "px " + SANS;
+              wrap(sg.text, Math.max(60, P_TEXT_W - blBadgeW)).forEach(function (lt, lti) { bl.push({ badge: lti === 0 ? sg.badge : null, indent: lti === 0 ? 0 : blBadgeW, t: lt }); });
+              c.font = "700 " + pFs2 + "px " + SANS;
+            } else {
+              wrap(sg.text, P_TEXT_W).forEach(function (lt) { bl.push({ badge: null, t: lt }); });
+            }
+          });
           var blEn = [];
           if (sbSplit[1]) { c.font = "700 " + enFsP + "px " + SANS; blEn = wrap(sbSplit[1], P_TEXT_W); }
           c.font = "700 " + avFs2 + "px " + SANS;
-          var avl2 = wrap("섞지 말아야 할 핵심 · " + VER_DIFF[pi].avoid, P_TEXT_W);
+          var avl2 = wrap("피해야 할 반대쪽 · " + VER_DIFF[pi].avoid, P_TEXT_W);
           var brH = bl.length * pLH + (blEn.length ? blEn.length * enLHP + 3 : 0), avH2 = avl2.length * avLH2;
           var rh = 10 + Math.max(30, brH + 3 + avH2) + 10 + padEx;
           var pOff = Math.round(padEx / 2);
@@ -3304,7 +3373,19 @@
           var pbadgeFs = 15; c.font = "900 " + pbadgeFs + "px " + SANS;
           while (pbadgeFs > 10 && c.measureText(ptxt).width > P_BADGE_W - 12) { pbadgeFs -= 1; c.font = "900 " + pbadgeFs + "px " + SANS; }
           put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 27, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
-          for (var bi2 = 0; bi2 < bl.length; bi2++) put(bl[bi2], P_TEXT_X, py + 30 + pOff + bi2 * pLH, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
+          for (var bi2 = 0; bi2 < bl.length; bi2++) {
+            var lnP = bl[bi2];
+            var lyP = py + 30 + pOff + bi2 * pLH;
+            if (lnP.badge) {
+              var brP = Math.max(4.5, Math.round(pFs2 * 0.5));
+              drawOxBadge(lnP.badge, P_TEXT_X + brP + 1, lyP - Math.round(pFs2 * 0.34), brP);
+              put(lnP.t, P_TEXT_X + brP * 2 + 5, lyP, "900 " + pFs2 + "px " + SANS, lnP.badge === "O" ? "#1B6B33" : "#8F1216", "left", P_TEXT_W - blBadgeW, "c2-brief");
+            } else if (lnP.indent) {
+              put(lnP.t, P_TEXT_X + lnP.indent, lyP, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W - lnP.indent, "c2-brief");
+            } else {
+              put(lnP.t, P_TEXT_X, lyP, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
+            }
+          }
           for (var bi3 = 0; bi3 < blEn.length; bi3++) put(blEn[bi3], P_TEXT_X, py + 30 + pOff + bl.length * pLH + 2 + Math.round(enFsP * 0.95) + bi3 * enLHP, "700 " + enFsP + "px " + SANS, "#5C6873", "left", P_TEXT_W, "c2-brief-en");
           for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, py + 30 + pOff + brH + 3 + Math.round(avFs2 * 0.95) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
           py += rh + 8 + xg;
@@ -3550,87 +3631,162 @@
     catch (e) { return false; }
   }
 
-  /* iOS · 인스타 · 카톡 인앱: 깔끔한 카드 사진 + 바로 누르는 [📥 사진 저장하기] 버튼 하나 */
-  function openResultPhotoModal(dataUrl, d, which) {
+  /* ───────── r4 (2026-12-28) 통합 저장 헬퍼 — 갤럭시(Android Chrome·Samsung Internet·인앱) · 아이폰 공용 ─────────
+     · 모든 저장 버튼(내 스윙 카드 저장 · STEP BY STEP 아래 저장 · 하단 고정 저장 바 · 개별 사진 저장 등)이 이 헬퍼를 탄다.
+     · Blob URL + DOM 부착 <a download> → click → revokeObjectURL 60초 지연.
+     · 안드로이드·아이폰 인앱(인스타·카톡·틱톡·네이버·페북): 자동 다운로드가 OS에 막히므로
+       깨끗한 1080×1350 PNG 미리보기 모달 + '길게 눌러 사진 저장' + (안드로이드) 'Chrome으로 열기'(intent://) 를 띄운다.
+     · 2장 저장: Android Chrome 은 두 번째 자동 다운로드가 차단돼 CARD 02(교정법)만 사라지는 버그가 있어
+       CARD 01 저장 후 850ms 간격으로 CARD 02 를 시도하고, 개별 버튼 모달(① 요약 ② 교정법)을 함께 띄운다. */
+  var SAVE_REVOKE_MS = 60000;
+  var SAVE_PAIR_GAP_MS = 850;
+  function canNativeDownload() { try { return "download" in document.createElement("a"); } catch (e) { return false; } }
+  function chromeIntentUrl() {
+    try {
+      var cur = location.href;
+      var bare = cur.replace(/^https?:\/\//, "");
+      return "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(cur) + ";end";
+    } catch (e) { return "https://8tongolf.com/check/"; }
+  }
+  function dataUrlToBlob(dataUrl) {
+    var bin = atob(String(dataUrl).split(",")[1] || "");
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/png" });
+  }
+  /* Blob URL + DOM 부착 <a download> 클릭 · revoke 60초 지연 · 실패 시 data URL 직접 */
+  function triggerDownload(dataUrl, fname) {
+    var a = null, url = null, isBlob = false;
+    try {
+      if (!canNativeDownload()) return false;
+      try { url = URL.createObjectURL(dataUrlToBlob(dataUrl)); isBlob = true; } catch (e1) { url = null; }
+      a = document.createElement("a");
+      a.href = url || dataUrl;
+      a.download = fname; a.rel = "noopener"; a.style.display = "none";
+      document.body.appendChild(a);
+      try { a.click(); } catch (e2) { a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); }
+      setTimeout(function () {
+        try { if (a && a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+        try { if (isBlob && url) URL.revokeObjectURL(url); } catch (e) {}
+      }, SAVE_REVOKE_MS);
+      return true;
+    } catch (e) {
+      try { if (a && a.parentNode) a.parentNode.removeChild(a); } catch (e4) {}
+      try { if (isBlob && url) URL.revokeObjectURL(url); } catch (e5) {}
+      return false;
+    }
+  }
+  function downloadDataUrlAsFile(dataUrl, fname) { return triggerDownload(dataUrl, fname); }
+
+  /* 저장 미리보기 모달 — 깨끗한 1080×1350 PNG 1~2장 + 길게 눌러 저장 + (안드로이드 인앱) Chrome 으로 열기 */
+  function openResultPhotoModal(dataUrl, d, which, dataUrl2) {
     var modal = $("resultPhotoModal");
     if (!modal) return;
-    var fname = which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
-    rpModalWhich = which === 2 ? 2 : 1;
+    var items = [];
+    if (which === "both" && dataUrl2) {
+      items = [{ url: dataUrl, name: RESULT_PHOTO_NAME, which: 1 }, { url: dataUrl2, name: RESULT_PHOTO_NAME2, which: 2 }];
+      rpModalWhich = 0; rpModalFileName = RESULT_PHOTO_NAME;
+      if ($("rpHeading")) $("rpHeading").textContent = resultPhotoIdentity(d) + " · 결과 카드 01 + 교정 처방 카드 02 · 1080×1350";
+    } else {
+      var w = which === 2 ? 2 : 1;
+      items = [{ url: dataUrl, name: w === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME, which: w }];
+      rpModalWhich = w; rpModalFileName = items[0].name;
+      if ($("rpHeading")) $("rpHeading").textContent = resultPhotoIdentity(d) + " · " + (w === 2 ? "교정 처방 카드 02" : "결과 카드 01") + " · 1080×1350";
+    }
+    rpModalItems = items;
     rpModalDataUrl = dataUrl;
-    rpModalFileName = fname;
     rpModalShareFile = null;
-    try { rpModalShareFile = dataUrlToPngFile(dataUrl, fname); } catch (e) { rpModalShareFile = null; }
-    $("rpHeading").textContent = resultPhotoIdentity(d) + " · " + (which === 2 ? "교정 처방 카드 02" : "결과 카드 01") + " · 1080×1350";
-    $("rpPreview").src = dataUrl;
-    $("rpGuide").textContent = "버튼이 막힌 인앱 앱에선 위 사진을 꾹 눌러 '사진에 추가'하세요.";
+    try { rpModalShareFile = dataUrlToPngFile(dataUrl, items[0].name); } catch (e) { rpModalShareFile = null; }
+    if ($("rpPreview")) $("rpPreview").src = items[0].url;
+    var im2 = $("rpPreview2");
+    if (im2) { if (items[1]) { im2.src = items[1].url; im2.hidden = false; } else { im2.hidden = true; } }
+    var pair = $("rpPairBtns");
+    if (pair) pair.hidden = items.length < 2;
+    if ($("rpSaveBtn")) $("rpSaveBtn").textContent = items.length > 1 ? "📥 사진 2장 저장하기" : "📥 사진 저장하기";
+    if ($("rpGuide")) $("rpGuide").textContent = IN_APP
+      ? "인앱 앱에서는 자동 저장이 막힙니다 · 위 사진을 길게 눌러 ‘사진에 저장’을 누르세요." + (items.length > 1 ? " (사진 2장 모두)" : "")
+      : (items.length > 1 ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요." : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.");
+    var oc = $("rpOpenChrome");
+    if (oc) { if (IS_ANDROID_UA && IN_APP) { oc.href = chromeIntentUrl(); oc.hidden = false; } else { oc.hidden = true; } }
+    var hint = $("rpHint");
+    if (hint) hint.textContent = IS_ANDROID_UA
+      ? "인스타·카톡 안에서 자동 저장이 안 되면 ‘Chrome으로 열기’를 누르면 바로 저장됩니다."
+      : "인스타·카톡 앱 안에서는 우측 상단 ⋯ → ‘Safari에서 열기’ 후 저장하는 것이 가장 확실합니다.";
     modal.hidden = false;
   }
 
-  /* Blob URL + <a download> 로 PNG 파일 저장 */
-  function downloadDataUrlAsFile(dataUrl, fname) {
-    try {
-      var bin = atob(String(dataUrl).split(",")[1] || "");
-      var arr = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      var blob = new Blob([arr], { type: "image/png" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = fname; a.rel = "noopener";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-      return true;
-    } catch (e) { return false; }
-  }
-
-  /* 저장 모달의 [📥 사진 저장하기] — iOS 공유 시트(이미지 저장) 우선, 안 되면 Blob 다운로드 + 토스트 */
-  function saveFromResultPhotoModal() {
-    var dataUrl = rpModalDataUrl || ($("rpPreview") ? $("rpPreview").src : "");
-    if (!dataUrl || dataUrl.indexOf("data:image") !== 0) return;
-    var fname = rpModalFileName || RESULT_PHOTO_NAME;
-    var file = rpModalShareFile;
-    if (!file) { try { file = dataUrlToPngFile(dataUrl, fname); } catch (e) { file = null; } }
-    /* 1) iPhone Safari·인앱: 공유 시트 → '이미지 저장' */
-    if (canShareResultPhoto(file) && navigator.share) {
-      try {
-        var p = navigator.share({ files: [file], title: "8TONGOLF 결과 카드" });
-        if (p && p.then) {
-          p.then(function () { gaEv("result_image_share", { which: rpModalWhich }); },
-            function (err) { if (err && err.name === "AbortError") return; toast("저장이 안 되면 위 사진을 꾹 눌러 ‘사진에 추가’ 하십시오."); });
-        }
-        return;
-      } catch (e) { /* 아래 Blob 다운로드로 폴백 */ }
-    }
-    /* 2) 일반 브라우저: Blob <a download> 즉시 저장 + 토스트 "저장 완료!" */
-    if (downloadDataUrlAsFile(dataUrl, fname)) {
-      toast("저장 완료!");
-      gaEv("result_image_download", { variant: rpModalWhich === 2 ? "4x5_card2" : "4x5_card1", via: "modal" });
+  /* 모달 안 개별 저장 버튼(① 요약 · ② 교정법) — 사용자 클릭 1회 = 다운로드 1회 (다중 다운로드 차단 없음) */
+  function saveModalItem(idx) {
+    var items = rpModalItems || [];
+    var it = items[idx];
+    if (!it) { toast("저장할 사진이 없습니다. 다시 눌러 주십시오."); return; }
+    if (triggerDownload(it.url, it.name)) {
+      toast((idx === 0 && items.length > 1 ? "① 요약 사진" : (idx === 1 ? "② 교정법 사진" : "사진")) + " 저장 완료! · 안 보이면 길게 눌러 저장하세요");
+      try { gaEv("result_image_download", { variant: it.which === 2 ? "4x5_card2" : "4x5_card1", via: "modal_item" }); } catch (e) {}
     } else {
-      toast("저장이 안 되면 위 사진을 꾹 눌러 ‘사진에 추가’ 하십시오.");
+      toast("저장이 막혔습니다 · 위 사진을 길게 눌러 ‘사진에 저장’ 하세요");
     }
   }
 
-  /* 바탕화면·안드로이드·일반 브라우저: 탭 즉시 PNG 파일 저장 · 토스트 "저장 완료!" */
-  function deliverResultPhoto(dataUrl, d, which) {
-    var fname = which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
-    if (IN_APP || IS_IOS_UA) { openResultPhotoModal(dataUrl, d, which); return; }
-    try {
-      if (downloadDataUrlAsFile(dataUrl, fname)) {
-        toast("저장 완료!");
-        gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1" });
-        return;
+  function modalDownloadItems(items) {
+    if (items.length > 1 && canNativeDownload()) {
+      var ok1 = triggerDownload(items[0].url, items[0].name);
+      toast("① 요약 저장 → ② 교정법 저장 중…");
+      setTimeout(function () {
+        var ok2 = triggerDownload(items[1].url, items[1].name);
+        setTimeout(function () {
+          if (ok1 && ok2) toast("2장 저장 완료! · 안 보이면 위 사진을 길게 눌러 저장하세요");
+          else toast("저장이 막혔습니다 · 위 사진을 길게 눌러 ‘사진에 저장’ 하세요");
+        }, 600);
+      }, SAVE_PAIR_GAP_MS);
+      return;
+    }
+    var ok = items[0] ? triggerDownload(items[0].url, items[0].name) : false;
+    if (ok) {
+      toast(IN_APP ? "저장을 시도했습니다 · 안 보이면 위 사진을 길게 눌러 ‘사진에 저장’ 하세요" : "저장 완료! · 안 보이면 위 사진을 길게 눌러 저장하세요");
+      try { gaEv("result_image_download", { variant: (items[0] && items[0].which === 2) ? "4x5_card2" : "4x5_card1", via: "modal" }); } catch (e) {}
+    } else {
+      toast("저장이 막혔습니다 · 위 사진을 길게 눌러 ‘사진에 저장’ 하세요");
+    }
+  }
+
+  /* 저장 모달의 [📥 사진 저장하기] — iOS 공유 시트(이미지 저장) 우선, 아니면 다운로드 */
+  function saveFromResultPhotoModal() {
+    var items = (rpModalItems && rpModalItems.length) ? rpModalItems : ((rpModalDataUrl && rpModalDataUrl.indexOf("data:image") === 0) ? [{ url: rpModalDataUrl, name: rpModalFileName || RESULT_PHOTO_NAME, which: rpModalWhich || 1 }] : []);
+    if (!items.length) { toast("저장할 사진이 없습니다. 다시 눌러 주십시오."); return; }
+    if (IS_IOS_UA && navigator.share && navigator.canShare) {
+      var files = [];
+      try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
+      var canS = false;
+      try { canS = files.length === items.length && navigator.canShare({ files: files }); } catch (e2) { canS = false; }
+      if (canS) {
+        try {
+          var p = navigator.share({ files: files, title: "8TONGOLF 결과 카드" });
+          if (p && p.then) {
+            p.then(function () { try { gaEv("result_image_share", { which: rpModalWhich || "both" }); } catch (e) {} },
+              function (err) {
+                if (err && err.name === "AbortError") return;
+                modalDownloadItems(items);   /* NotAllowedError 등 → 즉시 다운로드 폴백 */
+              });
+          }
+          return;
+        } catch (e3) { /* 아래 다운로드 폴백 */ }
       }
-      var a = document.createElement("a");
-      a.href = dataUrl; a.download = fname; a.rel = "noopener";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} }, 80);
-      toast("저장 완료!");
-      gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1" });
-    } catch (e) {
-      openResultPhotoModal(dataUrl, d, which);
+    }
+    modalDownloadItems(items);
+  }
+
+  /* 단건 저장 — Android Chrome·삼성인터넷: 바로 PNG 다운로드 / iOS Safari·인앱: 미리보기 모달 */
+  function deliverResultPhoto(dataUrl, d, which) {
+    var w = which === 2 ? 2 : 1;
+    var fname = w === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
+    if (!dataUrl || dataUrl.indexOf("data:image") !== 0) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); return; }
+    if (IN_APP || IS_IOS_UA || !canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
+    if (triggerDownload(dataUrl, fname)) {
+      toast("저장 완료! · 안 보이면 ‘저장 옵션 더보기’에서 길게 눌러 저장하세요");
+      try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: w === 2 ? "4x5_card2" : "4x5_card1" }); } catch (e) {}
+    } else {
+      openResultPhotoModal(dataUrl, d, w);
     }
   }
 
@@ -3639,7 +3795,7 @@
     if (!allAnswered()) return;
     var d = diagnose();
     var codeAt = codeOf();
-    gaEv("result_image_save", { page: "check", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1", in_app: IN_APP ? 1 : 0 });
+    try { gaEv("result_image_save", { page: "check", type: resultTypeKey(d), variant: which === 2 ? "4x5_card2" : "4x5_card1", in_app: IN_APP ? 1 : 0 }); } catch (e) {}
     var cached = which === 2 ? resultPhoto2DataUrl : resultPhotoDataUrl;
     if (cached && resultPhotoForCode === codeAt && resultPhotoOk) { deliverResultPhoto(cached, d, which); return; }
     buildResultPhotoCards(d, function (r) {
@@ -3655,42 +3811,67 @@
     });
   }
 
-  /* 2026-12-25: 2장 한 번에 저장 · iOS·안드로이드 공유 시트(파일 2장) 우선, 안 되면 450ms 간격 연속 다운로드 */
+  /* 2장 저장 공용 — Android Chrome·삼성인터넷·데스크톱: PNG 2장 다운로드(850ms 간격) + (Android) 개별 버튼 모달
+     iOS Safari: 파일 2장 공유 시트('이미지 저장') 우선 · 실패 시 다운로드 폴백
+     인앱(인스타·카톡·틱톡·네이버·페북): 2장 미리보기 모달 + 길게 눌러 저장 + Chrome으로 열기 */
+  function deliverResultPhotoPair(url1, url2, d) {
+    if (!url1 || !url2) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); return; }
+    if (IN_APP || !canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }
+    if (IS_IOS_UA) {
+      var f1 = null, f2 = null, canS = false;
+      try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f1 = null; f2 = null; }
+      try { canS = !!(f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })); } catch (e2) { canS = false; }
+      if (canS) {
+        try {
+          var p = navigator.share({ files: [f1, f2], title: "8TONGOLF 스윙 진단 결과 카드" });
+          if (p && p.then) {
+            p.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e) {} },
+              function (err) {
+                if (err && err.name === "AbortError") return;
+                downloadResultPhotoPair(url1, url2, d);
+              });
+          }
+          return;
+        } catch (e3) { /* 아래 다운로드 폴백 */ }
+      }
+      downloadResultPhotoPair(url1, url2, d);
+      return;
+    }
+    downloadResultPhotoPair(url1, url2, d);
+  }
+
+  function downloadResultPhotoPair(url1, url2, d) {
+    /* 2026-12-28 r4 — 갤럭시 Chrome 'CARD 01 만 저장되고 CARD 02(교정법) 누락' 수정:
+       같은 틱에 a.click() 두 번 금지 · CARD 01 → 850ms 뒤 CARD 02 · Android 는 개별 버튼 모달을 함께 띄워 1클릭 저장 보장 */
+    toast("1/2 요약 저장 → 2/2 교정법 저장 중…");
+    var ok1 = triggerDownload(url1, RESULT_PHOTO_NAME);
+    setTimeout(function () {
+      var ok2 = triggerDownload(url2, RESULT_PHOTO_NAME2);
+      setTimeout(function () {
+        if (!ok1 || !ok2) {
+          toast("저장이 막혔습니다 · 미리보기에서 사진을 길게 눌러 저장하세요");
+          openResultPhotoModal(url1, d, "both", url2);
+          return;
+        }
+        if (IS_ANDROID_UA) {
+          /* Android Chrome 은 두 번째 자동 다운로드를 차단할 수 있어, 개별 버튼 모달을 함께 띄운다 */
+          toast("요약 저장 시도 · 교정법은 열린 창에서 ‘② 교정 방법 저장’을 누르면 확실합니다");
+          openResultPhotoModal(url1, d, "both", url2);
+        } else {
+          toast("2장 저장 완료!");
+        }
+      }, 700);
+    }, SAVE_PAIR_GAP_MS);
+    try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e) {}
+  }
+
   function saveBothResultPhotoCards() {
     if (!allAnswered()) return;
     var d = diagnose();
     var codeAt = codeOf();
     try { gaEv("result_card_save_both", { page: "check", type: resultTypeKey(d), in_app: IN_APP ? 1 : 0 }); } catch (e) {}
-    var deliver = function (url1, url2) {
-      if (!url1 || !url2) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); return; }
-      var f1 = null, f2 = null;
-      try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); } catch (e) { f1 = null; }
-      try { f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f2 = null; }
-      /* 1) iOS Safari · Chrome 모바일: 공유 시트에 파일 2장 → 한 번에 사진 앨범 저장 */
-      try {
-        if (IS_MOBILE_SHARE && f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })) {
-          var p = navigator.share({ files: [f1, f2], title: "8TONGOLF 스윙 진단 결과 카드" });
-          if (p && p.then) {
-            p.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e) {} },
-              function (err) { if (err && err.name === "AbortError") return; toast("저장이 안 되면 각 카드를 길게 눌러 ‘사진에 추가’ 하십시오."); });
-          }
-          return;
-        }
-      } catch (e) { /* 아래 연속 다운로드로 폴백 */ }
-      /* 2) 데스크톱 · 공유 시트가 막힌 인앱: 카드 01 → 300ms 뒤 카드 02 연속 다운로드 */
-      toast("1/2 요약 저장 → 2/2 교정법 저장");
-      var ok1 = downloadDataUrlAsFile(url1, RESULT_PHOTO_NAME);
-      setTimeout(function () {
-        var ok2 = downloadDataUrlAsFile(url2, RESULT_PHOTO_NAME2);
-        setTimeout(function () {
-          if (IN_APP || !ok1 || !ok2) toast("안 내려가면 각 카드 길게 눌러 저장");
-          else toast("2장 저장 완료!");
-        }, 650);
-      }, 300);
-      try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e) {}
-    };
     var cached1 = resultPhotoDataUrl, cached2 = resultPhoto2DataUrl;
-    if (cached1 && cached2 && resultPhotoForCode === codeAt && resultPhotoOk) { deliver(cached1, cached2); return; }
+    if (cached1 && cached2 && resultPhotoForCode === codeAt && resultPhotoOk) { deliverResultPhotoPair(cached1, cached2, d); return; }
     buildResultPhotoCards(d, function (r) {
       if (codeOf() !== codeAt) return;
       if (r.url1) resultPhotoDataUrl = r.url1;
@@ -3698,7 +3879,7 @@
       resultPhotoForCode = codeAt;
       resultPhotoOk = !!r.photoOk;
       paintResultPhotoThumb(d);
-      deliver(r.url1 || resultPhotoDataUrl, r.url2 || resultPhoto2DataUrl);
+      deliverResultPhotoPair(r.url1 || resultPhotoDataUrl, r.url2 || resultPhoto2DataUrl, d);
     });
   }
 
@@ -3710,14 +3891,21 @@
     if ($("resultPhotoSaveBothBtn")) $("resultPhotoSaveBothBtn").addEventListener("click", saveBothResultPhotoCards);
     /* 상단 저장 안내 필 → 결과 사진 카드로 부드럽게 이동 + 기존 골드 펄스 */
     if ($("resultSaveJump")) $("resultSaveJump").addEventListener("click", function () {
-      /* 2026-12-27: 사진 바로 아래 단일 저장 버튼 → 결과 사진 2장(요약·교정법) 바로 저장 */
+      /* 2026-12-27: 사진 바로 아래 단일 저장 버튼 → 결과 사진 2장(요약·교정법) 바로 저장
+         r4(2026-12-28): 저장과 함께 저장 영역(#resActions)으로 부드럽게 이동 → 바로 밑 STEP BY STEP 비교 카드가 보인다 */
       try { gaEv("result_save_jump_click", { page: "check" }); } catch (e) {}
       var b = $("resMainSaveBtn");
       if (b) b.click();
+      var area = $("resActions");
+      if (area) {
+        try { area.scrollIntoView({ behavior: REDUCE_MOTION ? "auto" : "smooth", block: "center" }); } catch (e) { try { area.scrollIntoView(); } catch (e2) {} }
+      }
     });
     if ($("rpCloseBtn")) $("rpCloseBtn").addEventListener("click", function () { $("resultPhotoModal").hidden = true; });
     if ($("resultPhotoModal")) $("resultPhotoModal").addEventListener("click", function (ev) { if (ev.target === $("resultPhotoModal")) $("resultPhotoModal").hidden = true; });
     if ($("rpSaveBtn")) $("rpSaveBtn").addEventListener("click", saveFromResultPhotoModal);
+    if ($("rpSave1")) $("rpSave1").addEventListener("click", function () { saveModalItem(0); });
+    if ($("rpSave2")) $("rpSave2").addEventListener("click", function () { saveModalItem(1); });
   }
   bindResultPhotoCard();
   ensureResultMarks(function () {}, null);
@@ -4937,20 +5125,31 @@
       + '<p class="pr-rule"><b data-en="Practice rule: ">연습법 구분 원칙: </b>' + esc(ruleTail) + '</p>'
       + '</div>';
   }
-  /* 2026-12-27 IMG_7005 — STEP BY STEP · 섞인 단계만 옮기기.
-     저장 카드 CARD 02/02 와 같은 데이터(STEPS 사진 · VER_3L 동작/체크/주의 · VER_DIFF.avoid)로
-     섞인 단계마다 1카드: 빨간 번호 배지 + 이름 + 「지금: X → 옮길 방향: Y」
-     본문: 왼쪽 지금 선택(하늘/크림 톤) → 화살표 → 오른쪽 옮길 방향, 하단: 섞지 말아야 할 핵심.
-     순수형(111111·222222)은 섞인 단계가 없으므로 이 블록을 만들지 않는다. */
+  /* 2026-12-28 r4 — STEP BY STEP 비교 카드(혼합형·순수형 공통 동일 포맷) + 사진 끝난 직후 '내 스윙 카드 저장' 버튼.
+     · 혼합형: 섞인 단계마다 [지금 선택] → [옮길 방향] (지금: X → 옮길 방향: Y)
+     · 순수 원플(111111): 01~06 전 단계 [내 스윙 · 유지](원플) vs [피해야 할 반대쪽](투플)
+     · 순수 투플(222222): 01~06 전 단계 [내 스윙 · 유지](투플) vs [피해야 할 반대쪽](원플)
+     데이터는 저장 카드 CARD 02 와 같은 STEPS 사진 · VER_3L(동작/체크/주의) · VER_DIFF.avoid 를 그대로 쓴다. */
   function stepByStepHtml(d) {
-    if (d.kind !== "mixed") return "";
-    var mSteps = resultMixedSteps(d);
+    var isPure = d.kind !== "mixed";
+    var mSteps = isPure ? [0, 1, 2, 3, 4, 5] : resultMixedSteps(d);
     if (!mSteps.length) return "";
-    var curSide = d.majority === "one" ? "two" : "one";
-    var tgtSide = d.majority;
+    var curSide, tgtSide;
+    if (isPure) {
+      curSide = d.kind === "pure-one" ? "one" : "two";
+      tgtSide = curSide === "one" ? "two" : "one";
+    } else {
+      curSide = d.majority === "one" ? "two" : "one";
+      tgtSide = d.majority;
+    }
     function plName(side) { return T(PLANE[side], side === "one" ? "One-plane" : "Two-plane"); }
     var curPl = plName(curSide), tgtPl = plName(tgtSide);
-    var L = {
+    var L = isPure ? {
+      act: T("동작", "Action"), chk: T("체크", "Check"), cau: T("주의", "Caution"),
+      curTag: T("내 스윙 · 유지", "My swing · Keep"), tgtTag: T("피해야 할 반대쪽", "Avoid the opposite"),
+      now: T("내 스윙: ", "My swing: "), to: T("피해야 할 반대쪽: ", "Avoid: "),
+      avoid: T("내 스윙 기준과 섞으면 꼬이는 반대쪽", "Opposite side that breaks when mixed")
+    } : {
       act: T("동작", "Action"), chk: T("체크", "Check"), cau: T("주의", "Caution"),
       curTag: T("지금 선택", "Current"), tgtTag: T("옮길 방향", "Target"),
       now: T("지금: ", "Now: "), to: T("옮길 방향: ", "Target: "),
@@ -4964,7 +5163,7 @@
       var s = STEPS[ix], v3 = VER_3L[ix][side], pl = plName(side);
       var img = side === "one" ? s.one.img : s.two.img;
       var alt = T(s.name + " " + PLANE[side] + " 실제 동작 사진", s.name + " " + pl + " step photo");
-      return '<div class="sbs-cell ' + (side === "one" ? "is-one" : "is-two") + (isCur ? " is-cur" : " is-tgt") + '">'
+      return '<div class="sbs-cell ' + (side === "one" ? "is-one" : "is-two") + (isCur ? " is-cur" : " is-tgt") + ((isPure && !isCur) ? " is-avoid" : "") + '">'
         + '<div class="sbs-cellh"><span class="sbs-plane">' + esc(pl) + '</span><span class="sbs-tag ' + (isCur ? "tag-cur" : "tag-tgt") + '">' + esc(isCur ? L.curTag : L.tgtTag) + '</span></div>'
         + '<img class="sbs-ph" src="' + esc(img) + '" alt="' + esc(alt) + '" width="720" height="900" decoding="async">'
         + '<div class="sbs-rows">' + rowHtml("lab-act", L.act, v3.act, v3.kp, v3.en) + rowHtml("lab-chk", L.chk, v3.chk) + rowHtml("lab-cau", L.cau, v3.cau) + '</div>'
@@ -4979,7 +5178,7 @@
         +   '<span class="sbs-chips">'
         +     '<span class="sbs-chip sbs-now ' + (curSide === "one" ? "is-one" : "is-two") + '">' + esc(L.now + curPl) + '</span>'
         +     '<span class="sbs-marr" aria-hidden="true">→</span>'
-        +     '<span class="sbs-chip sbs-to">' + esc(L.to + tgtPl) + '</span>'
+        +     '<span class="sbs-chip sbs-to' + (isPure ? " is-avoid" : "") + '">' + esc(L.to + tgtPl) + '</span>'
         +   '</span>'
         + '</div>'
         + '<div class="sbs-cells">'
@@ -4990,11 +5189,18 @@
         + '<p class="sbs-avoid"><b>' + esc(L.avoid) + '</b> · ' + esc(av) + '</p>'
         + '</article>';
     }).join("");
-    var head = T("섞인 단계만 옮기기", "Move only the mixed steps");
-    var sub = T("왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향", "Left = current · Right = target");
+    var head = isPure
+      ? (curSide === "one" ? T("원플 vs 피해야 할 투플", "One plane vs Two plane to avoid") : T("투플 vs 피해야 할 원플", "Two plane vs One plane to avoid"))
+      : T("섞인 단계만 옮기기", "Move only the mixed steps");
+    var sub = isPure
+      ? T("왼쪽 = 내 스윙(유지) · 오른쪽 = 피해야 할 반대쪽", "Left = my swing (keep) · Right = avoid the opposite")
+      : T("왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향", "Left = current · Right = target");
+    var afterBtn = '<button type="button" class="ras ras-main sbs-save" id="resAfterSbsSaveBtn" aria-label="' + esc(T("결과 사진 2장 저장 (요약·교정법)", "Save 2 result photos (summary · fix)")) + '">'
+      + '<span class="ras-k">' + esc(T("내 스윙 카드 저장", "Save my swing cards")) + '</span>'
+      + '<span class="ras-s">' + esc(T("요약 사진 + 교정 처방 · 2장", "Summary + Fix card · 2 photos")) + '</span></button>';
     return '<section class="sbs" id="resStepByStep" aria-label="STEP BY STEP · ' + esc(head) + '">'
       + '<div class="sbs-head"><h3 class="sbs-h">STEP BY STEP · ' + esc(head) + '</h3><span class="sbs-sub">' + esc(sub) + '</span></div>'
-      + cards + '</section>';
+      + cards + '</section>' + afterBtn;
   }
   /* Card 01 타이틀·메타 한 줄 맞춤 — 넘치면 폰트만 줄여 좌측 컬럼에 정확히 맞춘다 */
   function fitResultHeroText() {
@@ -5025,17 +5231,26 @@
     var ps = $("practiceSplit");
     if (ps) ps.innerHTML = practiceSplitHtml(d);
     /* 2026-12-27 ③ 섞인 단계 → 옮길 방향 + 내 연습법 vs 쟤 연습법 (모바일: STAMP 아래 · 10초 요약 위) */
-    /* 2026-12-27 IMG_7005: 혼합형은 STEP BY STEP(섞인 단계만 옮기기) → 내 연습법 vs 쟤 연습법(+연습법 구분 원칙) → 10초 요약.
-       순수형은 STEP BY STEP 을 숨기고 기존대로 유지 방향 + 내/쟤 연습법 → 10초 요약. */
+    /* 2026-12-28 r4: STEP BY STEP 비교 카드는 저장 영역(#resActions) 바로 밑(#resStepByStepWrap)으로 이동 — 혼합형·순수형 공통.
+       #resKeyBlock 에는 02 내 연습법 vs 쟤 연습법만 남긴다 (혼합형·순수형 바로 STAMP 아래). */
     var kb = $("resKeyBlock");
     if (kb) {
       if (d.kind === "mixed") {
-        kb.innerHTML = stepByStepHtml(d) + practiceSplitHtml(d, false);
+        kb.innerHTML = practiceSplitHtml(d, false);
       } else {
         kb.innerHTML = '<div class="key-cap"><span class="kc-k">연습 방향 · 뭘 이어가야 하는지</span><span class="kc-s">지금 → 유지 방향</span></div>' + practiceSplitHtml(d, true);
       }
       kb.setAttribute("data-kind", d.kind);
       kb.hidden = false;
+    }
+    /* 2026-12-28 r4 — STEP BY STEP 비교 카드(사진 + 동작·체크·주의 3가지) + 사진 끝난 직후 '내 스윙 카드 저장' 버튼 */
+    var sbsWrap = $("resStepByStepWrap");
+    if (sbsWrap) {
+      sbsWrap.innerHTML = stepByStepHtml(d);
+      sbsWrap.setAttribute("data-kind", d.kind);
+      sbsWrap.hidden = false;
+      var asb = $("resAfterSbsSaveBtn");
+      if (asb) asb.addEventListener("click", function () { var b = $("resultPhotoSaveBothBtn"); if (b) b.click(); });
     }
     fitResultHeroText();
     setViewMode(VIEW_MODE);
@@ -6139,7 +6354,7 @@
         })(rs.code);
         kaMsg = '안녕하십니까! 8초 자가진단 결과 [' + label + '] 확인했습니다.\n' + pat +
                   (conf.length ? '\n특히 헷갈리는 단계: ' + conf.join(', ') : '') +
-                  '\n프로님 1줄 확인 부탁드립니다.';
+                  '\n확인 한 줄 부탁드립니다.';
         var kpage = /^1{6}$/.test(rs.code) ? 'r/pure-one.html' : (/^2{6}$/.test(rs.code) ? 'r/pure-two.html' : 'r/mixed.html');
         kaMsg += '\n결과지 보기: https://8tongolf.com/check/' + kpage + '?r=' + rs.code;
       } catch(err){}
@@ -6167,7 +6382,7 @@
       }
       setTimeout(function () {
         try {
-          var kaInApp = /Instagram|KAKAOTALK|FBAN|FBAV|Line|NAVER/i.test(navigator.userAgent || '');
+          var kaInApp = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line|NAVER|TikTok|musical_ly|Bytedance|Threads/i.test(navigator.userAgent || '');
           if (ka.target === '_blank' && !kaInApp) {
             var kw = window.open(ka.href, '_blank');
             if (kw) { try { kw.opener = null; } catch (errO) {} return; }
@@ -6518,7 +6733,7 @@
     if (kind === "pure-two") return "순수투플레인_6";
     return "혼합형_원플" + o + "투플" + t;
   }
-  var IN_APP = /Instagram|TikTok|musical_ly|Bytedance|FBAN|FBAV|Line|NAVER|KAKAOTALK/i.test(navigator.userAgent || "");
+  var IN_APP = /Instagram|TikTok|musical_ly|Bytedance|FBAN|FBAV|FB_IAB|Line|NAVER|KAKAOTALK|Threads/i.test(navigator.userAgent || "");
   var STATE = { code: "", o: 0, t: 0, kind: "mixed" };
 
   function enhance() {
@@ -6550,10 +6765,18 @@
 
   function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); }
 
-  /* [1] 내 스윙 카드 저장(통합) → 카드 2장 저장 핸들러 */
-  on("resMainSaveBtn", function () {
+  /* [1] 내 스윙 카드 저장(통합) → 카드 2장 저장 핸들러 — r4: 상단 저장 · 하단 고정 빨간 저장 바 · STEP BY STEP 아래 저장 모두 같은 경로 */
+  function triggerSaveBothCards() {
     var b = document.getElementById("resultPhotoSaveBothBtn");
     if (b) b.click();
+  }
+  on("resMainSaveBtn", triggerSaveBothCards);
+  /* 하단 고정 빨간 저장 바(#uxmCtaSave)는 이 스크립트 다음에 DOM에 붙으므로 document 위임으로 받는다 */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest("#uxmCtaSave") : null;
+    if (!t) return;
+    ev.preventDefault();
+    try { triggerSaveBothCards(); } catch (e) {}
   });
 
   /* [3] 카톡 공유 — 내 결과 타입 문구 + 링크 */

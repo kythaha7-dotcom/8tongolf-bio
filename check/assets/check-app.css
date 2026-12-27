@@ -2847,7 +2847,7 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
 #celebCanvas,#packConfettiCanvas{position:fixed;inset:0;z-index:80 !important;pointer-events:none !important}
 
 /* ── 3. 결과 화면 모바일 재배치 ─────────────────────────────────── */
-#resKeyBlock{display:none !important}   /* PC(≥960)는 기존 '핵심만 보기' 0스크롤 유지 — 아래 블록은 모바일 전용 */
+#resKeyBlock,#resStepByStepWrap{display:none !important}   /* PC(≥960)는 기존 '핵심만 보기' 0스크롤 유지 — 아래 블록은 모바일 전용 */
 @media (max-width:959.98px){
   /* 3a. 사진 바로 아래 얇고 가로로 긴 '결과 사진 2장 저장' 버튼
          (3D 빨간 버튼·반짝임·탭 리플 제거 → 매트 잉크 한 줄 · 골드 포인트) */
@@ -2867,18 +2867,40 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
   #resKeyBlock{display:block !important}
   #resKeyBlock[hidden]{display:none !important}
   #resKeyBlock .practice-card{margin-top:0}
+  /* r4(2026-12-28): STEP BY STEP 비교 카드 = 저장 영역(#resActions) 바로 밑 + 사진 끝난 직후 하단 저장 버튼 */
+  #resStepByStepWrap{display:block !important}
+  #resStepByStepWrap[hidden]{display:none !important}
   #practiceSplit{display:none !important}   /* 6단계 상세 근거 안의 같은 카드는 모바일에서 숨겨 중복 제거 */
 
   /* 3c. 10초 요약 — 고아 단어·하이픈 줄바꿈 개선 */
   #quickSummary .qs-v{text-wrap:pretty;overflow-wrap:normal;hyphens:none}
   #quickSummary .qs-v .nw{white-space:nowrap}
 
-  /* 3d. 저장 버튼 단일화 — 하단 '내 스윙 카드 저장'은 모바일에서 숨김(사진 아래 얇은 버튼이 대신 저장),
-         남는 두 버튼(4쪽 PDF · 카톡 공유)은 나란히 */
-  #resMainSaveBtn{display:none !important}
-  /* 3e. 하단 고정 바 — 완전 불투명 #14171A (뒤 글자 비침 0) · '내 결과로 1줄 확인' 단일 버튼 */
+  /* 3d. r4(2026-12-28): '내 스윙 카드 저장'을 모바일에서도 저장 영역(#resActions)에 표시 — 저장 영역 → STEP BY STEP → 사진 끝 하단 저장 버튼 흐름 */
+  /* 3e. 하단 고정 바 — 완전 불투명 #14171A (뒤 글자 비침 0) · '결과 사진 2장 저장 (요약 · 교정법)' 단일 버튼 */
   body.on-result:not(.viewing-friend) .uxm-thumb-cta{background:#14171A !important;z-index:92 !important;gap:0 !important;box-shadow:0 -6px 18px rgba(20,23,26,.20) !important}
   body.on-result:not(.viewing-friend) .uxm-thumb-cta .utc-primary{flex:1 1 100% !important}
+  #uxmCtaSave{width:100%;cursor:pointer;font-family:var(--sans);-webkit-appearance:none;appearance:none}
+  #uxmCtaSave .utc-sub{font-size:11.5px;font-weight:700;color:rgba(254,253,225,.86);margin-left:3px;letter-spacing:-.01em}
+  #uxmCtaSave .utc-ico{font-size:15px;line-height:1;margin-right:4px;color:#D4A72C}
+}
+/* r4 — STEP BY STEP 사진 끝난 직후 하단 저장 버튼 */
+.sbs-save{display:flex;width:100%;margin:13px 0 2px !important}
+/* r4 — 순수형 STEP BY STEP '피해야 할 반대쪽' 경고 배지/칩 */
+.sbs-cell.is-tgt.is-avoid .sbs-tag{background:#8F1216;color:#FFFFFF}
+.sbs-chip.sbs-to.is-avoid{background:#8F1216;border:1px solid #5E0508;color:#FEFDE1}
+/* r4 — 저장 미리보기 모달(개별 2장 버튼 · Chrome으로 열기) */
+.rp-pair-btns{display:flex;gap:8px;margin-top:8px}
+.rp-pair-btns .rp-dl{flex:1 1 0;min-width:0;margin-top:0;min-height:44px;font-size:13.5px;cursor:pointer;font-family:var(--sans)}
+#rpPreview2{margin-top:8px}
+.rp-open{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:0 12px;border:1px solid #14171A;border-radius:8px;background:#14171A;color:#FEFDE1 !important;font-weight:900;font-size:13.5px;text-decoration:none !important}
+.rp-open[hidden],.rp-pair-btns[hidden],#rpPreview2[hidden]{display:none !important}
+/* r4 — 결과 상단 eyebrow 한 줄 정렬 (좁은 폭에서 '다시 재생 · 소리 꺼짐' 버튼과 겹침 방지) */
+@media (max-width:420px){
+  #screen-result .res-eyebrow{gap:6px;flex-wrap:nowrap}
+  #screen-result .res-eyebrow .res-kicker{letter-spacing:.05em;font-size:10px;padding:5px 8px}
+  #screen-result .res-eyebrow .uxm-ctl{gap:4px}
+  #screen-result .res-eyebrow .uxm-mini-btn{font-size:10px;padding:0 7px;min-height:24px}
 }
 .key-cap{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 2px 6px}
 .key-cap .kc-k{font-size:12px;font-weight:900;letter-spacing:-.03em;color:#14171A}
@@ -2981,6 +3003,9 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
   #resKeyBlock .sbs + .practice-card{margin-top:12px !important}
 }
 /* 좁은 폭(≤359px)에서는 헤더 안내를 다음 줄로 내려 넘침 방지 */
+/* r4: 순수형 제목('원플 vs 피해야 할 투플')이 길어져도 헤더가 넘치지 않게 항상 줄바꿈 허용 */
+.sbs-head{flex-wrap:wrap;row-gap:2px}
+.sbs-sub{margin-left:auto}
 @media (max-width:359.98px){
   .sbs-head{flex-wrap:wrap}
   .sbs-sub{margin-left:auto}
