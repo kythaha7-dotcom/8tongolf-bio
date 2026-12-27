@@ -18,6 +18,13 @@
   var PLANE = { one: "원플레인", two: "투플레인" };
   var PLANE_KEY = { one: "1번", two: "2번" };
   var PLANE_EN = { one: "One", two: "Two" };
+  /* 2026-12-28 r2 — 릴리스 표기: 본문은 쉬운 말, 영문 정식 용어는 아래 보조 줄(.rel-en)로 분리
+     문자열 안 구분자 "||" 앞 = 본문(쉬운 말) · 뒤 = 보조 영문 줄 */
+  var REL_SEP = "||";
+  function relSplit(s) { s = String(s == null ? "" : s); var i = s.indexOf(REL_SEP); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 2)]; }
+  function relMain(s) { return relSplit(s)[0]; }
+  function relText(s) { var p = relSplit(s); return p[1] ? p[0] + " (" + p[1] + ")" : p[0]; }
+  function relHtml(s) { var p = relSplit(s); return esc(p[0]) + (p[1] ? '<span class="rel-en">' + esc(p[1]) + '</span>' : ''); }
 
   /* 6단계 · 실제 동작 사진 24장(4:5 블러 최종본 · 720×900 · 정면·측면) + PDF 4쪽 혼합 미스/미스 사전 그대로 */
   var STEPS = [
@@ -107,18 +114,18 @@
       three: "임팩트 직후 클럽·손이 빠져나가는 방향",
       one: {
         metaphor: "", img: "assets/step5_side_op.jpg", altImg: "assets/step5_front_op.jpg",
-        pts: ["인투인(in‑to‑in) 궤도 · Through Release (페이스 왜곡 없음)", "왼손목 손등 익스텐션/경첩 — 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능: Through Release(권장 · 방향 일정 · 큰 훅 방지) / Twist Release(거리↑ · 변동폭↑)", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 — 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
-        pts2: ["인투인 · Through Release(왼손목 손등 익스텐션/경첩)", "페이드 · 2옵션(Through Release 권장)"]
+        pts: ["인투인(in‑to‑in) 궤도 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "왼손목 손등 익스텐션/경첩 — 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능 — 권장: 손목을 왼손등 쪽으로 접어가는 릴리스(방향 일정 · 큰 훅 방지) / 손목을 왼쪽으로 돌리는 릴리스(거리↑ · 변동폭↑)||2가지 가능 · Through Release 권장 / Twist Release", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 — 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
+        pts2: ["인투인 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "페이드 · 2가지 가능(권장) · 큰 훅 방지"]
       },
       two: {
         metaphor: "", img: "assets/step5_side_tp.jpg", altImg: "assets/step5_front_tp.jpg",
-        pts: ["인아웃(in-out · 1시) 궤도 · Twist Release 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 — Through Release/경첩을 쓰면 캐스팅 · 스쿠핑 · 우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
-        pts2: ["인아웃(1시) · Twist Release 필수", "드로우 · 1옵션"]
+        pts: ["인아웃(in-out · 1시) 궤도 · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 — 손목을 왼손등 쪽으로 접어가는 릴리스(경첩)는 쓰면 안 된다||Twist Release · 왼손등 접는 릴리스 쓰면 캐스팅·스쿠핑·우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
+        pts2: ["인아웃(1시) · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "드로우 · 1가지뿐"]
       },
       misses: { one: ["갇힘", "엎어치기", "생크"], two: ["엎어치기", "뒤땅 · 탑볼"] },
       mix: {
-        one: "인아웃(1시) · Twist Release로 치는 투플레인 스윙에 원플레인의 인투인 · Through Release가 섞이면, Twist Release로 닫아야 할 페이스를 닫지 못해 공이 오른쪽으로 밀리거나(푸시) 큰 훅으로 번지기 쉽습니다. 05 단계만 원플레인 Through Release로 두면 나머지 투플레인 궤도와 어긋나 방향이 일정하지 않습니다.",
-        two: "인투인 · Through Release로 치는 원플레인 스윙에 투플레인의 인아웃(1시) · Twist Release가 섞이면, 임팩트에서 손목이 급히 닫히며 큰 훅이 나기 쉽습니다. 팔로 목표선 위를 길게 밀거나 왼손목을 먼저 꺾어 공을 퍼 올리면 인투인 궤도가 끊기고 엎어치기와 뒤땅 · 탑볼로 이어질 수 있습니다."
+        one: "인아웃(1시) · 손목을 왼쪽으로 돌리는 릴리스(Twist Release)로 치는 투플레인 스윙에 원플레인의 인투인 · 손목을 왼손등 쪽으로 접어가는 릴리스(Through Release)가 섞이면, 열림→닫힘으로 닫아야 할 페이스를 닫지 못해 공이 오른쪽으로 밀리거나(푸시) 큰 훅으로 번지기 쉽습니다. 05 단계만 원플레인 손목을 왼손등 쪽으로 접어가는 릴리스로 두면 나머지 투플레인 궤도와 어긋나 방향이 일정하지 않습니다.",
+        two: "인투인 · 손목을 왼손등 쪽으로 접어가는 릴리스(Through Release)로 치는 원플레인 스윙에 투플레인의 인아웃(1시) · 손목을 왼쪽으로 돌리는 릴리스(Twist Release)가 섞이면, 임팩트에서 손목이 급히 닫히며 큰 훅이 나기 쉽습니다. 팔로 목표선 위를 길게 밀거나 왼손목을 먼저 꺾어 공을 퍼 올리면 인투인 궤도가 끊기고 엎어치기와 뒤땅 · 탑볼로 이어질 수 있습니다.",
       }
     },
     {
@@ -309,7 +316,7 @@
     var label = neutral ? (slot + " 타입") : (key + " " + ko);
     var keyLabel = neutral ? slot : key;
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
-    var pts = ptsArr.map(function (p) { return '<span class="pt">' + esc(p) + '</span>'; }).join("");
+    var pts = ptsArr.map(function (p) { return '<span class="pt">' + relHtml(p) + '</span>'; }).join("");
     var markFile = plane === "one" ? "assets/mark_oneplane.png" : "assets/mark_twoplane.png";
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
@@ -686,8 +693,8 @@
     var phrase = "<b>" + s.n + "번 " + esc(s.name) + " 단계" + (single ? "만" : "가") + " " + PLANE[val] + "이 섞여서</b>";
     var vd = VER_DIFF[idx];
     var verHtml = '<div class="mix-ver">'
-      + '<div class="mv-row one"><span class="mv-k">원플레인</span><span class="mv-v">' + esc(vd.one) + '</span></div>'
-      + '<div class="mv-row two"><span class="mv-k">투플레인</span><span class="mv-v">' + esc(vd.two) + '</span></div>'
+      + '<div class="mv-row one"><span class="mv-k">원플레인</span><span class="mv-v">' + relHtml(vd.one) + '</span></div>'
+      + '<div class="mv-row two"><span class="mv-k">투플레인</span><span class="mv-v">' + relHtml(vd.two) + '</span></div>'
       + '<p class="mv-avoid"><b>섞지 말아야 할 핵심</b> · ' + esc(vd.avoid) + '</p></div>';
     return '<article class="mix-card">'
       + '<div class="mix-head"><span class="mix-num">' + s.n + '</span><div><div class="mix-name">' + esc(s.name) + '</div><span class="mix-tag ' + val + '">' + PLANE[val] + ' 조건</span></div></div>'
@@ -1078,7 +1085,7 @@
       "테이크백: " + VER_DIFF[1].one + " 확인",
       "백스윙 탑: " + VER_DIFF[2].one + " 확인",
       "다운스윙: " + VER_DIFF[3].one + " 확인",
-      "임팩트: " + VER_DIFF[4].one + " 확인",
+      "임팩트: " + relText(VER_DIFF[4].one) + " 확인",
       "피니시: " + VER_DIFF[5].one + " 확인",
       "어깨면 검사 · 손의 내부 원 연습 후 6단계 전체 스윙을 정면 영상으로 1회 점검"
     ];
@@ -1087,13 +1094,13 @@
       "테이크백: " + VER_DIFF[1].two + " 확인",
       "백스윙 탑: " + VER_DIFF[2].two + " 확인",
       "다운스윙: " + VER_DIFF[3].two + " 확인",
-      "임팩트: " + VER_DIFF[4].two + " 확인",
+      "임팩트: " + relText(VER_DIFF[4].two) + " 확인",
       "피니시: " + VER_DIFF[5].two + " 확인",
       "전완 회전 릴리스 후 6단계 전체 스윙을 정면 영상으로 1회 점검"
     ];
     var majSide = d.majority;
     var mixLines = d.minority.map(function (ix) {
-      return pad2(STEPS[ix].n) + " " + STEPS[ix].name + " → " + VER_DIFF[ix][majSide];
+      return pad2(STEPS[ix].n) + " " + STEPS[ix].name + " → " + relText(VER_DIFF[ix][majSide]);
     }).join(" / ");
     return [
       "섞인 단계 차이점 확인: " + mixLines,
@@ -1841,9 +1848,9 @@
     { one: "구심력 · 왼발 지면 차기 · 왼어깨 많이 열림",
       two: "원심력 · 우→좌 체중 이동 · 왼쪽 벽 · 덜 열림",
       avoid: "구심력↔원심력 · 왼발 차기↔우→좌 이동 섞기 금지" },
-    { one: "인투인 · Through Release(왼손목 손등 익스텐션/경첩) · 2옵션",
-      two: "인아웃(1시) · Twist Release(열림→닫힘) 필수 · 1옵션",
-      avoid: "Through Release↔Twist Release 섞기 금지 (투플은 Twist Release 필수)" },
+    { one: "인투인 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 2가지 가능",
+      two: "인아웃(1시) · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수",
+      avoid: "손목을 왼손등 쪽으로 접어가는 릴리스 ↔ 손목을 왼쪽으로 돌리는 릴리스 섞기 금지 (투플은 Twist Release 필수)" },
     { one: "낮게 안쪽 감김 · 허리 곧게 · 시선 타겟으로 빠르게",
       two: "높게 왼어깨(귀) 위 · 우측 기울어짐 · 시선 공에 오래",
       avoid: "피니시 높이·시선 머묾 섞기 금지" }
@@ -1859,8 +1866,8 @@
       two: { kp: "오른귀~오른어깨 사이 안쪽", act: "오른팔꿈치 오른가슴 앞 · 샤프트 크로스오버~타겟 평행 · 레이오프 X", chk: "등진 자세 · 시각적 회전량이 더 큼", cau: "레이오프·아웃-인으로 깎아치지 않기" } },
     { one: { kp: "구심력 · 왼발 지면 차기", act: "오른발 뒤로 빼기 · 왼골반 뒤로", chk: "왼어깨·왼쪽이 훨씬 많이 열림", cau: "골반을 옆으로 밀지 않기 · 체중 이동 적게" },
       two: { kp: "원심력 · 우→좌 체중 이동", act: "왼골반 왼쪽 밀기 · 왼쪽 벽 · 오른 복숭아뼈", chk: "원플 대비 덜 열림 (등진 상태 유지)", cau: "제자리 회전만 하지 않기" } },
-    { one: { kp: "인투인 · Through Release(왜곡 없는 릴리스)", act: "왼손목 손등 익스텐션/경첩 · 2가지 가능(Through Release 권장 / Twist Release는 거리↑)", chk: "페이드(구분용 기본) · 가슴 앞 공 끼고 몸통 회전", cau: "손목 '고정' 아님 · Through Release는 큰 훅 방지" },
-      two: { kp: "인아웃(1시) · Twist Release 필수", act: "열림→닫힘 Twist Release · 릴리스는 1가지뿐", chk: "드로우 · 왼어깨 높은 채 등지고 1시로 던지기", cau: "Through Release/경첩 쓰면 캐스팅·스쿠핑·우측 터짐" } },
+    { one: { kp: "손목을 왼손등 쪽으로 접어가는 릴리스", act: "인투인 궤도 · 왼손목 손등 경첩 · 2가지 가능(권장)", en: "Through Release · 왜곡 없는 릴리스", chk: "페이드(구분용 기본) · 가슴 앞 공 끼고 몸통 회전", cau: "손목 '고정' 아님 · 큰 훅 방지" },
+      two: { kp: "손목을 왼쪽으로 돌리는 릴리스", act: "인아웃(1시) 궤도 · 1가지뿐", en: "Twist Release · 열림→닫힘 필수", chk: "드로우 · 왼어깨 높은 채 등지고 1시로 던지기", cau: "왼손등 접는 릴리스 쓰면 캐스팅·스쿠핑·우측 터짐" } },
     { one: { kp: "낮게 안쪽 감김 · 시선 타겟으로 빠르게", act: "허리는 곧게 · 타겟 쪽 빠르게 돌려야 좌회전 완성", chk: "손·클럽이 낮게 안쪽으로 감김", cau: "허리를 젖히거나 억지로 높이지 않기" },
       two: { kp: "높게 왼어깨(귀) 위 · 시선 공에 오래", act: "우측 기울어짐 · 왼쪽 뒤로 높게 · 등진 채 1시 던지기", chk: "손이 왼어깨(귀) 위로 높게", cau: "시선을 일찍 빼지 않기" } }
   ];
@@ -2165,9 +2172,9 @@
     t += " " + PRACTICE_RULE + " " + MIXED_COLLIDE;
     t += " 내 연습법 (O) 쟤 연습법 (X) 하면 꼬이는 길 섞지 마세요 이것만 대표 연습법 " + PRACTICE_PLANE.one.sub + " " + PRACTICE_PLANE.two.sub + " 원플레인 스윙어 투플레인 스윙어";
     t += " 동작 체크 주의";
-    VER_3L.forEach(function (r) { t += " " + r.one.kp + " " + r.one.act + " " + r.one.chk + " " + r.one.cau + " " + r.two.kp + " " + r.two.act + " " + r.two.chk + " " + r.two.cau; });
+    VER_3L.forEach(function (r) { t += " " + r.one.kp + " " + r.one.act + " " + (r.one.en || "") + " " + r.one.chk + " " + r.one.cau + " " + r.two.kp + " " + r.two.act + " " + (r.two.en || "") + " " + r.two.chk + " " + r.two.cau; });
     t += " 섞지 말아야 할 핵심 " + VER_DRILLS.one.name + " " + VER_DRILLS.one.body + " " + VER_DRILLS.two.name + " " + VER_DRILLS.two.body;
-    VER_DIFF.forEach(function (r) { t += " " + r.one + " " + r.two + " " + r.avoid; });
+    VER_DIFF.forEach(function (r) { t += " " + relText(r.one) + " " + relText(r.two) + " " + r.avoid; });
     t += " 내 스윙 반대쪽 밝은 쪽이 내 스윙 같은 스윙, 정반대 조건 왼쪽 1번 원플레인 오른쪽 2번 투플레인";
     t += " 충돌 · 혼합 경고 원플 2 투플 4";
     t += " 🏆 최상위 완성형 · 혼선 ZERO 한 길로 정렬 완료 · 그대로 밀고 가십시오 ⚠ 충돌 주의 · 딱 1곳 엇갈림 여기 하나 때문에 계속 흔들립니다 🚨 치명적 충돌 · 스윙 꼬임 경보 이 상태론 백날 쳐도 연습할수록 꼬입니다";
@@ -2177,11 +2184,11 @@
     t += " 3:3 동률이면 기준 선택입니다 섞인 단계만 옮겨서 나머지 기준으로 맞춥니다";
     t += " 중 이미 함 순수 6/6 인증 근거 가장 빠른 길 우열이 아닌 기준 선택입니다 03 백스윙 탑 높이 낮은 탑 올리기 어려움 높은 탑 낮추기 어려움 인투인 릴리스라 왼쪽 회전이 많고 손이 낮게 빠지는 성향 인아웃으로 던져 회전이 덜 나오고 손이 높게 빠지는 성향 억지로 바꾸기 어렵고 가장 바꾸기 어려운 감각입니다 탑 높이를 우선 살려 나머지 3단계만 맞추면 가장 편하게 완성됩니다 쪽이 몸에 잘 붙습니다 06 피니시도 1순위 2순위 03 탑 도 일치 기준 안내 추천";
     t += " 모두에게 02 03 04 05 06 01 06 V S VS";
-    STEP_BRIEF.forEach(function (b) { t += " " + b.one + " " + b.two; });
+    STEP_BRIEF.forEach(function (b) { t += " " + relText(b.one) + " " + relText(b.two); });
     STEPS.forEach(function (st) {
       t += " " + st.name + " " + st.three + " " + st.q.replace(/<[^>]+>/g, " ");
       [ "one", "two" ].forEach(function (pl) {
-        st[pl].pts.forEach(function (pt) { t += " " + pt; });
+        st[pl].pts.forEach(function (pt) { t += " " + relText(pt); });
         st.misses[pl].forEach(function (ms) { t += " " + ms; });
       });
       t += " " + st.mix.one + " " + st.mix.two;
@@ -3170,6 +3177,7 @@
         var bodyMaxW = Math.max(80, textMaxW - pillW - 6);
         function mkBlocks(v3) {
           var fB = "900 " + bFs + "px " + SANS, fR = "700 " + bFs + "px " + SANS;
+          var enFs2 = Math.max(8, Math.round(bFs * 0.66)), fE = "700 " + enFs2 + "px " + SANS, ENC = "#5C6873";
           var kp = v3.kp || "";
           var actRuns = kp ? [{ t: kp, font: fB, color: INK }, { t: " · " + v3.act, font: fR, color: INK }] : [{ t: v3.act, font: fR, color: INK }];
           var actLines = wrapRuns(actRuns, bodyMaxW).map(function (ln) {
@@ -3177,6 +3185,10 @@
             while (tk.length && /^\s+$/.test(tk[tk.length - 1].t)) tk.pop();
             return tk;
           });
+          if (v3.en) {
+            c.font = fE;
+            wrap(v3.en, bodyMaxW).forEach(function (lnEn) { actLines.push([{ t: lnEn, font: fE, color: ENC }]); });
+          }
           c.font = fR;
           return [
             { lab: "동작", bg: INK, fg: INK, runs: actLines },
@@ -3244,11 +3256,15 @@
         var py = secY + 20 + xg;
         for (var pi = 0; pi < 6; pi++) {
           var ps = STEPS[pi], side = practice.side;
+          var sbSplit = relSplit(STEP_BRIEF[pi][side]);
+          var enFsP = Math.max(10, Math.round(pFs2 * 0.62)), enLHP = Math.round(enFsP * 1.36);
           c.font = "700 " + pFs2 + "px " + SANS;
-          var bl = wrap(STEP_BRIEF[pi][side], P_TEXT_W);
+          var bl = wrap(sbSplit[0], P_TEXT_W);
+          var blEn = [];
+          if (sbSplit[1]) { c.font = "700 " + enFsP + "px " + SANS; blEn = wrap(sbSplit[1], P_TEXT_W); }
           c.font = "700 " + avFs2 + "px " + SANS;
           var avl2 = wrap("섞지 말아야 할 핵심 · " + VER_DIFF[pi].avoid, P_TEXT_W);
-          var brH = bl.length * pLH, avH2 = avl2.length * avLH2;
+          var brH = bl.length * pLH + (blEn.length ? blEn.length * enLHP + 3 : 0), avH2 = avl2.length * avLH2;
           var rh = 10 + Math.max(30, brH + 3 + avH2) + 10 + padEx;
           var pOff = Math.round(padEx / 2);
           c.fillStyle = WHITE; rr(M, py, CW, rh, 10); c.fill();
@@ -3266,6 +3282,7 @@
           while (pbadgeFs > 10 && c.measureText(ptxt).width > P_BADGE_W - 12) { pbadgeFs -= 1; c.font = "900 " + pbadgeFs + "px " + SANS; }
           put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 27, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
           for (var bi2 = 0; bi2 < bl.length; bi2++) put(bl[bi2], P_TEXT_X, py + 30 + pOff + bi2 * pLH, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
+          for (var bi3 = 0; bi3 < blEn.length; bi3++) put(blEn[bi3], P_TEXT_X, py + 30 + pOff + bl.length * pLH + 2 + Math.round(enFsP * 0.95) + bi3 * enLHP, "700 " + enFsP + "px " + SANS, "#5C6873", "left", P_TEXT_W, "c2-brief-en");
           for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, py + 30 + pOff + brH + 3 + Math.round(avFs2 * 0.95) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
           py += rh + 8 + xg;
         }
@@ -3342,7 +3359,8 @@
 
     var bottom0 = paint(1, 0, 0);
     var k = 1;
-    while (bottom0 > LIMIT && k > 0.73) {
+    /* 2026-12-28 r2 — 3단계 혼합(3:3) CARD 02 가 k 하한 0.73 에서도 LIMIT(1164)를 넘던 결함 수정: 하한 0.60 */
+    while (bottom0 > LIMIT && k > 0.60) {
       k = Math.round((k - 0.03) * 100) / 100;
       bottom0 = paint(k, 0, 0);
     }
@@ -4607,7 +4625,7 @@
       + (on ? '<span class="sc-cmp-mine">' + stagePickLabel() + ' ✓</span>' : '')
       + '</div>'
       + '<div class="sc-cmp-shot"><img src="' + o.img + '" alt="' + lab + ' ' + esc(s.name) + ' ' + T("실제 동작 사진", "step photo") + '"></div>'
-      + '<p class="sc-cmp-diff">' + esc(VER_DIFF[idx][key]) + '</p>'
+      + '<p class="sc-cmp-diff">' + relHtml(VER_DIFF[idx][key]) + '</p>'
       + '</div>';
   }
   function renderStageCompare(idx) {
@@ -4617,7 +4635,7 @@
     $("stageCmpCue").textContent = T(stagePickLabel() + " " + PLANE[pl] + " · 3초 구분: " + s.three, stagePickLabel() + " " + PLANE[pl] + " · Quick cue: " + s.three);
     var avoidEl = $("stageCmpAvoid");
     if (avoidEl) avoidEl.innerHTML = '<b>섞지 말아야 할 핵심</b> · ' + esc(VER_DIFF[idx].avoid);
-    $("stageModalPts").innerHTML = s[pl].pts.map(function (p) { return '<span class="sp-it">' + esc(p) + '</span>'; }).join("");
+    $("stageModalPts").innerHTML = s[pl].pts.map(function (p) { return '<span class="sp-it">' + relHtml(p) + '</span>'; }).join("");
     $("stageCmpCount").textContent = pad2(idx + 1) + " / 06";
   }
   function openStageModal(idx) {
@@ -4651,7 +4669,7 @@
     var rows = "";
     for (var i = 0; i < 6; i++) {
       var s = STEPS[i], pl = state[i]; if (!pl) continue;
-      var txt = (s[pl].pts && s[pl].pts[0]) ? s[pl].pts[0] : "";
+      var txt = (s[pl].pts && s[pl].pts[0]) ? relMain(s[pl].pts[0]) : "";
       var on = favs.indexOf(i) !== -1;
       rows += '<button type="button" class="fav-row" data-fav="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">'
         + '<span class="fav-star" aria-hidden="true">' + (on ? "★" : "☆") + '</span>'
@@ -4915,8 +4933,8 @@
       now: T("지금: ", "Now: "), to: T("옮길 방향: ", "Target: "),
       avoid: T("섞지 말아야 할 핵심", "Key to avoid")
     };
-    function rowHtml(cls, lab, txt, kp) {
-      var inner = (kp ? '<b class="sbs-kp">' + esc(kp) + '</b> · ' : '') + esc(txt);
+    function rowHtml(cls, lab, txt, kp, en) {
+      var inner = (kp ? '<b class="sbs-kp">' + esc(kp) + '</b> · ' : '') + esc(txt) + (en ? '<span class="rel-en">' + esc(en) + '</span>' : '');
       return '<div class="sbs-row"><span class="sbs-lab ' + cls + '">' + esc(lab) + '</span><span class="sbs-tx">' + inner + '</span></div>';
     }
     function cellHtml(ix, side, isCur) {
@@ -4926,7 +4944,7 @@
       return '<div class="sbs-cell ' + (side === "one" ? "is-one" : "is-two") + (isCur ? " is-cur" : " is-tgt") + '">'
         + '<div class="sbs-cellh"><span class="sbs-plane">' + esc(pl) + '</span><span class="sbs-tag ' + (isCur ? "tag-cur" : "tag-tgt") + '">' + esc(isCur ? L.curTag : L.tgtTag) + '</span></div>'
         + '<img class="sbs-ph" src="' + esc(img) + '" alt="' + esc(alt) + '" width="720" height="900" decoding="async">'
-        + '<div class="sbs-rows">' + rowHtml("lab-act", L.act, v3.act, v3.kp) + rowHtml("lab-chk", L.chk, v3.chk) + rowHtml("lab-cau", L.cau, v3.cau) + '</div>'
+        + '<div class="sbs-rows">' + rowHtml("lab-act", L.act, v3.act, v3.kp, v3.en) + rowHtml("lab-chk", L.chk, v3.chk) + rowHtml("lab-cau", L.cau, v3.cau) + '</div>'
         + '</div>';
     }
     var cards = mSteps.map(function (ix) {
