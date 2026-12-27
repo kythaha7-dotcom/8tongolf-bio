@@ -3001,3 +3001,32 @@ html.dark .sbs-tx .rel-en{color:#A9B3BD}
 }
 html.large-text .rel-en{font-size:13px}
 html.large-text .pt .rel-en{font-size:12.5px}
+
+/* ── 12. 2026-12-28 r3 — STEP 03 O/X 배지 (레이오프 ~ 타겟 평행 / 크로스오버 확실히 분리) ──
+   'O:' / 'X:' 마커 → 색 배지(.oxb) + 새 줄(.oxrow · .oxseg). O=#1B6B33 · X=#8F1216 · 매트 블랙 팔레트 유지 */
+.oxb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:15px;height:15px;border-radius:4px;font-family:var(--disp);font-weight:900;font-size:10.5px;line-height:1;letter-spacing:0;color:#FFFFFF}
+.oxb.ox-o{background:#1B6B33}
+.oxb.ox-x{background:#8F1216}
+.oxp{display:inline}
+.oxseg{display:flex;align-items:flex-start;gap:4px;min-width:0;margin-top:2px}
+.oxseg .oxtx{flex:1 1 auto;min-width:0;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.oxseg.ox-o .oxtx{color:#1B6B33}
+.oxseg.ox-x .oxtx{color:#8F1216}
+.pt.oxrow,.stage-pts .sp-it.oxrow{display:flex;align-items:flex-start;gap:4px}
+.pt.oxrow::before,.stage-pts .sp-it.oxrow::before{display:none}
+.pt.oxrow .oxtx,.stage-pts .sp-it.oxrow .oxtx{flex:1 1 auto;min-width:0;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.pt.oxrow.ox-o .oxtx,.stage-pts .sp-it.oxrow.ox-o .oxtx{color:#1B6B33}
+.pt.oxrow.ox-x .oxtx,.stage-pts .sp-it.oxrow.ox-x .oxtx{color:#8F1216}
+#stepCards .pt.oxrow .oxb{width:14px;height:14px;font-size:10px;margin-top:1px}
+.stage-pts .sp-it.oxrow .oxb{width:14px;height:14px;font-size:10px;margin-top:2px}
+.sc-cmp-diff .oxb,.mix-ver .mv-v .oxb{width:14px;height:14px;font-size:9.5px}
+.sbs-tx .oxb{width:12.5px;height:12.5px;font-size:9px;border-radius:3px}
+.sbs-tx .oxseg{gap:3px;margin-top:1px}
+html.dark .oxseg.ox-o .oxtx,html.dark .pt.oxrow.ox-o .oxtx,html.dark .stage-pts .sp-it.oxrow.ox-o .oxtx{color:#A6D9B0}
+html.dark .oxseg.ox-x .oxtx,html.dark .pt.oxrow.ox-x .oxtx,html.dark .stage-pts .sp-it.oxrow.ox-x .oxtx{color:#FF9AA0}
+@media (min-width:960px){
+  #screen-step #stepCards .card .oxb{width:clamp(14px,1vw,18px);height:clamp(14px,1vw,18px);font-size:clamp(10px,.8vw,13px)}
+  #screen-step #stepCards .card .oxseg .oxtx{font-size:clamp(12px,.98vw,17px)}
+  .sbs-tx .oxb{width:clamp(12.5px,.9vw,16px);height:clamp(12.5px,.9vw,16px);font-size:clamp(9px,.7vw,12px)}
+}
+html.large-text .oxb{width:17px;height:17px;font-size:12px}

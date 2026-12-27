@@ -22,9 +22,31 @@
      문자열 안 구분자 "||" 앞 = 본문(쉬운 말) · 뒤 = 보조 영문 줄 */
   var REL_SEP = "||";
   function relSplit(s) { s = String(s == null ? "" : s); var i = s.indexOf(REL_SEP); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 2)]; }
-  function relMain(s) { return relSplit(s)[0]; }
-  function relText(s) { var p = relSplit(s); return p[1] ? p[0] + " (" + p[1] + ")" : p[0]; }
+  function relMain(s) { return oxPlain(relSplit(s)[0]); }
+  function relText(s) { var p = relSplit(s); var m = oxPlain(p[0]); return p[1] ? m + " (" + p[1] + ")" : m; }
   function relHtml(s) { var p = relSplit(s); return esc(p[0]) + (p[1] ? '<span class="rel-en">' + esc(p[1]) + '</span>' : ''); }
+  /* 2026-12-28 r3 — STEP 03 O/X: 문자열의 'O:' / 'X:' 마커를 색 배지(.oxb)로 분리.
+     HTML 은 배지(.oxb) + 새 줄(.oxseg/.oxrow), 플레인 텍스트·캔버스는 oxPlain → "(O) … (X) …" */
+  function oxHas(s) { return /(^| · )[OX]:/.test(String(s == null ? "" : s)); }
+  function oxBadge(m) { return '<span class="oxb ox-' + (m === "O" ? "o" : "x") + '">' + m + '</span>'; }
+  function oxPlain(s) { return String(s == null ? "" : s).replace(/(^| · )O:/g, "$1(O) ").replace(/(^| · )X:/g, "$1(X) "); }
+  function oxMainHtml(main) {
+    var segs = String(main).split(" · "), out = [], buf = [];
+    function flush() { if (buf.length) { out.push('<span class="oxp">' + esc(buf.join(" · ")) + '</span>'); buf = []; } }
+    segs.forEach(function (seg) {
+      var m = /^([OX]):(.*)$/.exec(seg);
+      if (m) { flush(); out.push('<span class="oxseg ox-' + (m[1] === "O" ? "o" : "x") + '">' + oxBadge(m[1]) + '<span class="oxtx">' + esc(m[2]) + '</span></span>'); }
+      else buf.push(seg);
+    });
+    flush();
+    return out.join("");
+  }
+  function oxHtml(s) { var p = relSplit(s); return oxHas(p[0]) ? oxMainHtml(p[0]) + (p[1] ? '<span class="rel-en">' + esc(p[1]) + '</span>' : '') : relHtml(s); }
+  function rowItHtml(cls, p) {
+    var s = String(p == null ? "" : p), m = /^([OX]):(.*)$/.exec(s);
+    if (m) return '<span class="' + cls + ' oxrow ox-' + (m[1] === "O" ? "o" : "x") + '">' + oxBadge(m[1]) + '<span class="oxtx">' + relHtml(m[2]) + '</span></span>';
+    return '<span class="' + cls + '">' + relHtml(p) + '</span>';
+  }
 
   /* 6단계 · 실제 동작 사진 24장(4:5 블러 최종본 · 720×900 · 정면·측면) + PDF 4쪽 혼합 미스/미스 사전 그대로 */
   var STEPS = [
@@ -74,13 +96,13 @@
       three: "백스윙 탑에서 클럽 샤프트 방향 · 손 높이",
       one: {
         metaphor: "", img: "assets/step3_side_op.jpg", altImg: "assets/step3_front_op.jpg",
-        pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "샤프트는 레이오프~타겟 평행 (단일 벡터 회전 · 크로스오버 X)", "허용 각도 ±20°는 프로님 감각 기준 (원전 데이터 추가 확인 필요)", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
-        pts2: ["오른어깨보다 손 두덩이 등 뒤", "레이오프~타겟 평행 · 크로스오버 X"]
+        pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "O:샤프트는 레이오프 ~ 타겟 평행 (단일 벡터 회전)", "X:크로스오버", "허용 각도 ±20°는 프로님 감각 기준 (원전 데이터 추가 확인 필요)", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
+        pts2: ["오른어깨보다 손 두덩이 등 뒤", "O:레이오프 ~ 타겟 평행", "X:크로스오버"]
       },
       two: {
         metaphor: "", img: "assets/step3_side_tp.jpg", altImg: "assets/step3_front_tp.jpg",
-        pts: ["손이 오른귀~오른어깨 사이 안쪽에 온다 (오른팔꿈치가 오른가슴 앞 느낌)", "샤프트는 크로스오버~타겟 평행 (인아웃에 유리 · 레이오프 X)", "레이오프로 깎아치면 아웃-인 위험", "등진 자세라 시각적 회전량이 더 크다"],
-        pts2: ["오른귀~오른어깨 사이 안쪽", "크로스오버~타겟 평행 · 레이오프 X"]
+        pts: ["손이 오른귀~오른어깨 사이 안쪽에 온다 (오른팔꿈치가 오른가슴 앞 느낌)", "O:샤프트는 크로스오버 ~ 타겟 평행 (인아웃에 유리)", "X:레이오프 (깎아치면 아웃-인 위험)", "등진 자세라 시각적 회전량이 더 크다"],
+        pts2: ["오른귀~오른어깨 사이 안쪽", "O:크로스오버 ~ 타겟 평행", "X:레이오프"]
       },
       misses: { one: ["갇힘", "뒤땅 · 탑볼"], two: ["슬라이스", "엎어치기"] },
       mix: {
@@ -316,7 +338,7 @@
     var label = neutral ? (slot + " 타입") : (key + " " + ko);
     var keyLabel = neutral ? slot : key;
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
-    var pts = ptsArr.map(function (p) { return '<span class="pt">' + relHtml(p) + '</span>'; }).join("");
+    var pts = ptsArr.map(function (p) { return rowItHtml("pt", p); }).join("");
     var markFile = plane === "one" ? "assets/mark_oneplane.png" : "assets/mark_twoplane.png";
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
@@ -693,8 +715,8 @@
     var phrase = "<b>" + s.n + "번 " + esc(s.name) + " 단계" + (single ? "만" : "가") + " " + PLANE[val] + "이 섞여서</b>";
     var vd = VER_DIFF[idx];
     var verHtml = '<div class="mix-ver">'
-      + '<div class="mv-row one"><span class="mv-k">원플레인</span><span class="mv-v">' + relHtml(vd.one) + '</span></div>'
-      + '<div class="mv-row two"><span class="mv-k">투플레인</span><span class="mv-v">' + relHtml(vd.two) + '</span></div>'
+      + '<div class="mv-row one"><span class="mv-k">원플레인</span><span class="mv-v">' + oxHtml(vd.one) + '</span></div>'
+      + '<div class="mv-row two"><span class="mv-k">투플레인</span><span class="mv-v">' + oxHtml(vd.two) + '</span></div>'
       + '<p class="mv-avoid"><b>섞지 말아야 할 핵심</b> · ' + esc(vd.avoid) + '</p></div>';
     return '<article class="mix-card">'
       + '<div class="mix-head"><span class="mix-num">' + s.n + '</span><div><div class="mix-name">' + esc(s.name) + '</div><span class="mix-tag ' + val + '">' + PLANE[val] + ' 조건</span></div></div>'
@@ -1083,7 +1105,7 @@
     if (d.kind === "pure-one") return [
       "어드레스: " + VER_DIFF[0].one + " 확인 (영상 1회)",
       "테이크백: " + VER_DIFF[1].one + " 확인",
-      "백스윙 탑: " + VER_DIFF[2].one + " 확인",
+      "백스윙 탑: " + oxPlain(VER_DIFF[2].one) + " 확인",
       "다운스윙: " + VER_DIFF[3].one + " 확인",
       "임팩트: " + relText(VER_DIFF[4].one) + " 확인",
       "피니시: " + VER_DIFF[5].one + " 확인",
@@ -1092,7 +1114,7 @@
     if (d.kind === "pure-two") return [
       "어드레스: " + VER_DIFF[0].two + " 확인 (영상 1회)",
       "테이크백: " + VER_DIFF[1].two + " 확인",
-      "백스윙 탑: " + VER_DIFF[2].two + " 확인",
+      "백스윙 탑: " + oxPlain(VER_DIFF[2].two) + " 확인",
       "다운스윙: " + VER_DIFF[3].two + " 확인",
       "임팩트: " + relText(VER_DIFF[4].two) + " 확인",
       "피니시: " + VER_DIFF[5].two + " 확인",
@@ -1842,8 +1864,8 @@
     { one: "손 두덩이 먼저 · 작은 아크 · 헤드 약간 닫혀 보임(척추각 스퀘어)",
       two: "헤드 먼저 · 넓은 아크 · 헤드 지면과 일자(살짝 열림)",
       avoid: "출발 순서(손 두덩이↔헤드)·아크 크기 섞기 금지" },
-    { one: "오른어깨보다 손 두덩이 등 뒤 · 레이오프~타겟 평행",
-      two: "오른귀~오른어깨 사이 안쪽 · 크로스오버~타겟 평행",
+    { one: "오른어깨보다 손 두덩이 등 뒤 · O:레이오프 ~ 타겟 평행 · X:크로스오버",
+      two: "오른귀~오른어깨 사이 안쪽 · O:크로스오버 ~ 타겟 평행 · X:레이오프",
       avoid: "탑 위치·샤프트 라인 섞기 금지 · ±20°는 감각 기준" },
     { one: "구심력 · 왼발 지면 차기 · 왼어깨 많이 열림",
       two: "원심력 · 우→좌 체중 이동 · 왼쪽 벽 · 덜 열림",
@@ -1862,8 +1884,8 @@
       two: { kp: "우측 기울임 · 왼골반 왼쪽", act: "좁은 스탠스 · 왼발 닫음 · 오른발 살짝 오픈 (등지기)", chk: "척추가 우측으로 살짝 기울어 평면적", cau: "깊게 숙이거나 왼골반을 옮기지 않기" } },
     { one: { kp: "손 두덩이 먼저 · 작은 아크", act: "오른팔꿈치 위·뒤 접힘 · 왼겨드랑이 밀착", chk: "헤드 약간 닫혀 보임 = 척추각 스퀘어", cau: "스웨이 없이 제자리에서 · 헤드를 먼저 빼지 않기" },
       two: { kp: "헤드 먼저 · 넓은 아크", act: "팔꿈치 뻗음 · 우측 이동(스웨이) 허용", chk: "헤드 지면과 일자(수직) = 살짝 열림", cau: "손 두덩이부터 빼지 않기" } },
-    { one: { kp: "오른어깨보다 손 두덩이가 등 뒤", act: "영상은 몸 가까이 · 샤프트 레이오프~타겟 평행 · 크로스오버 X", chk: "허용 각도 ±20° · 시각적 회전은 적어도 코일(장력)↑", cau: "±20°는 프로님 감각 기준(원전 데이터 확인 필요)" },
-      two: { kp: "오른귀~오른어깨 사이 안쪽", act: "오른팔꿈치 오른가슴 앞 · 샤프트 크로스오버~타겟 평행 · 레이오프 X", chk: "등진 자세 · 시각적 회전량이 더 큼", cau: "레이오프·아웃-인으로 깎아치지 않기" } },
+    { one: { kp: "오른어깨보다 손 두덩이가 등 뒤", act: "영상은 몸 가까이 · O:샤프트 레이오프 ~ 타겟 평행 · X:크로스오버", chk: "허용 각도 ±20° · 시각적 회전은 적어도 코일(장력)↑", cau: "±20°는 프로님 감각 기준(원전 데이터 확인 필요)" },
+      two: { kp: "오른귀~오른어깨 사이 안쪽", act: "오른팔꿈치 오른가슴 앞 · O:샤프트 크로스오버 ~ 타겟 평행 · X:레이오프", chk: "등진 자세 · 시각적 회전량이 더 큼", cau: "레이오프·아웃-인으로 깎아치지 않기" } },
     { one: { kp: "구심력 · 왼발 지면 차기", act: "오른발 뒤로 빼기 · 왼골반 뒤로", chk: "왼어깨·왼쪽이 훨씬 많이 열림", cau: "골반을 옆으로 밀지 않기 · 체중 이동 적게" },
       two: { kp: "원심력 · 우→좌 체중 이동", act: "왼골반 왼쪽 밀기 · 왼쪽 벽 · 오른 복숭아뼈", chk: "원플 대비 덜 열림 (등진 상태 유지)", cau: "제자리 회전만 하지 않기" } },
     { one: { kp: "손목을 왼손등 쪽으로 접어가는 릴리스", act: "인투인 궤도 · 왼손목 손등 경첩 · 2가지 가능(권장)", en: "Through Release · 왜곡 없는 릴리스", chk: "페이드(구분용 기본) · 가슴 앞 공 끼고 몸통 회전", cau: "손목 '고정' 아님 · 큰 훅 방지" },
@@ -3179,7 +3201,8 @@
           var fB = "900 " + bFs + "px " + SANS, fR = "700 " + bFs + "px " + SANS;
           var enFs2 = Math.max(8, Math.round(bFs * 0.66)), fE = "700 " + enFs2 + "px " + SANS, ENC = "#5C6873";
           var kp = v3.kp || "";
-          var actRuns = kp ? [{ t: kp, font: fB, color: INK }, { t: " · " + v3.act, font: fR, color: INK }] : [{ t: v3.act, font: fR, color: INK }];
+          var actTxt = oxPlain(v3.act);
+          var actRuns = kp ? [{ t: kp, font: fB, color: INK }, { t: " · " + actTxt, font: fR, color: INK }] : [{ t: actTxt, font: fR, color: INK }];
           var actLines = wrapRuns(actRuns, bodyMaxW).map(function (ln) {
             var tk = ln.toks.slice();
             while (tk.length && /^\s+$/.test(tk[tk.length - 1].t)) tk.pop();
@@ -3259,7 +3282,7 @@
           var sbSplit = relSplit(STEP_BRIEF[pi][side]);
           var enFsP = Math.max(10, Math.round(pFs2 * 0.62)), enLHP = Math.round(enFsP * 1.36);
           c.font = "700 " + pFs2 + "px " + SANS;
-          var bl = wrap(sbSplit[0], P_TEXT_W);
+          var bl = wrap(oxPlain(sbSplit[0]), P_TEXT_W);
           var blEn = [];
           if (sbSplit[1]) { c.font = "700 " + enFsP + "px " + SANS; blEn = wrap(sbSplit[1], P_TEXT_W); }
           c.font = "700 " + avFs2 + "px " + SANS;
@@ -4625,7 +4648,7 @@
       + (on ? '<span class="sc-cmp-mine">' + stagePickLabel() + ' ✓</span>' : '')
       + '</div>'
       + '<div class="sc-cmp-shot"><img src="' + o.img + '" alt="' + lab + ' ' + esc(s.name) + ' ' + T("실제 동작 사진", "step photo") + '"></div>'
-      + '<p class="sc-cmp-diff">' + relHtml(VER_DIFF[idx][key]) + '</p>'
+      + '<p class="sc-cmp-diff">' + oxHtml(VER_DIFF[idx][key]) + '</p>'
       + '</div>';
   }
   function renderStageCompare(idx) {
@@ -4635,7 +4658,7 @@
     $("stageCmpCue").textContent = T(stagePickLabel() + " " + PLANE[pl] + " · 3초 구분: " + s.three, stagePickLabel() + " " + PLANE[pl] + " · Quick cue: " + s.three);
     var avoidEl = $("stageCmpAvoid");
     if (avoidEl) avoidEl.innerHTML = '<b>섞지 말아야 할 핵심</b> · ' + esc(VER_DIFF[idx].avoid);
-    $("stageModalPts").innerHTML = s[pl].pts.map(function (p) { return '<span class="sp-it">' + relHtml(p) + '</span>'; }).join("");
+    $("stageModalPts").innerHTML = s[pl].pts.map(function (p) { return rowItHtml("sp-it", p); }).join("");
     $("stageCmpCount").textContent = pad2(idx + 1) + " / 06";
   }
   function openStageModal(idx) {
@@ -4934,7 +4957,7 @@
       avoid: T("섞지 말아야 할 핵심", "Key to avoid")
     };
     function rowHtml(cls, lab, txt, kp, en) {
-      var inner = (kp ? '<b class="sbs-kp">' + esc(kp) + '</b> · ' : '') + esc(txt) + (en ? '<span class="rel-en">' + esc(en) + '</span>' : '');
+      var inner = (kp ? '<b class="sbs-kp">' + esc(kp) + '</b> · ' : '') + oxHtml(txt) + (en ? '<span class="rel-en">' + esc(en) + '</span>' : '');
       return '<div class="sbs-row"><span class="sbs-lab ' + cls + '">' + esc(lab) + '</span><span class="sbs-tx">' + inner + '</span></div>';
     }
     function cellHtml(ix, side, isCur) {
