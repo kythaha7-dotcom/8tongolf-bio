@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261227-784f31e6">
+<link rel="stylesheet" href="assets/check-app.css?v=20261227v4">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -130,7 +130,7 @@
 <div class="app" id="app">
 
   <header class="mast">
-    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="8TONGOLF 홈으로 이동"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="진단 다시하기"><span aria-hidden="true">↺</span> 다시하기</button><a class="util-btn en-link ribbon-lang" id="enSwitch" href="/check/en/" hreflang="en" lang="en" aria-label="English version">EN</a></div>
+    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="8TONGOLF 홈으로 이동"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="진단 다시하기"><span aria-hidden="true">↺</span> 다시하기</button><a class="util-btn rb-lesson" id="lessonTopBtn" href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener" aria-label="1:1 레슨 문의 카카오톡 채널"><span class="lq-dot" aria-hidden="true"></span>1:1 레슨 문의</a></div>
     <div class="mast-sub"><span data-en="SWING ANALYSIS SPECIAL">스윙분석 특집</span><span class="ms-r">SWING FUNDAMENTALS · VOL. 01</span></div>
     <div class="util-bar" id="utilBar">
       <span class="offline-badge on" id="offlineBadge" role="status" aria-live="polite">● 온라인</span>
@@ -234,6 +234,7 @@
             <a href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener" data-en="Instagram">인스타그램</a>
             <a href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener" data-en="1:1 Lesson KakaoTalk Channel">1:1 레슨 카카오톡 채널</a>
             <a href="https://8tongolf.com/" target="_blank" rel="noopener" data-en="8TONGOLF Hub">8TONGOLF 허브</a>
+            <a class="foot-lang" href="/check/en/" hreflang="en" lang="en">EN</a>
           </nav>
           <p class="fine">상체 숙임 각도는 Jim Hardy 원문(원플레인 35~45°·투플레인 20° 이내)을 바탕으로 8TONGOLF가 레슨에 채택한 범위입니다. '왼발을 연다'는 말은 발뒤꿈치를 기준으로 발끝을 돌린다는 뜻입니다. 절대 기준이 아니라 몸에 맞게 조정하는 제안값입니다. 원문 참고: Jim Hardy, The Plane Truth for Golfers / Golf Digest, MAY 2005.</p>
           <div class="foot-copy">© 2026 8TONGOLF · SWING TEXTBOOK · VOL. 01</div>
@@ -313,6 +314,7 @@
             <a href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener" data-en="Instagram">인스타그램</a>
             <a href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener" data-en="1:1 Lesson KakaoTalk Channel">1:1 레슨 카카오톡 채널</a>
             <a href="https://8tongolf.com/" target="_blank" rel="noopener" data-en="8TONGOLF Hub">8TONGOLF 허브</a>
+            <a class="foot-lang" href="/check/en/" hreflang="en" lang="en">EN</a>
           </nav>
           <p class="fine">상체 숙임 각도는 Jim Hardy 원문(원플레인 35~45°·투플레인 20° 이내)을 바탕으로 8TONGOLF가 레슨에 채택한 범위입니다. '왼발을 연다'는 말은 발뒤꿈치를 기준으로 발끝을 돌린다는 뜻입니다. 절대 기준이 아니라 몸에 맞게 조정하는 제안값입니다. 원문 참고: Jim Hardy, The Plane Truth for Golfers / Golf Digest, MAY 2005.</p>
           <div class="foot-copy">© 2026 8TONGOLF · SWING TEXTBOOK · VOL. 01</div>
@@ -360,13 +362,14 @@
       <div id="resStamps"></div>
       </div>
 
+      <div class="dwrap r-key" id="resKeyBlock" hidden></div>
+
       <div class="dwrap r-sum">
       <div id="quickSummary" class="quick-summary" hidden></div>
       <div class="res-quick-tools" id="resQuickTools">
-        <button type="button" class="rqt-btn" id="resPatternCopyBtn" aria-label="1줄 문제 요약 복사"><span class="rqt-k">1줄 요약 복사</span><span class="rqt-v" id="resPatternText">—</span></button>
-        <button type="button" class="rqt-btn" id="resShortLinkBtn" aria-label="공유용 짧은 링크 복사"><span class="rqt-k">공유 링크 복사</span><span class="rqt-v" id="resShortLinkText">—</span></button>
+        <button type="button" class="rqt-btn" id="resPatternCopyBtn" aria-label="1줄 문제 요약 복사"><svg class="rqt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="rqt-k">1줄 요약 복사</span><span class="rqt-v" id="resPatternText">—</span></button>
+        <button type="button" class="rqt-btn" id="resShortLinkBtn" aria-label="공유용 짧은 링크 복사"><svg class="rqt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="rqt-k">공유 링크 복사</span><span class="rqt-v" id="resShortLinkText">—</span></button>
       </div>
-      <section class="uxm-insight uxm-home" id="uxmInsight" hidden aria-label="결과 인사이트"></section>
       </div>
 
       <div class="dwrap r-body">
@@ -385,7 +388,7 @@
       <div class="dwrap r-save">
       <div class="res-actions" id="resActions" aria-label="저장 및 공유">
         <button type="button" class="ras ras-main" id="resMainSaveBtn"><span class="ras-k">내 스윙 카드 저장</span><span class="ras-s" id="resMainSaveSub">요약 사진 + 교정 처방 · 2장</span></button>
-        <a class="ras ras-sub" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261227" download="8TONGOLF_4쪽가이드.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4쪽 PDF</span></a>
+        <a class="ras ras-sub" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261227v4" download="8TONGOLF_4쪽가이드.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4쪽 PDF</span></a>
         <button type="button" class="ras ras-sub" id="resShareBtn"><span class="ras-tag" aria-hidden="true">K</span><span class="ras-k">카톡 공유</span></button>
       </div>
       <p class="inapp-tip" id="inappTip" hidden>인스타·틱톡 앱에서는 저장이 막힐 수 있어요 · 오른쪽 위 ⋯ → Safari/Chrome으로 열기</p>
@@ -552,6 +555,7 @@
             <a href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener" data-en="Instagram">인스타그램</a>
             <a href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener" data-en="1:1 Lesson KakaoTalk Channel">1:1 레슨 카카오톡 채널</a>
             <a href="https://8tongolf.com/" target="_blank" rel="noopener" data-en="8TONGOLF Hub">8TONGOLF 허브</a>
+            <a class="foot-lang" href="/check/en/" hreflang="en" lang="en">EN</a>
           </nav>
           <p class="fine">상체 숙임 각도는 Jim Hardy 원문(원플레인 35~45°·투플레인 20° 이내)을 바탕으로 8TONGOLF가 레슨에 채택한 범위입니다. '왼발을 연다'는 말은 발뒤꿈치를 기준으로 발끝을 돌린다는 뜻입니다. 절대 기준이 아니라 몸에 맞게 조정하는 제안값입니다. 원문 참고: Jim Hardy, The Plane Truth for Golfers / Golf Digest, MAY 2005.</p>
           <div class="foot-copy">© 2026 8TONGOLF · SWING TEXTBOOK · VOL. 01</div>
@@ -662,7 +666,7 @@
 <div class="mstep-bar" id="mobileStepBar" role="group" aria-label="STEP 진행도"></div>
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>나도 8초 확인 →</button>
 
-<script src="assets/check-app.js?v=20261227-d5505581"></script>
+<script src="assets/check-app.js?v=20261227v4"></script>
 
 
 
@@ -693,14 +697,13 @@
 <div id="uxmImpact" class="uxm-impact" aria-hidden="true"></div>
 <div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="빠른 이동">
   <a class="utc-primary" id="uxmCtaKakao" href="https://pf.kakao.com/_UYKkX/chat" target="_blank" rel="noopener">내 결과로 1줄 확인</a>
-  <button type="button" class="utc-second" id="uxmCtaSave">결과 저장</button>
 </div>
 
 
 
 
 
-<script src="assets/check-app-tail.js?v=20261227-b0b87246"></script>
+<script src="assets/check-app-tail.js?v=20261227v4"></script>
 
 
 

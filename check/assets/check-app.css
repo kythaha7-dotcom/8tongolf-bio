@@ -2784,3 +2784,201 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
   .uxm-tilt{transform:none !important; transition:none;}
   .uxm-mini-btn:active,.uxm-btn:active,.uxm-tab:active,.uxm-chip:active,.utc-primary:active,.utc-second:active{transform:none !important;}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   2026-12-27 프로님 지시 9종 + 최종 정정 — 로컬 시안 (work/rework_20261227)
+   · 원본 규칙은 그대로 두고 파일 끝에서 덮어쓴다 (라이브 미배포 · 로컬 검토 전용).
+   · 매트 블랙 팔레트(#14171A · #FAF8F4 · #8F1216 · #D4A72C) 유지,
+     프로님이 직접 지시한 원플 하늘색 #89CADC · 투플 크림색 #FEFDE1 만 복원.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 원플 하늘색 · 투플 크림색 복원 ───────────────────────────── */
+/* 1a. /check/ 인트로 상단 스플릿 바 — 허브(IMG_6989)와 같은 hex: #89CADC · #FEFDE1 */
+#screen-intro .fig-tab.one{background:#89CADC !important;color:#14171A !important}
+#screen-intro .fig-tab.two{background:#FEFDE1 !important;color:#14171A !important;box-shadow:inset 0 0 0 1px #DDD8A8 !important}
+#screen-intro .fig-shot{border-left-color:#89CADC !important;border-right-color:#FEFDE1 !important}
+/* 1b. 비교 학습(study) 모드 카드 — 원플 하늘색 · 투플 크림색.
+       블라인드/사진만(.cards.blind)에는 적용하지 않아 무채색(흰색·회색) 유지 */
+#screen-step:not(.blind) #stepCards .card.one{background:#89CADC !important;border-color:#5FA9BD !important;color:#14171A !important}
+#screen-step:not(.blind) #stepCards .card.two{background:#FEFDE1 !important;border-color:#D4A72C !important;color:#14171A !important}
+#screen-step:not(.blind) #stepCards .card .tap,
+#screen-step:not(.blind) #stepCards .card.one .tap{background:#14171A !important;color:#FEFDE1 !important}
+/* 1c. 결과 STAMP 01~06 — 원플 하늘색 · 투플 크림색 (섞인 단계 = 빨간 테두리) */
+#resStamps .score-strip .sc{background:#FEFDE1 !important;border-color:#DDD8A8 !important}
+#resStamps .score-strip .sc.one{background:#89CADC !important;border-color:#5FA9BD !important}
+#resStamps .score-strip .sc.two{background:#FEFDE1 !important;border-color:#D4A72C !important}
+#resStamps .score-strip .sc.mix-step{border-color:#8F1216 !important}
+#resStamps .score-strip .sc .sc-v,
+#resStamps .score-strip .sc .sc-l,
+#resStamps .score-strip .sc .sc-n{color:#14171A !important}
+
+/* ── 2. 왁스 씰 — 조금 크게(72→84px · PC 84~140px) + '꽝!' 도장 찍힘 모션 ──
+   화면을 덮는 100% 카드·번개·과녁·별도 원형 도장은 전부 삭제(tail JS).
+   씰 원래 자리에서만: 멀리서 scale(2.8)로 날아와 0.96 → 1.0으로 꾹 눌러 찍힘 +
+   얇은 골드 링 1겹 파동 + 은은한 메탈릭 글로우 (절제 · 고급) */
+#resHero .res-hero-c{position:relative}
+#resHero .res-hero-c .seal-img{width:84px !important;height:84px !important;position:relative;z-index:2;filter:drop-shadow(0 3px 6px rgba(20,23,26,.26))}
+@media (min-width:960px){
+  #resHero .res-hero-c .seal-img{width:clamp(84px,8.2vw,140px) !important;height:clamp(84px,8.2vw,140px) !important}
+}
+#resHero .res-hero-c .uxm-seal-ring{position:absolute;left:50%;top:38px;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:1px solid rgba(212,167,44,.9);box-shadow:0 0 10px rgba(212,167,44,.32),inset 0 0 9px rgba(212,167,44,.18);opacity:0;pointer-events:none;z-index:1;transform:scale(.4)}
+#resHero .res-hero-c .uxm-seal-glow{position:absolute;left:50%;top:42px;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,44,.34) 0%,rgba(212,167,44,.10) 44%,rgba(212,167,44,0) 70%);opacity:0;pointer-events:none;z-index:0}
+@keyframes uxmSealDrop{
+  0%{opacity:0;transform:translate3d(34px,-42px,0) scale(2.8) rotate(-16deg)}
+  56%{opacity:1;transform:translate3d(0,0,0) scale(.96) rotate(1.6deg)}
+  70%{transform:translate3d(0,0,0) scale(1.014) rotate(-.7deg)}
+  84%{transform:translate3d(0,0,0) scale(.992) rotate(.3deg)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+}
+@keyframes uxmSealRing{0%{opacity:0;transform:scale(.45)}16%{opacity:.92}100%{opacity:0;transform:scale(1.95)}}
+@keyframes uxmSealGlow{0%{opacity:0}28%{opacity:.9}100%{opacity:0}}
+@keyframes uxmSealHit{0%,100%{transform:translate3d(0,0,0)}26%{transform:translate3d(0,1.4px,0)}58%{transform:translate3d(0,-1px,0)}80%{transform:translate3d(0,.4px,0)}}
+@media (prefers-reduced-motion:no-preference){
+  #resHeroSeal.uxm-seal-stamp .seal-img{animation:uxmSealDrop .82s cubic-bezier(.2,.86,.28,1) both}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:uxmSealRing .95s cubic-bezier(.2,.7,.3,1) .44s both}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-glow{animation:uxmSealGlow .9s ease-out .44s both}
+  #resHero.uxm-seal-hit{animation:uxmSealHit .26s ease-out .4s both}
+}
+
+/* 컨페티 캔버스가 있더라도 하단 버튼(z 92)보다 아래 · 클릭 통과 */
+#celebCanvas,#packConfettiCanvas{position:fixed;inset:0;z-index:80 !important;pointer-events:none !important}
+
+/* ── 3. 결과 화면 모바일 재배치 ─────────────────────────────────── */
+#resKeyBlock{display:none !important}   /* PC(≥960)는 기존 '핵심만 보기' 0스크롤 유지 — 아래 블록은 모바일 전용 */
+@media (max-width:959.98px){
+  /* 3a. 사진 바로 아래 얇고 가로로 긴 '결과 사진 2장 저장' 버튼
+         (3D 빨간 버튼·반짝임·탭 리플 제거 → 매트 잉크 한 줄 · 골드 포인트) */
+  #resultSaveJump{display:flex !important;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin:10px 0 0;padding:0 12px;border:1px solid #14171A !important;border-left:1px solid #14171A !important;border-radius:9px !important;background:#14171A !important;color:#FEFDE1 !important;box-shadow:0 2px 9px rgba(20,23,26,.14) !important;transform:none !important;overflow:hidden;text-align:center}
+  #resultSaveJump::after{display:none !important;animation:none !important}
+  #resultSaveJump:active{transform:scale(.99) !important;box-shadow:0 1px 4px rgba(20,23,26,.14) !important}
+  #resultSaveJump .sj-ar{width:20px !important;height:20px !important;background:transparent !important;color:#D4A72C !important;box-shadow:none !important;border-radius:0 !important}
+  #resultSaveJump .sj-ar::before,#resultSaveJump .sj-ar::after{display:none !important;animation:none !important}
+  #resultSaveJump .sj-tap{width:18px !important;height:18px !important;color:#D4A72C !important;animation:none !important}
+  #resultSaveJump .sj-tx{flex:0 1 auto !important;flex-direction:row !important;align-items:baseline;justify-content:center;gap:5px !important;text-shadow:none !important}
+  #resultSaveJump .sj-main{font-size:14.5px !important;font-weight:800 !important;letter-spacing:-.01em !important;color:#FEFDE1 !important}
+  #resultSaveJump .sj-main b{color:#D4A72C !important}
+  #resultSaveJump .sj-sub{font-size:10.5px !important;font-weight:600 !important;color:rgba(254,253,225,.72) !important;line-height:1.2 !important}
+  #resultSaveJump .sj-go{color:#D4A72C !important;font-size:17px !important;line-height:1}
+
+  /* 3b. ③ 섞인 단계(지금 → 옮길 방향) + 내 연습법 vs 쟤 연습법 — STAMP 아래·10초 요약 위 */
+  #resKeyBlock{display:block !important}
+  #resKeyBlock[hidden]{display:none !important}
+  #resKeyBlock .practice-card{margin-top:0}
+  #practiceSplit{display:none !important}   /* 6단계 상세 근거 안의 같은 카드는 모바일에서 숨겨 중복 제거 */
+
+  /* 3c. 10초 요약 — 고아 단어·하이픈 줄바꿈 개선 */
+  #quickSummary .qs-v{text-wrap:pretty;overflow-wrap:normal;hyphens:none}
+  #quickSummary .qs-v .nw{white-space:nowrap}
+
+  /* 3d. 저장 버튼 단일화 — 하단 '내 스윙 카드 저장'은 모바일에서 숨김(사진 아래 얇은 버튼이 대신 저장),
+         남는 두 버튼(4쪽 PDF · 카톡 공유)은 나란히 */
+  #resMainSaveBtn{display:none !important}
+  /* 3e. 하단 고정 바 — 완전 불투명 #14171A (뒤 글자 비침 0) · '내 결과로 1줄 확인' 단일 버튼 */
+  body.on-result:not(.viewing-friend) .uxm-thumb-cta{background:#14171A !important;z-index:92 !important;gap:0 !important;box-shadow:0 -6px 18px rgba(20,23,26,.20) !important}
+  body.on-result:not(.viewing-friend) .uxm-thumb-cta .utc-primary{flex:1 1 100% !important}
+}
+.key-cap{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 2px 6px}
+.key-cap .kc-k{font-size:12px;font-weight:900;letter-spacing:-.03em;color:#14171A}
+.key-cap .kc-s{font-size:10px;font-weight:800;letter-spacing:-.01em;color:#8F1216;white-space:nowrap}
+.dir-bar{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;margin-top:9px}
+.dir-seg{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:5px;font-size:10.5px;font-weight:800;line-height:1.32;letter-spacing:-.02em;word-break:keep-all}
+.dir-now{flex:1 1 100%;background:#14171A;color:#FEFDE1}
+.dir-now b{color:#89CADC;font-weight:900;margin-right:4px}
+.dir-to{flex:0 0 auto;background:#D4A72C;color:#14171A;font-weight:900}
+.dir-arrow{align-self:center;margin-left:auto;color:#8F1216;font-weight:900;font-size:13px;line-height:1}
+
+/* ── 4. 진행바 중복 제거(하단 mstep-bar) + 확실/애매 블록 제거 + STEP 푸터 여백 ── */
+.mstep-bar{display:none !important}
+#stepConf{display:none !important}
+@media (max-width:959.98px){
+  body.on-step #screen-step{padding-bottom:0 !important}
+  body.on-step #screen-step > .site-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom)) !important}
+}
+
+/* ── 5. 상단 오른쪽 '1:1 레슨 문의' 버튼(EN 자리) + 하늘색 #89CADC 포인트 줄 ── */
+.ribbon .rb-lesson{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid rgba(212,167,44,.85);border-bottom:2px solid #89CADC !important;border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap}
+.ribbon .rb-lesson .lq-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#89CADC;margin-right:5px;flex:0 0 auto}
+.ribbon .rb-lesson:active{transform:scale(.97);background:rgba(137,202,220,.22)}
+@media (min-width:960px){.ribbon .rb-lesson{min-height:38px;font-size:clamp(12px,.95vw,15px);padding:0 16px}}
+/* 1:1 레슨 안내 칸(결과 · 스튜디오 배너 · 더보기 CTA)에 하늘색 포인트 줄 */
+#lessonCtaBox{border-top:3px solid #89CADC !important}
+.studio-banner{border-left:4px solid #89CADC !important}
+#studioBanner{border-left:4px solid #89CADC !important}
+.cta-prem{border-top:3px solid #89CADC !important}
+/* EN 전환 링크는 푸터 보조 링크로 이동 */
+.site-foot .foot-links a.foot-lang{opacity:.78;letter-spacing:.04em}
+
+/* ── 6. 글씨체 통일 — 본문 안 영문 텍스트는 Pretendard 하나로 (워드마크 이미지 불변) ── */
+/* 6a. 인트로 배너 헤드라인 = 허브 배너와 같은 본문 폰트(Pretendard 900) */
+#screen-intro .cover-h1{font-family:var(--sans) !important;font-weight:900 !important;letter-spacing:-.045em !important;font-size:33px}
+@media (min-width:960px){#screen-intro .cover-h1{font-size:clamp(28px,2.68vw,52px) !important}}
+/* 6b. 영문 단어를 Playfair Display로 쓰던 본문 요소 → Pretendard (숫자 오디널 01·02는 승인 시안대로 Playfair 유지) */
+.pdf-btn .pdf-tag,.pdf-btn.stamps .pdf-tag,.save-card-btn .scb-tag,.ig-dm-btn .ig-tag,.cta-line i,.ff-top b,.chk-item .ci-d,.code-card .code-big,.res-eyebrow .res-cardno,.pr-vs{font-family:var(--sans) !important;font-style:normal !important}
+.pr-vs{letter-spacing:-.02em}
+
+/* ── 7. 복사 버튼 아이콘 ── */
+.rqt-btn{position:relative}
+.rqt-ico{position:absolute;top:8px;right:9px;width:15px;height:15px;color:#8F1216;opacity:.85;pointer-events:none}
+.rqt-btn .rqt-k{padding-right:18px}
+.rqt-btn:active .rqt-ico{color:#D4A72C}
+
+/* ── 8. '결과 저장' 단일화 — 하단 고정 바 두 번째 버튼은 DOM에서 삭제(HTML) ── */
+
+/* ── 9. 390px 폭에서 상단 로고 + 다시하기 + 1:1 레슨 문의 한 줄 유지 (헤더 높이 증가 방지) ── */
+@media (max-width:420px){
+  .ribbon{gap:4px !important;padding:0 10px !important}
+  .ribbon .rb-redo{min-height:30px !important;padding:0 8px !important;font-size:10.5px !important;margin-left:4px !important;gap:3px}
+  .ribbon .rb-lesson{min-height:30px !important;padding:0 8px !important;font-size:11px !important}
+  .ribbon .rb-lesson .lq-dot{width:5px;height:5px;margin-right:4px}
+}
+
+/* ── 10. STEP BY STEP · 섞인 단계만 옮기기 (IMG_7005 · 저장 카드 CARD 02/02 와 같은 비주얼) ──
+   혼합형 결과에서 STAMP 아래 · 「내 연습법 vs 쟤 연습법」 위에 표시 (모바일 <960 전용, PC 는 #resKeyBlock 숨김 유지).
+   배지·테두리 색·지금 선택 → 옮길 방향 화살표·동작/체크/주의·섞지 말아야 할 핵심을 카드 02 와 같은 값으로 쓴다:
+   원플 #89CADC / 투플 #FEFDE1 · 원플 셀 #EAF5F9(테두리 #7DBAD0) · 투플 셀 #FCFBE6(테두리 #D3CA80)
+   동작 #14171A · 체크 #1B6B33 · 주의 #9E0B0F · 옮길 방향 칩 골드 #F3DC92→#D9AE38→#BE8F1B · 핵심 문구 #6A4B00 */
+.sbs{margin:14px 0 0}
+.sbs-head{display:flex;align-items:baseline;justify-content:space-between;gap:5px;padding-bottom:5px;border-bottom:2.5px solid #14171A}
+.sbs-h{margin:0;font-family:var(--sans);font-weight:900;font-size:12.5px;line-height:1.25;letter-spacing:-.02em;color:#14171A;white-space:nowrap;min-width:0}
+.sbs-sub{flex:0 0 auto;font-family:var(--sans);font-size:8.5px;font-weight:700;letter-spacing:-.02em;color:#4A4F55;white-space:nowrap;line-height:1.25}
+.sbs-card{margin-top:9px;padding:8px 7px 8px;background:#FFFFFF;border:1.5px solid #E4DED2;border-radius:12px;box-shadow:0 1px 4px rgba(20,23,26,.05)}
+.sbs-ch{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;min-width:0}
+.sbs-num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:21px;padding:0 5px;border-radius:5px;background:#8F1216;color:#FFFFFF;font-family:var(--disp);font-weight:900;font-size:12.5px;line-height:1;letter-spacing:.01em;flex:0 0 auto}
+.sbs-name{margin:0;font-family:var(--sans);font-size:14.5px;font-weight:900;line-height:1.2;letter-spacing:-.03em;color:#14171A;white-space:nowrap}
+.sbs-chips{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-width:0}
+.sbs-chip{display:inline-flex;align-items:center;padding:3px 6px;border-radius:4px;font-family:var(--sans);font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;color:#14171A}
+.sbs-now.is-one{background:#89CADC;border:1px solid #14171A}
+.sbs-now.is-two{background:#FEFDE1;border:1px solid #14171A}
+.sbs-to{background:linear-gradient(90deg,#F3DC92 0%,#D9AE38 52%,#BE8F1B 100%);border:1px solid #B08A20;color:#1A1408}
+.sbs-marr{color:#8F1216;font-weight:900;font-size:12px;line-height:1;flex:0 0 auto}
+.sbs-cells{display:grid;grid-template-columns:minmax(0,1fr) 21px minmax(0,1fr);align-items:stretch;margin-top:6px}
+.sbs-cell{min-width:0;display:flex;flex-direction:column;padding:5px 5px 6px;border-radius:8px}
+.sbs-cell.is-one{background:#EAF5F9;border:1.5px solid #7DBAD0}
+.sbs-cell.is-two{background:#FCFBE6;border:1.5px solid #D3CA80}
+.sbs-cellh{display:flex;align-items:center;justify-content:space-between;gap:2px;margin-bottom:4px;min-width:0}
+.sbs-plane{font-family:var(--sans);font-size:11.5px;font-weight:900;line-height:1.1;letter-spacing:-.04em;color:#14171A;white-space:nowrap}
+.sbs-tag{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:2px 5px;border-radius:999px;font-family:var(--sans);font-size:8px;font-weight:900;line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.sbs-cell.is-cur .sbs-tag{background:#14171A;color:#FEFDE1}
+.sbs-cell.is-tgt .sbs-tag{background:#D9AE38;color:#1A1408}
+.sbs-ph{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px;border:1px solid rgba(20,23,26,.55);background:#2A2F35}
+.sbs-rows{margin-top:5px;display:flex;flex-direction:column;gap:4px}
+.sbs-row{display:flex;align-items:flex-start;gap:3px;min-width:0}
+.sbs-lab{flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;height:13.5px;margin-top:.6px;border-radius:3px;color:#FFFFFF;font-family:var(--sans);font-size:8.5px;font-weight:900;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.sbs-lab.lab-act{background:#14171A}
+.sbs-lab.lab-chk{background:#1B6B33}
+.sbs-lab.lab-cau{background:#9E0B0F}
+.sbs-tx{flex:1 1 auto;min-width:0;font-family:var(--sans);font-size:10px;font-weight:700;line-height:1.32;letter-spacing:-.025em;color:#14171A;word-break:keep-all;overflow-wrap:anywhere}
+/* v4(2026-12-27): 동작 맨 앞 굵은 핵심 1포인트 */
+.sbs-tx .sbs-kp{font-weight:900;color:#0E1113;letter-spacing:-.03em}
+.sbs-arrow{align-self:center;display:flex;align-items:center;justify-content:center;min-width:0}
+.sbs-arrow span{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#D4A72C;color:#FFFFFF;font-size:11.5px;font-weight:900;line-height:1;box-shadow:0 1px 3px rgba(20,23,26,.22)}
+.sbs-avoid{margin:7px 0 0;padding-top:5px;border-top:1px dashed #E4DED2;font-family:var(--sans);font-size:9.5px;font-weight:700;line-height:1.35;letter-spacing:-.025em;color:#6A4B00;word-break:keep-all;overflow-wrap:anywhere}
+.sbs-avoid b{font-weight:900}
+@media (max-width:959.98px){
+  #resKeyBlock .sbs + .practice-card{margin-top:12px !important}
+}
+/* 좁은 폭(≤359px)에서는 헤더 안내를 다음 줄로 내려 넘침 방지 */
+@media (max-width:359.98px){
+  .sbs-head{flex-wrap:wrap}
+  .sbs-sub{margin-left:auto}
+}

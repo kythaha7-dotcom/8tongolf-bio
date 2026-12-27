@@ -675,6 +675,37 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 }
 </style>
 
+<style id="rework-20261227">
+/* ══ 2026-12-27 프로님 지시 로컬 시안 (work/rework_20261227 · 라이브 미배포) ══ */
+/* ① 1:1 레슨 문의 카드 — 허브 원플레인 하늘색 바 실측 hex #89CADC 포인트 줄 */
+.card-kakao{border-top:3px solid #89CADC !important}
+/* ② 협업 모달 — 개인 전화번호·WhatsApp 삭제, 이메일 크고 선명하게, 오른쪽은 인스타 DM */
+.biz-grid{grid-template-columns:1.3fr 1fr !important}
+.biz-val{font-size:16px !important;font-weight:800 !important;line-height:1.28 !important;letter-spacing:-.03em !important;overflow-wrap:anywhere;word-break:normal}
+.biz-tile:first-child .biz-val{font-size:16.5px !important;white-space:nowrap}
+.biz-val-ig{font-size:21px !important;letter-spacing:-.02em !important;word-break:normal !important}
+.biz-note{line-height:1.4 !important}
+/* ②-b 협업 모달 좌우 버튼 높이 일치 — 인스타 DM 칸 부제가 2줄이라 버튼이 20px 내려갔던 것 →
+   「인스타 DM 열기 ↗」 한 줄(nowrap) + 두 타일 모두 버튼을 아래에 붙여 좌우 버튼 y·높이(44px)를 정확히 맞춘다 */
+.biz-tile .btn{white-space:nowrap !important}
+.biz-tile .biz-note{margin-bottom:10px !important}
+.biz-tile .btn-ink{margin-top:auto !important}
+/* ③ MY CHECK 있을 때 PC 1440×900 0스크롤 복원 — 배너를 히어로 위 여백 안으로 압축 */
+@media (min-width:960px){
+  .dcol-l:has(.resume-check:not([hidden])) .hero-top{display:none}
+  .dcol-l:has(.resume-check:not([hidden])) .resume-check{margin:0 0 4px !important;padding:2px 14px !important;min-height:0 !important;box-shadow:none !important}
+  .dcol-l:has(.resume-check:not([hidden])) .resume-check strong{font-size:clamp(12px,.92vw,16px) !important}
+  .dcol-l:has(.resume-check:not([hidden])) .resume-check .rc-v{font-size:clamp(10.5px,.8vw,14px) !important}
+  .dcol-l:has(.resume-check:not([hidden])) .hero{padding-top:0 !important}
+  .dcol-l:has(.resume-check:not([hidden])) .cover-h1{font-size:clamp(24px,2.45vw,46px) !important}
+  .dcol-l:has(.resume-check:not([hidden])) .cover-deck{margin-top:4px !important}
+  .dcol-l:has(.resume-check:not([hidden])) .check-card{margin-top:6px !important}
+}
+/* ④ 영문 텍스트 글씨체 통일 — 본문 폰트 Pretendard 하나로 (PlayfairDisplay는 숫자 오디널만) */
+.quick-link .q-k,.resume-check .rc-k{font-family:var(--sans) !important;font-style:normal !important}
+.quick-link .q-k{letter-spacing:.02em !important}
+.resume-check .rc-k{letter-spacing:.12em !important}
+</style>
 </head>
 <body>
 <main class="app">
@@ -701,7 +732,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
       <span class="h-right">8초 · 6단계 진단</span>
     </div>
     <h1 class="cover-h1" id="heroTitle">내 스윙, 섞였을까?<span class="l2">원플레인 <em class="vs-mark" aria-label="vs."><svg class="vs-svg" viewBox="427 -303 2315 1860" aria-hidden="true" focusable="false"><g transform="translate(0 1500) skewX(-26) scale(0.86 -1)"><path d="M728 344H742L1096 1448H1428L928 0H542L40 1448H376Z" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/><path d="M658 1216Q583 1216 529.5 1194.5Q476 1173 448.0 1135.0Q420 1097 420 1048Q420 978 483.0 936.0Q546 894 652 870L782 838Q983 793 1099.5 689.5Q1216 586 1216 414Q1216 281 1149.0 183.5Q1082 86 956.0 33.0Q830 -20 656 -20Q480 -20 350.5 34.0Q221 88 149.5 193.5Q78 299 74 452H366Q373 345 450.5 288.5Q528 232 652 232Q730 232 789.0 255.0Q848 278 880.0 319.0Q912 360 912 414Q912 484 851.5 525.0Q791 566 664 598L506 636Q112 733 112 1030Q112 1160 182.5 1259.5Q253 1359 378.0 1413.5Q503 1468 660 1468Q818 1468 939.0 1413.0Q1060 1358 1127.0 1259.5Q1194 1161 1196 1034H908Q899 1120 833.0 1168.0Q767 1216 658 1216Z" transform="translate(1300 0)" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/></g></svg></em> 투플레인</span></h1>
-    <p class="cover-deck">둘 다 맞습니다. 차이는 방향뿐. 여섯 단계 톡톡 <mark>8초</mark>면 내 스윙 타입까지.</p>
+    <p class="cover-deck">둘 다 맞습니다. 차이는 방향뿐. 여섯 단계 톡톡 <mark>8초면</mark> 내 스윙 타입까지.</p>
 
     <a class="check-card" href="https://8tongolf.com/check/">
       <figure class="hero-fig">
@@ -762,7 +793,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
         <span class="ltxt">
           <span class="lhead"><span class="lab">BUSINESS</span><span class="mbadge">협업·광고</span></span>
           <span class="ltitle">광고 · 브랜드 협업 문의</span>
-          <span class="lsub">이메일 · WhatsApp으로 바로 문의</span>
+          <span class="lsub">이메일 · 인스타그램 DM으로 바로 문의</span>
         </span>
         <span class="go" aria-hidden="true">›</span>
       </button>
@@ -846,11 +877,11 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
         <a class="btn btn-yel" href="mailto:kythaha7@gmail.com?subject=%5B8TONGOLF%5D%20%EA%B4%91%EA%B3%A0%20%C2%B7%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98">메일 앱 열기 <span aria-hidden="true">&nbsp;→</span></a>
       </div>
       <div class="biz-tile">
-        <div class="biz-head"><span class="numbox">02</span><span class="lab">WHATSAPP</span></div>
-        <div class="biz-val">+82 10-7222-7165</div>
-        <div class="biz-note">해외 · 스폰서십 전용</div>
-        <button class="btn btn-ink" type="button" data-copy="+821072227165" data-done="WhatsApp 번호를 복사했습니다"><span>번호 복사</span></button>
-        <a class="btn btn-yel" href="https://wa.me/821072227165" target="_blank" rel="noopener">WhatsApp 바로 문의 <span aria-hidden="true">&nbsp;↗</span></a>
+        <div class="biz-head"><span class="numbox">02</span><span class="lab">INSTAGRAM DM</span></div>
+        <div class="biz-val biz-val-ig">@8tongolf</div>
+        <div class="biz-note">해외 · 스폰서십 포함 인스타 DM 문의</div>
+        <button class="btn btn-ink" type="button" data-copy="@8tongolf" data-done="인스타그램 계정을 복사했습니다"><span>계정 복사</span></button>
+        <a class="btn btn-yel" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener">인스타 DM 열기 <span aria-hidden="true">&nbsp;↗</span></a>
       </div>
     </div>
 

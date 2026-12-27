@@ -1,4 +1,5 @@
-/* 8tongolf.com/check/ 외부 스크립트 (본문 1/2 — main app + result-fx + 보조 · 2026-12-27 · check/index.html 인라인 <script> 블록 11개를 문서 순서 그대로 외부화) */
+/* 8tongolf.com/check/ 외부 스크립트 (본문 1/2 — main app + result-fx + 보조 · 2026-12-27 · check/index.html 인라인 <script> 블록 11개를 문서 순서 그대로 외부화)
+   v4(2026-12-27): STEPS(01~06) · VER_3L(동작·체크·주의) · VER_DIFF 를 정본 SWING_CANON_20261227.md 기준 1:1 대조로 리라이트 (동작 맨 앞 굵은 핵심 1포인트 kp) */
 
 (function () {
   "use strict";
@@ -26,18 +27,18 @@
       three: "정면 영상에서 척추 기울기와 상체 숙인 각도",
       one: {
         metaphor: "", img: "assets/step1_side_op.jpg", altImg: "assets/step1_front_op.jpg",
-        pts: ["양어깨 수평 + 상체를 더 숙인다 (35~45° · 허리·골반에서 깊게 숙인 느낌)", "정면에서 척추가 곧게 수직으로 선다", "공은 발에서 조금 멀고 양발은 비교적 넓다", "왼발 끝을 목표 쪽으로 35~45° 연다", "어깨회전 감각이 물레방아에 가깝다"],
-        pts2: ["양어깨 수평 · 상체 35~45° 깊게 숙임", "척추는 곧게 수직 · 왼발 35~45° 엶"]
+        pts: ["정면 일자로 서고 허리를 깊게 숙인다 · 어깨회전 감각은 물레방아", "넓은 스탠스로 무게중심을 낮춰 강한 회전을 안정시킨다", "왼발 끝을 목표 쪽으로 연다 (코일 빠른 생성 · 무릎 보호 · 좌회전)", "공은 발에서 조금 멀다 · 상체 숙임 35~45° 범위"],
+        pts2: ["정면 일자 · 허리 숙임 깊게", "넓은 스탠스 · 왼발 오픈"]
       },
       two: {
         metaphor: "", img: "assets/step1_side_tp.jpg", altImg: "assets/step1_front_tp.jpg",
-        pts: ["상체를 더 세운다 (10~20° · 원플레인보다 서 있음)", "척추를 우측으로 살짝 기울인다", "공은 몸 가깝고 양발은 나란하다 (왼발 열지 않음)", "출발할 때 체중이 오른발 쪽 약 60%다", "어깨회전 감각이 회전목마에 가깝다"],
-        pts2: ["상체 10~20° 세움 · 척추는 살짝 우측", "양발 나란히 · 체중은 오른발 60%"]
+        pts: ["척추를 우측으로 살짝 기울이고 왼골반을 왼쪽으로 옮긴다 (평면적 · 등지기)", "좁은 스탠스로 중심점을 높여 수직 낙하 위치에너지를 확보한다", "왼발은 닫고 오른발은 살짝 오픈해 뒤로 둔다 (우측 회전 · 인아웃 공간)", "공은 몸 가깝게 · 체중은 오른발 쪽 약 60%"],
+        pts2: ["우측 기울임 · 왼골반 왼쪽", "좁은 스탠스 · 왼발 닫음"]
       },
       misses: { one: ["배치기", "뒤땅", "생크"], two: ["엎어치기", "푸시 · 훅"] },
       mix: {
-        one: "양어깨가 수평이고 상체를 숙인 어드레스에 팔을 높이 드는 스윙을 섞으면 테이크백부터 클럽이 몸 밖으로 빠집니다. 어깨가 도는 면은 물레방아처럼 비스듬히 기울어 도는데 팔은 도끼처럼 위로 올라가니 방향이 정반대입니다. 양어깨 수평의 숙인 어드레스에서 만들어진 원플레인 낮은 어깨턴이 투플레인에 섞이면, 다운스윙에서 왼어깨가 열려 버려 턴이 섞이고, 이것이 얼리익스텐션(Early Extension)이 생기는 가장 큰 이유입니다. 배치기 · 뒤땅 · 생크처럼 공과 클럽이 어긋나는 미스가 나기 쉽습니다.",
-        two: "세운 어드레스에 낮고 깊은 안쪽 스윙을 억지로 시키면 팔이 몸 뒤쪽에 갇히기 쉽습니다. 회전목마처럼 어깨가 옆으로 납작하게 도는 면 위에서 팔을 몸 뒤로 감아 넣으면 클럽 헤드가 몸 뒤에 갇혀 엎어치기나 푸시 · 훅이 번갈아 나오는 미스로 이어질 수 있습니다. 우측으로 살짝 기울이고 선 어드레스는 왼어깨가 높은 포지션으로 턴되어 어깨면과 왼팔면이 분리되는 투플레인의 출발점입니다. 여기에 원플레인의 낮은 탑이 섞이면 다운스윙에서 왼어깨가 열리지 않아 원플레인 스윙도 구사가 안 되고, 높은 왼어깨 턴 + 낮은 탑 조합은 과한 플랫 스윙이 되어 큰 훅과 큰 슬라이스의 원인이 됩니다."
+        one: "양어깨가 수평이고 허리를 깊게 숙인 원플레인 어드레스에 팔을 높이 드는 투플레인 스윙을 섞으면 테이크백부터 클럽이 몸 밖으로 빠집니다. 어깨가 도는 면은 물레방아처럼 비스듬히 기울어 도는데 팔은 도끼처럼 위로 올라가니 방향이 정반대입니다. 원플레인 낮은 턴이 투플레인 스윙에 섞이면 다운스윙에서 왼어깨가 올라가며 얼리익스텐션(배치기)이 생깁니다. 배치기 · 뒤땅 · 생크처럼 공과 클럽이 어긋나는 미스가 나기 쉽습니다.",
+        two: "우측으로 기울이고 왼골반을 왼쪽으로 옮긴 어드레스에 낮고 깊은 안쪽 스윙을 억지로 시키면 팔이 몸 뒤쪽에 갇히기 쉽습니다. 이 어드레스는 어깨가 평면적으로 돌며 등지는 투플레인의 출발점입니다. 여기에 원플레인의 작은 아크 · 인투인이 섞이면 왼어깨가 안 열려 엎어치기나 앞으로 쏟아지는 동작으로 이어질 수 있고, 푸시 · 훅이 번갈아 나오기 쉽습니다."
       }
     },
     {
@@ -46,18 +47,18 @@
       three: "지면과 평행하는 순간의 헤드면 · 샤프트 방향",
       one: {
         metaphor: "", img: "assets/step2_side_op.jpg", altImg: "assets/step2_front_op.jpg",
-        pts: ["왼팔 윗부분이 가슴을 가로질러 몸 안쪽으로 감긴다", "클럽 샤프트가 지면과 평행할 때 목표선과 나란하다 · 페이스가 닫힌 느낌(공 방향)", "오른팔꿈치가 몸 뒤쪽으로 접힌다", "어깨는 위쪽으로 가파르게 돌고 왼팔은 그 어깨면에 가깝게 간다"],
-        pts2: ["왼팔을 가슴 안쪽으로 감는다", "샤프트는 목표선과 나란히 · 페이스 닫힘"]
+        pts: ["손 두덩이가 먼저 출발한다 · 작은 아크로 스웨이를 억제한다", "헤드면은 약간 닫혀 보인다 = 척추각 스퀘어 (왜곡 최소화)", "왼겨드랑이를 밀착하고 오른팔꿈치는 위·뒤로 접는다", "왼팔 윗부분이 가슴을 가로질러 몸 안쪽으로 감긴다"],
+        pts2: ["손 두덩이 먼저 · 작은 아크", "헤드 약간 닫힘 = 척추각 스퀘어"]
       },
       two: {
         metaphor: "", img: "assets/step2_side_tp.jpg", altImg: "assets/step2_front_tp.jpg",
-        pts: ["팔이 몸 앞에서 위로 올라간다", "클럽 샤프트가 지면과 평행할 때 신발 앞끝 위에 세로로 선다 · 페이스가 열린 느낌(정면)", "클럽이 몸 앞에서 위로 가파르게 높게 올라간다", "어깨는 옆으로 납작하게 돌고 왼팔은 그보다 위쪽으로 가파르게 간다"],
-        pts2: ["팔이 몸 앞에서 위로 올라간다", "샤프트는 발끝 위 세로 · 페이스 열림"]
+        pts: ["헤드가 먼저 출발한다 · 넓은 아크", "헤드면은 지면과 일자(수직) = 살짝 열림 (스피네이션으로 닫을 힘 확보)", "오른팔꿈치를 뻗고 우측 이동·스웨이는 허용한다", "팔이 몸 앞에서 위로 올라간다"],
+        pts2: ["헤드 먼저 · 넓은 아크", "헤드 지면과 일자 = 살짝 열림"]
       },
       misses: { one: ["갇힘", "엎어치기", "뒤땅", "왼쪽 훅"], two: ["슬라이스", "엎어치기"] },
       mix: {
-        one: "낮고 깊게 감은 테이크백에 '팔을 먼저 내려라'는 투플 방식을 얹으면, 팔을 더 내려 클럽 헤드가 몸 뒤에 갇히기 쉽습니다. 그러다 가슴이 멈추고 손으로 만회하면서 엎어치기 · 뒤땅 · 왼쪽 훅이 번갈아 나올 수 있습니다.",
-        two: "높이 세운 팔 위에 원플의 '가슴을 계속 돌려라'를 얹으면, 팔이 내려오기 전에 어깨가 먼저 덮입니다. 오른어깨가 공 쪽으로 튀어나와 왼쪽으로 출발해 오른쪽으로 크게 휘는 슬라이스나, 급히 손을 돌리는 엎어치기가 나기 쉽습니다."
+        one: "손 두덩이로 작게 빼는 원플레인 테이크백에 투플레인의 '헤드 먼저 · 넓은 아크'를 얹으면 아크가 커지고 스웨이가 생겨 클럽이 몸 밖으로 빠집니다. 낮고 깊게 감은 궤도에 '팔을 먼저 내려라'는 투플 방식을 얹어도 클럽 헤드가 몸 뒤에 갇히기 쉽습니다. 그러다 가슴이 멈추고 손으로 만회하면서 엎어치기 · 뒤땅 · 왼쪽 훅이 번갈아 나올 수 있습니다.",
+        two: "헤드 먼저 넓은 아크로 빠지는 투플레인 테이크백에 원플레인의 '손 두덩이 먼저 · 작은 아크'와 '가슴을 계속 돌려라'를 얹으면, 팔이 내려오기 전에 어깨가 먼저 덮입니다. 오른어깨가 공 쪽으로 튀어나와 왼쪽으로 출발해 오른쪽으로 크게 휘는 슬라이스나, 급히 손을 돌리는 엎어치기가 나기 쉽습니다."
       }
     },
     {
@@ -66,18 +67,18 @@
       three: "백스윙 탑에서 클럽 샤프트 방향 · 손 높이",
       one: {
         metaphor: "", img: "assets/step3_side_op.jpg", altImg: "assets/step3_front_op.jpg",
-        pts: ["탑이 낮고 깊다 · 클럽이 어깨 회전면을 따라 몸 뒤쪽으로 감긴다", "왼팔 윗부분이 가슴 앞에 있고 오른팔꿈치는 몸 뒤쪽으로 접힌다", "클럽 샤프트가 낮게 누워 왼쪽 어깨 뒤를 가리킨다", "왼어깨가 낮아지는 턴 · 어깨는 기울어진 회전면을 따라 돌고 체중은 오른발 쪽에 남는다"],
-        pts2: ["탑이 낮고 깊다 · 클럽은 몸 뒤로 감김", "샤프트가 낮게 누워 왼쪽 어깨 뒤"]
+        pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "샤프트는 레이오프~타겟 평행 (단일 벡터 회전 · 크로스오버 X)", "허용 각도 ±20°는 프로님 감각 기준 (원전 데이터 추가 확인 필요)", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
+        pts2: ["오른어깨보다 손 두덩이 등 뒤", "레이오프~타겟 평행 · 크로스오버 X"]
       },
       two: {
         metaphor: "", img: "assets/step3_side_tp.jpg", altImg: "assets/step3_front_tp.jpg",
-        pts: ["탑이 높다 · 팔이 몸 앞에서 위로 크게 올라간다", "왼팔이 몸 앞에 서고 오른팔꿈치는 아래로 접혀 팔이 수직으로 선다", "클럽 샤프트가 세로로 서고 클럽 헤드가 머리 위 공 위쪽을 가리킨다", "왼어깨 높은 포지션 턴 · 어깨면과 왼팔면이 분리되어 돌고 체중은 오른발 쪽에 실린다"],
-        pts2: ["탑이 높다 · 팔이 몸 앞에서 위로 수직", "샤프트가 세로로 서고 헤드가 머리 위"]
+        pts: ["손이 오른귀~오른어깨 사이 안쪽에 온다 (오른팔꿈치가 오른가슴 앞 느낌)", "샤프트는 크로스오버~타겟 평행 (인아웃에 유리 · 레이오프 X)", "레이오프로 깎아치면 아웃-인 위험", "등진 자세라 시각적 회전량이 더 크다"],
+        pts2: ["오른귀~오른어깨 사이 안쪽", "크로스오버~타겟 평행 · 레이오프 X"]
       },
       misses: { one: ["갇힘", "뒤땅 · 탑볼"], two: ["슬라이스", "엎어치기"] },
       mix: {
-        one: "낮고 깊은 원플 탑에 팔을 높이 드는 투플 방식을 얹으면 클럽이 몸통 회전면 밖으로 빠지고 어깨면과 팔의 방향이 어긋납니다. 원플레인의 낮은 어깨턴이 투플레인에 섞이면 다운스윙에서 왼어깨가 열려 버려 턴이 섞이고, 이것이 얼리익스텐션(Early Extension)이 생기는 가장 큰 이유입니다. 탑이 흐트러진 채 내려오면 클럽 헤드가 몸 뒤에 갇히거나 뒤땅 · 탑볼로 이어지기 쉽습니다.",
-        two: "높은 투플 탑에 팔을 몸 뒤로 깊게 감는 원플 방식을 얹으면 왼팔이 몸 뒤에 갇혀 회전 공간이 줄어듭니다. 왼어깨를 높게 턴한 투플레인에 낮은 원플 탑이 섞이면 다운스윙에서 왼어깨가 열리지 않아 원플레인 스윙도 구사가 안 되고, 과한 플랫 스윙이 되어 큰 훅과 큰 슬라이스의 원인이 됩니다. 그 상태로 내려오면 어깨가 먼저 덮여 슬라이스나 급한 손 회전의 엎어치기가 나오기 쉽습니다."
+        one: "손 두덩이가 등 뒤로 가는 원플레인 탑에 팔을 높이 드는 투플레인 방식을 얹으면 클럽이 몸통 회전면 밖으로 빠지고 어깨면과 팔의 방향이 어긋납니다. 원플레인 낮은 턴이 투플레인 스윙에 섞이면 다운스윙에서 왼어깨가 올라가며 얼리익스텐션(배치기)이 생깁니다. 탑이 흐트러진 채 내려오면 클럽 헤드가 몸 뒤에 갇히거나 뒤땅 · 탑볼로 이어지기 쉽습니다.",
+        two: "오른귀~오른어깨 사이 안쪽의 투플레인 탑에 팔을 몸 뒤로 깊게 감는 원플레인 방식을 얹으면 왼팔이 몸 뒤에 갇혀 회전 공간이 줄어듭니다. 투플레인 높은 턴에 원플레인 인투인이 섞이면 왼어깨가 안 열려 엎어치기 · 앞으로 쏟아지는 동작으로 이어집니다. 그 상태로 내려오면 어깨가 먼저 덮여 슬라이스나 급한 손 회전의 엎어치기가 나오기 쉽습니다."
       }
     },
     {
@@ -86,18 +87,18 @@
       three: "다운스윙 시작 시의 골반 · 제자리 회전 vs 옆 이동",
       one: {
         metaphor: "", img: "assets/step4_side_op.jpg", altImg: "assets/step4_front_op.jpg",
-        pts: ["제자리에서 몸통 회전이 풀리고 엉덩이를 공 쪽으로 밀지 않으며 왼발을 차는 느낌이다", "체중을 크게 옮기지 않고 제자리에서 치는 느낌이다", "낮고 깊은 탑에서 팔은 올라간 길 그대로 몸을 따라 내려온다", "힘이 몸통 회전에서 나온다 · 다운스윙 몸감각이 팽이 · 회전문 · 야구 배트에 가깝다", "왼어깨가 열리는 조합 · 낮게 턴된 왼어깨가 다운스윙에서 열린다"],
-        pts2: ["제자리 회전 · 엉덩이를 공 쪽으로 밀지 않음", "체중 이동 적게 · 제자리에서 팽이처럼"]
+        pts: ["구심력으로 넓게 쓰는 느낌 · 왼발로 지면을 찬다", "오른발은 뒤로 빼고 왼골반은 뒤로 보낸다 (많은 회전 OK)", "왼어깨와 왼쪽이 훨씬 많이 열린다", "체중을 크게 옮기지 않고 제자리에서 몸통 회전이 풀린다 (팽이 · 회전문 · 야구 배트)"],
+        pts2: ["구심력 · 왼발 지면 차기", "왼골반 뒤로 · 왼어깨 많이 열림"]
       },
       two: {
         metaphor: "", img: "assets/step4_side_tp.jpg", altImg: "assets/step4_front_tp.jpg",
-        pts: ["골반이 목표 방향으로 옆으로 이동하며 왼골반에 벽을 세우는 느낌이다", "왼쪽으로 크게 체중 이동시키며 왼발을 딛고 팔이 수직으로 툭 떨어진 뒤 1시로 던지는 감각이다", "손이 높은 탑에서 골반 왼쪽 벽을 세우고 친다", "왼발을 디디며 팔을 툭 떨어뜨릴 때 힘이 실린다 · 다운스윙 몸감각이 엘리베이터 · 왼발 딛기 · 도끼에 가깝다", "왼어깨가 열리지 않는 조합 · 우측 공간 인아웃(in-out)으로 구사한다"],
-        pts2: ["골반이 목표 쪽 옆 이동 · 왼골반 벽", "왼발 디디며 팔이 툭 떨어져 1시로"]
+        pts: ["원심력으로 그립 끝을 끌고 와 던지는 느낌", "오른발에서 왼발로 체중을 옮긴다 (우→좌)", "왼골반을 왼쪽으로 밀고 왼쪽 벽을 세운다 · 오른 복숭아뼈를 누른다", "원플 대비 왼어깨는 덜 열린다 (등진 상태 유지 · 인아웃)"],
+        pts2: ["원심력 · 우→좌 체중 이동", "왼쪽 벽 · 오른 복숭아뼈 누르기"]
       },
       misses: { one: ["슬라이스", "뒤땅 · 탑볼"], two: ["갇힘", "훅"] },
       mix: {
-        one: "높은 투플의 탑에서 골반 이동 없이 제자리에서 몸통만 풀리면, 팔이 내려오기 전에 어깨가 먼저 덮입니다. 공이 왼쪽으로 출발해 오른쪽으로 크게 휘거나(슬라이스), 팔이 지나갈 공간이 줄어 뒤땅 · 탑볼이 나기 쉽습니다. 원플레인의 낮은 어깨턴이 투플레인 스윙에 섞이면 다운스윙에서 왼어깨가 열려 버려 턴이 섞이고, 이것이 얼리익스텐션(Early Extension)이 생기는 가장 큰 이유입니다.",
-        two: "낮고 깊은 원플의 탑에서 '골반을 옆으로, 팔을 먼저'를 그대로 쓰면, 팔을 더 내려 클럽 헤드가 몸 뒤에 갇힙니다. 공이 오른쪽으로 밀리다가, 그걸 피하려고 손을 급히 돌리면 왼쪽으로 감기는 훅으로 번지기 쉽습니다. 왼어깨를 높게 턴한 투플레인에 낮은 원플 탑이 섞이면 다운스윙에서 왼어깨가 열리지 않아 원플레인 스윙도 구사가 안 되고, 과한 플랫 스윙이 되어 큰 훅과 큰 슬라이스의 원인이 됩니다."
+        one: "높은 투플의 탑에서 골반 이동 없이 제자리에서 몸통만 풀리면, 팔이 내려오기 전에 어깨가 먼저 덮입니다. 공이 왼쪽으로 출발해 오른쪽으로 크게 휘거나(슬라이스), 팔이 지나갈 공간이 줄어 뒤땅 · 탑볼이 나기 쉽습니다. 원플레인 낮은 턴이 투플레인 스윙에 섞이면 다운스윙에서 왼어깨가 올라가며 얼리익스텐션(배치기)이 생깁니다.",
+        two: "낮고 깊은 원플의 탑에서 '골반을 옆으로, 팔을 먼저'를 그대로 쓰면, 팔을 더 내려 클럽 헤드가 몸 뒤에 갇힙니다. 공이 오른쪽으로 밀리다가, 그걸 피하려고 손을 급히 돌리면 왼쪽으로 감기는 훅으로 번지기 쉽습니다. 투플레인 높은 턴에 원플레인 인투인이 섞이면 왼어깨가 안 열려 엎어치기 · 앞으로 쏟아지는 동작으로 이어집니다."
       }
     },
     {
@@ -106,18 +107,18 @@
       three: "임팩트 직후 클럽·손이 빠져나가는 방향",
       one: {
         metaphor: "", img: "assets/step5_side_op.jpg", altImg: "assets/step5_front_op.jpg",
-        pts: ["손과 클럽이 몸 왼쪽을 따라 안쪽으로 감겨 들어온다(인투인(in-to-in) 방향)", "공을 맞힌 뒤에도 회전이 계속되고 오른손목 힌지를 고정하거나 · 페이스 면 변화 없이 릴리스를 하려 한다", "페이드를 치는 느낌이다", "왼어깨가 열린 느낌이며, 왼손으로 낫을 베는 듯한 느낌으로 지나간다"],
-        pts2: ["클럽·손이 몸 왼쪽으로 감겨 들어옴 (인투인)", "오른손목 힌지 고정 · 페이드 느낌"]
+        pts: ["인투인(in‑to‑in) 궤도 · 레스롤(Less-roll) 릴리스 (페이스 왜곡 없음)", "왼손목 손등 익스텐션/경첩 — 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능: 레스롤(권장 · 방향 일정 · 큰 훅 방지) / 스피네이션(거리↑ · 변동폭↑)", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 — 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
+        pts2: ["인투인 · 레스롤(왼손목 손등 익스텐션/경첩)", "페이드 · 2옵션(레스롤 권장)"]
       },
       two: {
         metaphor: "", img: "assets/step5_side_tp.jpg", altImg: "assets/step5_front_tp.jpg",
-        pts: ["내려온 팔이 몸 앞을 먼저 지나 뻗으며 클럽을 통과시킨다", "오른팔이 왼팔 위로 회전하며 클럽을 in to out 방향(1시 방향)으로 던진다", "손목 로테이션과 페이스 면의 열림·닫힘을 자유롭게 쓴다", "드로우를 치는 느낌이다", "팔이 던져지고 몸이 회전한다", "왼쪽에 벽을 세우고 1시 방향으로 던진다"],
-        pts2: ["팔이 몸 앞을 지나며 클럽을 통과", "오른팔이 위로 넘어가 인아웃(1시) · 드로우"]
+        pts: ["인아웃(in-out · 1시) 궤도 · 스피네이션(트위스트) 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 — 레스롤/경첩을 쓰면 캐스팅 · 스쿠핑 · 우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
+        pts2: ["인아웃(1시) · 스피네이션 필수", "드로우 · 1옵션"]
       },
       misses: { one: ["갇힘", "엎어치기", "생크"], two: ["엎어치기", "뒤땅 · 탑볼"] },
       mix: {
-        one: "높은 탑의 투플에서 몸통이 먼저 다 돌아 버리면 팔을 편하게 풀어 줄 공간이 사라집니다. 팔이 몸 뒤에 갇혀 공이 오른쪽으로 밀리거나, 공을 치기 전에 손이 먼저 뒤집혀 엎어치기 · 생크가 나기 쉽습니다.",
-        two: "몸통이 이끄는 원플 임팩트에서 팔로 목표선 위를 길게 밀거나 오른팔을 급히 던지면, 인투인(in-to-in) 방향이 끊기고 몸통과 팔의 연결이 풀립니다. 왼손목을 먼저 꺾어 공을 퍼 올리는 엎어치기와 뒤땅 · 탑볼이 나기 쉽습니다."
+        one: "인아웃(1시) · 스피네이션으로 치는 투플레인 스윙에 원플레인의 인투인 · 레스롤이 섞이면, 스피네이션으로 닫아야 할 페이스를 닫지 못해 공이 오른쪽으로 밀리거나(푸시) 큰 훅으로 번지기 쉽습니다. 05 단계만 원플레인 레스롤로 두면 나머지 투플레인 궤도와 어긋나 방향이 일정하지 않습니다.",
+        two: "인투인 · 레스롤로 치는 원플레인 스윙에 투플레인의 인아웃(1시) · 스피네이션이 섞이면, 임팩트에서 손목이 급히 닫히며 큰 훅이 나기 쉽습니다. 팔로 목표선 위를 길게 밀거나 왼손목을 먼저 꺾어 공을 퍼 올리면 인투인 궤도가 끊기고 엎어치기와 뒤땅 · 탑볼로 이어질 수 있습니다."
       }
     },
     {
@@ -126,17 +127,17 @@
       three: "피니시의 어깨 회전과 손 위치",
       one: {
         metaphor: "", img: "assets/step6_side_op.jpg", altImg: "assets/step6_front_op.jpg",
-        pts: ["공에 시선이 오래 머물지 않고 골반보다 왼어깨가 목표 방향으로 충분히 돌고 허리가 곧게 선다", "체중 대부분이 왼발에 실린다", "배꼽이 목표를 보고 어깨가 크게 돌아 목표선 왼쪽을 향한다", "피니시가 낮고 클럽이 일찍 안쪽으로 감겨 들어온다"],
-        pts2: ["왼어깨가 목표까지 돌고 허리는 곧게", "피니시 낮고 클럽이 일찍 안쪽으로"]
+        pts: ["클럽이 낮게 안쪽으로 감기고 허리는 곧게 선다", "공에 시선을 오래 두지 않는다 → 타겟 쪽으로 빠르게 돌려야 좌회전이 완성된다", "골반보다 왼어깨가 목표 방향으로 충분히 돌고 체중 대부분이 왼발에 실린다", "배꼽이 목표를 보고 어깨가 크게 돌아 목표선 왼쪽을 향한다"],
+        pts2: ["낮게 안쪽 감김 · 허리 곧게", "시선 타겟으로 빠르게 → 좌회전 완성"]
       },
       two: {
         metaphor: "", img: "assets/step6_side_tp.jpg", altImg: "assets/step6_front_tp.jpg",
-        pts: ["피니시가 우측으로 기울어져 있다", "피니시가 높고 손이 왼쪽 어깨 위로 올라온다", "오른팔이 왼팔 위로 회전하며 마무리한다", "공에 시선을 오래 머물고 1시 방향으로 던지는 감각이다"],
-        pts2: ["피니시가 높고 손이 왼어깨 위로", "오른팔이 왼팔 위로 · 시선 머묾 · 1시 방향"]
+        pts: ["손이 왼어깨(귀) 위로 높게 · 우측으로 기울어짐", "왼쪽 뒤로 높게 넘어온다", "공에 시선을 오래 바라본다 (등진 채 1시로 던지기)", "오른팔이 왼팔 위로 회전하며 마무리"],
+        pts2: ["높게 왼어깨(귀) 위 · 우측 기울어짐", "시선 공에 오래"]
       },
       misses: { one: ["치킨윙", "훅 · 뒤땅"], two: ["엎어치기", "뒤땅"] },
       mix: {
-        one: "몸통이 끝까지 이끄는 원플 피니시에 어깨 회전이 적고 손이 높이 올라오는 마무리가 얹히면, 가슴이 일찍 멈추고 손만 급히 뒤집힙니다. 팔로스루에서 클럽을 목표선 위로 밀게 되어 인투인(in-to-in) 방향이 끊기고, 치킨윙이나 훅 · 뒤땅이 나기 쉽습니다.",
+        one: "몸통이 끝까지 이끄는 원플 피니시에 어깨 회전이 적고 손이 높이 올라오는 마무리가 얹히면, 가슴이 일찍 멈추고 손만 급히 뒤집힙니다. 팔로스루에서 클럽을 목표선 위로 밀게 되어 인투인(in‑to‑in) 방향이 끊기고, 치킨윙이나 훅 · 뒤땅이 나기 쉽습니다.",
         two: "어깨 회전이 적고 손이 높이 올라오는 투플레인 피니시에 원플레인처럼 몸통 회전을 끝까지 밀어붙이거나 손을 안쪽으로 감는 마무리를 얹으면, 팔과 클럽이 지나갈 공간이 줄고 마무리 타이밍이 흔들립니다. 어깨는 멈춘 채 손만 급히 돌리게 되어 엎어치기 · 뒤땅 · 왼쪽 훅이 나기 쉽습니다."
       }
     }
@@ -372,7 +373,7 @@
     }
     $("progress").innerHTML = prog;
     var msbEl = $("mobileStepBar");
-    if (msbEl) msbEl.innerHTML = prog;
+    if (msbEl) msbEl.innerHTML = ""; /* 2026-12-27: 상단 진행바만 유지 — 하단 중복 진행바 삭제 */
 
     var cards = $("stepCards");
     cards.classList.remove("has-choice");
@@ -406,14 +407,10 @@
 
   /* 2) 단계 확신도 pill (선택 사항 · 탭해도 넘어가지 않음) */
   function renderConf() {
+    /* 2026-12-27 프로님 지시: STEP 01~06 하단 '이 단계, 확실한가요? 확실 / 애매' 블록 삭제 */
     var host = $("stepConf");
     if (!host) return;
-    var c = confidence[cur];
-    host.innerHTML = '<div class="conf-row"><span class="conf-q" data-en="Sure about this step? <small>Optional · skip if unsure</small>">이 단계, 확실한가요? <small>선택 사항 · 안 눌러도 넘어갑니다</small></span>'
-      + '<button type="button" class="conf-btn conf-yes" data-conf="sure" aria-pressed="' + (c === "sure" ? "true" : "false") + '" data-en="Sure">확실</button>'
-      + '<button type="button" class="conf-btn conf-unsure" data-conf="unsure" aria-pressed="' + (c === "unsure" ? "true" : "false") + '" data-en="Unsure">애매</button></div>'
-      + (c === "unsure" ? '<p class="conf-tip" id="confTip"><b>애매할 땐 이 한 가지</b> · ' + esc(STEPS[cur].three) + '</p>' : '');
-    applyLang();
+    host.innerHTML = "";
   }
   if ($("stepConf")) $("stepConf").addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest(".conf-btn") : null;
@@ -838,7 +835,10 @@
 
     var mixSetStrip = {};
     if (d.kind === "mixed") d.minority.forEach(function (ix) { mixSetStrip[ix] = 1; });
-    var strip = '<div class="stamp-head"><span class="stamp-h" data-en="My 6 steps · STAMP 01~06">내 6단계 선택 · STAMP 01~06</span><span class="stamp-sub" data-en="Number · color = my pick">숫자 · 색 = 내가 고른 조건</span></div><div class="score-strip">';
+    var stampSub = d.kind === "mixed"
+      ? '<span class="stamp-sub" data-en="Red border = mixed step">빨간 테두리 = 섞인 단계</span>'
+      : '<span class="stamp-sub" data-en="Number · color = my pick">숫자 · 색 = 내가 고른 조건</span>';
+    var strip = '<div class="stamp-head"><span class="stamp-h" data-en="My 6 steps · STAMP 01~06">내 6단계 선택 · STAMP 01~06</span>' + stampSub + '</div><div class="score-strip">';
     for (var i = 0; i < 6; i++) {
       var cfU = confidence[i] === "unsure";
       var isMixS = !!mixSetStrip[i];
@@ -850,7 +850,7 @@
 
     var desc = "";
     if (d.kind === "pure-one") {
-      desc = "힘은 몸통 회전에서 나옵니다. <b>‘몸통을 적극적으로 돌려라’</b>가 기준이고, 클럽은 몸 왼쪽 인투인(in-to-in) 방향으로 감겨 들어갑니다. 6단계 모두 원플레인 조건으로 이어져 있습니다.";
+      desc = "힘은 몸통 회전에서 나옵니다. <b>‘몸통을 적극적으로 돌려라’</b>가 기준이고, 클럽은 몸 왼쪽 인투인(in‑to‑in) 방향으로 감겨 들어갑니다. 6단계 모두 원플레인 조건으로 이어져 있습니다.";
     } else if (d.kind === "pure-two") {
       desc = "힘은 왼발을 딛는 것과 팔이 내려오는 데서 나옵니다. <b>‘팔을 위로 크게 들어라’</b>가 조건이고, 오른팔이 왼팔 위로 교차하며 클럽을 던집니다. 6단계 모두 투플레인 조건으로 이어져 있습니다.";
     } else if (d.o === 3 && d.t === 3) {
@@ -893,7 +893,7 @@
     } else {
       var pc = d.kind === "pure-one" ? "one" : "two";
       var lead = d.kind === "pure-one"
-        ? "6단계가 모두 <b>원플레인</b> 방향으로 이어져 있습니다. 클럽은 몸 왼쪽 인투인(in-to-in) 방향으로 감겨 들어오고, 어드레스부터 피니시까지 몸통 회전이 중심입니다."
+        ? "6단계가 모두 <b>원플레인</b> 방향으로 이어져 있습니다. 클럽은 몸 왼쪽 인투인(in‑to‑in) 방향으로 감겨 들어오고, 어드레스부터 피니시까지 몸통 회전이 중심입니다."
         : "6단계가 모두 <b>투플레인</b> 방향으로 이어져 있습니다. 팔은 몸 앞에서 위로 올라가고, 왼발을 딛고 팔이 먼저 내려오면서 오른팔이 왼팔 위를 지나 마무리합니다.";
       body += '<div class="pure-card ' + pc + '"><div class="pure-head"><span class="boxhd">합격 포인트</span><span>한 방향으로 이어진 ' + (d.kind === "pure-one" ? "원플레인" : "투플레인") + ' 타입</span></div>'
         + '<p class="pure-lead">' + lead + '</p>'
@@ -1816,8 +1816,8 @@
 
   /* 연습법 — 2026-12-25 사용자 확정(IMG_6789 원문 복구): 오타 '재'→'쟤'만 고치고 문구는 그대로 · 줄임말 서브 문구 없음 */
   var PRACTICE_PLANE = {
-    one: { title: "원플레인스윙어", main: "인투인(in-to-in) 몸의 회전이 나타나는 운동법 · 양팔에 공을 끼고 바디 연습", sub: "" },
-    two: { title: "투플레인스윙어", main: "등지고 1시로 던지는 투플레인 연습", sub: "" }
+    one: { title: "원플레인 스윙어", main: "인투인(in‑to‑in) 몸의 회전이 나타나는 운동법 · 양팔에 공을 끼고 바디 연습", sub: "" },
+    two: { title: "투플레인 스윙어", main: "등지고 1시로 던지는 투플레인 연습", sub: "" }
   };
   var PRACTICE_LABEL = { ok: "✔ 내 연습법 (O)", bad: "✖ 쟤 연습법 (X) · 하면 꼬이는 길" };
   var PRACTICE_COPY = {
@@ -1827,41 +1827,42 @@
   var PRACTICE_RULE = "연습법 구분 원칙: 기준 방향을 정했다면 반대쪽 연습법은 섞지 말고, 한쪽의 레슨만 받아들이며 배워 나가십시오.";
   var MIXED_COLLIDE = "따로 쓰면 완벽 · 섞이면 충돌!";
 
-  /* 6단계 원플 ↔ 투플 차이점 — 2005 골프다이제스트 공개 원전 빨간 글씨 표 그대로 */
+  /* 6단계 원플 ↔ 투플 1:1 대조 — v4(2026-12-27) 정본 SWING_CANON_20261227.md 기준 리라이트 (한 줄 핵심 1포인트) */
   var VER_DIFF = [
-    { one: "깊은 전굴(35~45°) · 양어깨 수평 · 넓은 스탠스 · 양발 50:50",
-      two: "얕은 전굴(20° 이하) · 우측 살짝 기울임 · 더 서 있음 · 좁은 스탠스 · 오른발 60:40",
-      avoid: "발끝 오픈≠스탠스 오픈 · 체중·전굴 혼용 금지" },
-    { one: "왼팔이 가슴 앞을 가로질러 감",
-      two: "팔이 몸 앞에서 상승",
-      avoid: "가슴 연결은 팔 고정 아님 · 낮은 팔 억지 혼합 금지" },
-    { one: "왼어깨 낮아지는 턴 · 왼팔이 어깨선과 나란히 · 어깨가 기울어짐",
-      two: "왼어깨 높은 포지션 턴 · 왼팔이 어깨선보다 높음 · 어깨면과 왼팔면 분리",
-      avoid: "높은 탑 만들려 상체 세우거나 팔만 들지 않기" },
-    { one: "왼어깨 열림 · 골반 미세 회전 → 몸통 회전이 팔을 이끎",
-      two: "왼어깨 열리지 않음 · 왼골반 살짝 왼쪽 이동 · 우측 공간 인아웃(in-out)",
-      avoid: "팔·손목 완전 정지 오해 금지 · 팔 찍어 내리기 금지" },
-    { one: "손의 안쪽 원호 강조",
-      two: "손·손목·전완 릴리스 강조",
-      avoid: "억지 왼쪽 당기기 금지 · 과한 손목 뒤집기(훅) 금지" },
-    { one: "몸 주위를 돌아 나가는 팔",
-      two: "높이 뻗어 올라가는 팔로스루",
-      avoid: "사진 각도 강제 금지 · 허리 과젖힘 금지" }
+    { one: "정면 일자 · 허리 숙임 깊게 · 넓게 · 왼발 오픈",
+      two: "우측 기울임 · 왼골반 왼쪽 · 좁게 · 왼발 닫음",
+      avoid: "척추각·왼골반·스탠스 폭 섞기 금지" },
+    { one: "손 두덩이 먼저 · 작은 아크 · 헤드 약간 닫혀 보임(척추각 스퀘어)",
+      two: "헤드 먼저 · 넓은 아크 · 헤드 지면과 일자(살짝 열림)",
+      avoid: "출발 순서(손 두덩이↔헤드)·아크 크기 섞기 금지" },
+    { one: "오른어깨보다 손 두덩이 등 뒤 · 레이오프~타겟 평행",
+      two: "오른귀~오른어깨 사이 안쪽 · 크로스오버~타겟 평행",
+      avoid: "탑 위치·샤프트 라인 섞기 금지 · ±20°는 감각 기준" },
+    { one: "구심력 · 왼발 지면 차기 · 왼어깨 많이 열림",
+      two: "원심력 · 우→좌 체중 이동 · 왼쪽 벽 · 덜 열림",
+      avoid: "구심력↔원심력 · 왼발 차기↔우→좌 이동 섞기 금지" },
+    { one: "인투인 · 레스롤(왼손목 손등 익스텐션/경첩) · 2옵션",
+      two: "인아웃(1시) · 스피네이션(열림→닫힘) 필수 · 1옵션",
+      avoid: "레스롤↔스피네이션 섞기 금지 (투플은 스피네이션 필수)" },
+    { one: "낮게 안쪽 감김 · 허리 곧게 · 시선 타겟으로 빠르게",
+      two: "높게 왼어깨(귀) 위 · 우측 기울어짐 · 시선 공에 오래",
+      avoid: "피니시 높이·시선 머묾 섞기 금지" }
   ];
-  /* 6단계 3줄 상세 — CARD 02 사진 옆 빈칸: 동작 · 체크 · 주의 (2026-12-25 사용자 승인 구조) */
+  /* 6단계 3줄 상세 — CARD 02 사진 옆 빈칸: 동작 · 체크 · 주의 (2026-12-25 사용자 승인 구조)
+     v4(2026-12-27): 정본(SWING_CANON_20261227.md) 기준 1:1 대조 리라이트 — kp = 동작 맨 앞 굵은 핵심 1포인트 */
   var VER_3L = [
-    { one: { act: "깊은 전굴(35~45°) · 양어깨 수평 · 넓은 스탠스 · 양발 50:50", chk: "팔이 어깨 아래로 자연스럽게 떨어짐", cau: "발끝 오픈≠스탠스 오픈 · 체중 혼용 금지" },
-      two: { act: "얕은 전굴(20° 이하) · 우측 살짝 기울임 · 더 서 있음 · 오른발 60:40", chk: "상체가 서 있고 손이 몸 가까이에 위치", cau: "억지 50:50이나 깊은 숙임 섞지 않기" } },
-    { one: { act: "왼팔이 가슴 앞을 가로질러 감", chk: "손이 가슴 앞을 따라 안쪽으로 회전", cau: "팔을 억지로 낮추거나 고정하지 않기" },
-      two: { act: "팔이 몸 앞에서 상승", chk: "어깨 회전보다 팔이 먼저 위로 올라감", cau: "안쪽으로 깊게 빼려고 누르지 않기" } },
-    { one: { act: "왼어깨 낮아지는 턴 · 왼팔이 어깨선과 나란히 · 어깨가 기울어짐", chk: "양팔이 몸통과 같은 평면에서 높지 않게 위치", cau: "높은 탑 만들려고 상체 세우지 않기" },
-      two: { act: "왼어깨 높은 포지션 턴 · 왼팔이 어깨선보다 높음 · 어깨면과 왼팔면 분리", chk: "손이 오른쪽 어깨 위 높은 위치에 자리", cau: "낮은 탑 만들려고 팔만 뒤로 깔지 않기" } },
-    { one: { act: "왼어깨 열림 · 골반 미세 회전 → 몸통 회전이 팔을 이끎", chk: "상체·팔이 한 덩어리로 같이 회전", cau: "팔·손목 완전 고정 오해 금지" },
-      two: { act: "왼어깨 열리지 않음 · 우측 공간 인아웃(in-out) · 왼골반 살짝 왼쪽 이동", chk: "팔이 수직으로 떨어지며 공간 확보", cau: "팔을 공 쪽으로 찍어 내리지 않기" } },
-    { one: { act: "손의 안쪽 원호 강조", chk: "몸통이 열리며 클럽이 낮은 안쪽 궤도로 통과", cau: "억지로 왼쪽으로 당겨 치지 않기" },
-      two: { act: "손·손목·전완 릴리스 강조", chk: "임팩트 구간에서 헤드가 빠르게 풀림", cau: "과한 손목 뒤집기(훅) 금지" } },
-    { one: { act: "몸 주위를 돌아 나가는 팔", chk: "클럽이 왼쪽 어깨 아래·주위로 낮게 감김", cau: "높은 피니시 만들려 허리 젖히지 않기" },
-      two: { act: "높이 뻗어 올라가는 팔로스루", chk: "두 손이 왼쪽 귀 위쪽으로 높이 올라감", cau: "사진 각도 맞추려 몸통 굳히지 않기" } }
+    { one: { kp: "정면 일자 · 허리 숙임 깊게", act: "넓은 스탠스 · 왼발 오픈 (물레방아 회전)", chk: "정면에서 척추가 일자 · 양어깨 수평", cau: "우측으로 기울이거나 허리를 덜 숙이지 않기" },
+      two: { kp: "우측 기울임 · 왼골반 왼쪽", act: "좁은 스탠스 · 왼발 닫음 · 오른발 살짝 오픈 (등지기)", chk: "척추가 우측으로 살짝 기울어 평면적", cau: "깊게 숙이거나 왼골반을 옮기지 않기" } },
+    { one: { kp: "손 두덩이 먼저 · 작은 아크", act: "오른팔꿈치 위·뒤 접힘 · 왼겨드랑이 밀착", chk: "헤드 약간 닫혀 보임 = 척추각 스퀘어", cau: "스웨이 없이 제자리에서 · 헤드를 먼저 빼지 않기" },
+      two: { kp: "헤드 먼저 · 넓은 아크", act: "팔꿈치 뻗음 · 우측 이동(스웨이) 허용", chk: "헤드 지면과 일자(수직) = 살짝 열림", cau: "손 두덩이부터 빼지 않기" } },
+    { one: { kp: "오른어깨보다 손 두덩이가 등 뒤", act: "영상은 몸 가까이 · 샤프트 레이오프~타겟 평행 · 크로스오버 X", chk: "허용 각도 ±20° · 시각적 회전은 적어도 코일(장력)↑", cau: "±20°는 프로님 감각 기준(원전 데이터 확인 필요)" },
+      two: { kp: "오른귀~오른어깨 사이 안쪽", act: "오른팔꿈치 오른가슴 앞 · 샤프트 크로스오버~타겟 평행 · 레이오프 X", chk: "등진 자세 · 시각적 회전량이 더 큼", cau: "레이오프·아웃-인으로 깎아치지 않기" } },
+    { one: { kp: "구심력 · 왼발 지면 차기", act: "오른발 뒤로 빼기 · 왼골반 뒤로", chk: "왼어깨·왼쪽이 훨씬 많이 열림", cau: "골반을 옆으로 밀지 않기 · 체중 이동 적게" },
+      two: { kp: "원심력 · 우→좌 체중 이동", act: "왼골반 왼쪽 밀기 · 왼쪽 벽 · 오른 복숭아뼈", chk: "원플 대비 덜 열림 (등진 상태 유지)", cau: "제자리 회전만 하지 않기" } },
+    { one: { kp: "인투인 · 레스롤(왜곡 없는 릴리스)", act: "왼손목 손등 익스텐션/경첩 · 2가지 가능(레스롤 권장 / 스피네이션은 거리↑)", chk: "페이드(구분용 기본) · 가슴 앞 공 끼고 몸통 회전", cau: "손목 '고정' 아님 · 레스롤은 큰 훅 방지" },
+      two: { kp: "인아웃(1시) · 스피네이션 필수", act: "열림→닫힘 트위스트 · 릴리스는 1가지뿐", chk: "드로우 · 왼어깨 높은 채 등지고 1시로 던지기", cau: "레스롤/경첩 쓰면 캐스팅·스쿠핑·우측 터짐" } },
+    { one: { kp: "낮게 안쪽 감김 · 시선 타겟으로 빠르게", act: "허리는 곧게 · 타겟 쪽 빠르게 돌려야 좌회전 완성", chk: "손·클럽이 낮게 안쪽으로 감김", cau: "허리를 젖히거나 억지로 높이지 않기" },
+      two: { kp: "높게 왼어깨(귀) 위 · 시선 공에 오래", act: "우측 기울어짐 · 왼쪽 뒤로 높게 · 등진 채 1시 던지기", chk: "손이 왼어깨(귀) 위로 높게", cau: "시선을 일찍 빼지 않기" } }
   ];
   /* 원전에서 직접 이름 붙인 정식 드릴 3종 (원플 2 · 투플 1) */
   var VER_DRILLS = {
@@ -1873,8 +1874,8 @@
   var STEP_BRIEF = VER_DIFF.map(function (r) { return { one: r.one, two: r.two }; });
 
   function resultPhotoIdentity(d) {
-    if (d.kind === "pure-one") return "원플레인스윙어";
-    if (d.kind === "pure-two") return "투플레인스윙어";
+    if (d.kind === "pure-one") return "원플레인 스윙어";
+    if (d.kind === "pure-two") return "투플레인 스윙어";
     return "혼합형 스윙어";
   }
   function resultPhotoPractice(d) {
@@ -2129,7 +2130,7 @@
     if (d.kind === "pure-one") {
       conclusion = "순수 원플레인 6/6 · 6단계 모두 몸통 회전이 이끄는 원플레인 조건";
       avoid = "4번 다운스윙만 투플레인(골반 옆 이동)으로 섞기 → 갇힘 · 훅";
-      key = "몸통을 돌릴 때 힘이 실린다 · 클럽은 몸 왼쪽 인투인(in-to-in)으로 감겨 들어온다";
+      key = "몸통을 돌릴 때 힘이 실린다 · 클럽은 몸 왼쪽 인투인(in‑to‑in)으로 감겨 들어온다";
     } else if (d.kind === "pure-two") {
       conclusion = "순수 투플레인 6/6 · 6단계 모두 팔이 먼저 내려오는 투플레인 조건";
       avoid = "4번 다운스윙만 원플레인(제자리 회전)으로 섞기 → 슬라이스 · 뒤땅 · 탑볼";
@@ -2153,7 +2154,7 @@
   /* 캔버스 폰트 선로딩용 문구 모음 (Pretendard 동적 서브셋은 글자 묶음별로 로드되므로 전부 미리 당겨 둔다) */
   function resultPhotoFontText() {
     var t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !?.,:;()[]{}~+-×/%@·→★◆‘’'\"";
-    t += " 원플레인스윙어 투플레인스윙어 혼합형 스윙어 순수 원플레인 순수 투플레인 혼합형 완벽 일치";
+    t += " 원플레인 스윙어 투플레인 스윙어 혼합형 스윙어 순수 원플레인 순수 투플레인 혼합형 완벽 일치";
     t += " 어드레스 테이크백 백스윙 탑 다운스윙 임팩트 피니시";
     t += " 결론 1줄 피할 조합 1가지 핵심 1가지 내 6단계 선택 스탬프 진단 결과";
     t += " 10-SECOND SUMMARY 10초 요약 스윙분석 특집 결과 카드 내 스윙 타입 찾기표 SWING FUNDAMENTALS VOL. ONE PLANE TWO PLANE MIXED";
@@ -2162,9 +2163,9 @@
     /* v2 — 내 연습법 vs 쟤 연습법 · 스플릿 스포트라이트 · 교정 처방 카드 */
     t += " " + PRACTICE_COPY.one.ok + " " + PRACTICE_COPY.one.bad + " " + PRACTICE_COPY.two.ok + " " + PRACTICE_COPY.two.bad;
     t += " " + PRACTICE_RULE + " " + MIXED_COLLIDE;
-    t += " 내 연습법 (O) 쟤 연습법 (X) 하면 꼬이는 길 섞지 마세요 이것만 대표 연습법 " + PRACTICE_PLANE.one.sub + " " + PRACTICE_PLANE.two.sub + " 원플레인스윙어 투플레인스윙어";
+    t += " 내 연습법 (O) 쟤 연습법 (X) 하면 꼬이는 길 섞지 마세요 이것만 대표 연습법 " + PRACTICE_PLANE.one.sub + " " + PRACTICE_PLANE.two.sub + " 원플레인 스윙어 투플레인 스윙어";
     t += " 동작 체크 주의";
-    VER_3L.forEach(function (r) { t += " " + r.one.act + " " + r.one.chk + " " + r.one.cau + " " + r.two.act + " " + r.two.chk + " " + r.two.cau; });
+    VER_3L.forEach(function (r) { t += " " + r.one.kp + " " + r.one.act + " " + r.one.chk + " " + r.one.cau + " " + r.two.kp + " " + r.two.act + " " + r.two.chk + " " + r.two.cau; });
     t += " 섞지 말아야 할 핵심 " + VER_DRILLS.one.name + " " + VER_DRILLS.one.body + " " + VER_DRILLS.two.name + " " + VER_DRILLS.two.body;
     VER_DIFF.forEach(function (r) { t += " " + r.one + " " + r.two + " " + r.avoid; });
     t += " 내 스윙 반대쪽 밝은 쪽이 내 스윙 같은 스윙, 정반대 조건 왼쪽 1번 원플레인 오른쪽 2번 투플레인";
@@ -3133,8 +3134,18 @@
           c.fillStyle = b.bg; rr(textX, byy, pillW, pillH, 4); c.fill();
           put(b.lab, textX + pillW / 2, byy + Math.round(pillH * 0.5 + labFs * 0.36), labFont, "#FFFFFF", "center", pillW - 2, "c2-3l-k");
           c.font = bodyFont;
-          for (var li3 = 0; li3 < b.lines.length; li3++) put(b.lines[li3], tX, y + Math.round(fs2 * 0.98) + li3 * lh, bodyFont, b.fg, "left", tW2, "c2-cell-b");
-          y += b.lines.length * lh + blkGap;
+          for (var li3 = 0; li3 < b.runs.length; li3++) {
+            var ly3 = y + Math.round(fs2 * 0.98) + li3 * lh, lx3 = tX, ltxt3 = "";
+            var toks3 = b.runs[li3];
+            for (var ti3 = 0; ti3 < toks3.length; ti3++) {
+              var tk3 = toks3[ti3];
+              c.font = tk3.font; c.fillStyle = tk3.color; c.textAlign = "left";
+              c.fillText(tk3.t, lx3, ly3);
+              lx3 += c.measureText(tk3.t).width; ltxt3 += tk3.t;
+            }
+            trace.push({ tag: "c2-cell-b", text: ltxt3, x: Math.round(tX * 10) / 10, y: Math.round(ly3 * 10) / 10, w: Math.round((lx3 - tX) * 10) / 10, align: "left", maxW: tW2 });
+          }
+          y += b.runs.length * lh + blkGap;
         }
       }
 
@@ -3158,14 +3169,22 @@
         var pillH = Math.round(labFs * 1.62);
         var bodyMaxW = Math.max(80, textMaxW - pillW - 6);
         function mkBlocks(v3) {
-          c.font = "700 " + bFs + "px " + SANS;
+          var fB = "900 " + bFs + "px " + SANS, fR = "700 " + bFs + "px " + SANS;
+          var kp = v3.kp || "";
+          var actRuns = kp ? [{ t: kp, font: fB, color: INK }, { t: " · " + v3.act, font: fR, color: INK }] : [{ t: v3.act, font: fR, color: INK }];
+          var actLines = wrapRuns(actRuns, bodyMaxW).map(function (ln) {
+            var tk = ln.toks.slice();
+            while (tk.length && /^\s+$/.test(tk[tk.length - 1].t)) tk.pop();
+            return tk;
+          });
+          c.font = fR;
           return [
-            { lab: "동작", bg: INK, fg: INK, lines: wrap(v3.act, bodyMaxW) },
-            { lab: "체크", bg: "#1B6B33", fg: INK, lines: wrap(v3.chk, bodyMaxW) },
-            { lab: "주의", bg: "#9E0B0F", fg: INK, lines: wrap(v3.cau, bodyMaxW) }
+            { lab: "동작", bg: INK, fg: INK, runs: actLines },
+            { lab: "체크", bg: "#1B6B33", fg: INK, runs: wrap(v3.chk, bodyMaxW).map(function (t) { return [{ t: t, font: fR, color: INK }]; }) },
+            { lab: "주의", bg: "#9E0B0F", fg: INK, runs: wrap(v3.cau, bodyMaxW).map(function (t) { return [{ t: t, font: fR, color: INK }]; }) }
           ];
         }
-        function blocksH(bs) { var n = 0; for (var bi2 = 0; bi2 < bs.length; bi2++) n += bs[bi2].lines.length; return n * bLH + (bs.length - 1) * blkGap; }
+        function blocksH(bs) { var n = 0; for (var bi2 = 0; bi2 < bs.length; bi2++) n += bs[bi2].runs.length; return n * bLH + (bs.length - 1) * blkGap; }
         var rY = secY + 20 + xg;
         for (var mi = 0; mi < mSteps.length; mi++) {
           var ix = mSteps[mi], s = STEPS[ix];
@@ -3283,7 +3302,7 @@
         trace.push({ tag: "rule", text: lineTxt, x: M + 14 + remPadX + 8, y: ly, w: Math.round(ln.w * 10) / 10, align: "left", maxW: remW + 2 });
       }
 
-      /* 8 · 하단 듀얼 박스 — 원플레인스윙어 / 투플레인스윙어 연습법 (내 연습법 O · 피해야 할 연습법 X) */
+      /* 8 · 하단 듀얼 박스 — 원플레인 스윙어 / 투플레인 스윙어 연습법 (내 연습법 O · 피해야 할 연습법 X) */
       var dualTop = remTop + remH + 12 + xg;
       var dualGap = 12, dualW = (CW - dualGap) / 2;
       var dFs = Math.round(20 * sf), dLH = Math.round(26 * sf);
@@ -3650,16 +3669,10 @@
     if ($("resultPhotoSaveBothBtn")) $("resultPhotoSaveBothBtn").addEventListener("click", saveBothResultPhotoCards);
     /* 상단 저장 안내 필 → 결과 사진 카드로 부드럽게 이동 + 기존 골드 펄스 */
     if ($("resultSaveJump")) $("resultSaveJump").addEventListener("click", function () {
+      /* 2026-12-27: 사진 바로 아래 단일 저장 버튼 → 결과 사진 2장(요약·교정법) 바로 저장 */
       try { gaEv("result_save_jump_click", { page: "check" }); } catch (e) {}
-      var el = $("resActions") || $("resultPhotoCard");
-      if (!el) return;
-      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
-      try {
-        el.classList.remove("jump-pulse");
-        void el.offsetWidth;
-        el.classList.add("jump-pulse");
-        setTimeout(function () { el.classList.remove("jump-pulse"); }, 950);
-      } catch (e) {}
+      var b = $("resMainSaveBtn");
+      if (b) b.click();
     });
     if ($("rpCloseBtn")) $("rpCloseBtn").addEventListener("click", function () { $("resultPhotoModal").hidden = true; });
     if ($("resultPhotoModal")) $("resultPhotoModal").addEventListener("click", function (ev) { if (ev.target === $("resultPhotoModal")) $("resultPhotoModal").hidden = true; });
@@ -3925,7 +3938,7 @@
 
       /* 에디토리얼 요약 문단 */
       var para;
-      if (d.kind === "pure-one") para = "힘은 몸통 회전에서 나옵니다. ‘몸통을 적극적으로 돌려라’가 기준이고, 클럽은 몸 왼쪽 인투인(in-to-in) 방향으로 감겨 들어갑니다. 6단계 모두 원플레인 조건으로 이어져 있습니다.";
+      if (d.kind === "pure-one") para = "힘은 몸통 회전에서 나옵니다. ‘몸통을 적극적으로 돌려라’가 기준이고, 클럽은 몸 왼쪽 인투인(in‑to‑in) 방향으로 감겨 들어갑니다. 6단계 모두 원플레인 조건으로 이어져 있습니다.";
       else if (d.kind === "pure-two") para = "힘은 왼발을 딛는 것과 팔이 내려오는 데서 나옵니다. ‘팔을 위로 크게 들어라’가 조건이고, 오른팔이 왼팔 위로 교차하며 클럽을 던집니다. 6단계 모두 투플레인 조건으로 이어져 있습니다.";
       else {
         var majP = PLANE[d.majority], minP = PLANE[d.majority === "one" ? "two" : "one"];
@@ -4756,7 +4769,7 @@
     if (d.kind === "pure-one") {
       conclusion = T("순수 원플레인 6/6 · 6단계 모두 몸통 회전이 이끄는 원플레인 조건", "Pure One-plane 6/6 · all six steps follow the one-plane body turn");
       avoid = T("4번 다운스윙만 투플레인(골반 옆 이동)으로 섞기 → 갇힘 · 훅", "Step 4 only switched to two-plane (hip slide) → stuck · hook");
-      key = T("몸통을 돌릴 때 힘이 실린다 · 클럽은 몸 왼쪽 인투인(in-to-in)으로 감겨 들어온다", "Power from the body turn · club exits in-to-in on the left");
+      key = T("몸통을 돌릴 때 힘이 실린다 · 클럽은 몸 왼쪽 인투인(in‑to‑in)으로 감겨 들어온다", "Power from the body turn · club exits in‑to‑in on the left");
     } else if (d.kind === "pure-two") {
       conclusion = T("순수 투플레인 6/6 · 6단계 모두 팔이 먼저 내려오는 투플레인 조건", "Pure Two-plane 6/6 · all six steps follow the two-plane arm drop");
       avoid = T("4번 다운스윙만 원플레인(제자리 회전)으로 섞기 → 슬라이스 · 뒤땅 · 탑볼", "Step 4 only switched to one-plane → slice · fat · thin");
@@ -4770,10 +4783,12 @@
       avoid = T(names + " " + minPl + " + 나머지 " + majPl + " → " + misses.join(" · "), names + " " + minPl + " + rest " + majPl + " → " + misses.join(" · "));
       key = T(mixedKeyText(d), mixedKeyTextEn(d));
     }
-    return '<div class="qs-h">3-LINE SUMMARY · ' + T("3줄 요약", "QUICK READ") + '</div>'
-      + '<div class="qs-row"><span class="qs-k" data-en="Verdict">결론 1줄</span><span class="qs-v">' + esc(conclusion) + '</span></div>'
-      + '<div class="qs-row"><span class="qs-k" data-en="Avoid combo">피할 조합 1가지</span><span class="qs-v">' + esc(avoid) + '</span></div>'
-      + '<div class="qs-row"><span class="qs-k" data-en="Key takeaway">핵심 1가지</span><span class="qs-v">' + esc(key) + '</span></div>';
+    /* 2026-12-27: ' · ' 양쪽에 비분리 공백 → 줄 앞 중점·고아 단어 방지 */
+    function qsv(x) { return esc(String(x)).replace(/ · /g, "\u00A0·\u00A0"); }
+    return '<div class="qs-h">10-SECOND SUMMARY · ' + T("10초 요약", "10-SECOND SUMMARY") + '</div>'
+      + '<div class="qs-row"><span class="qs-k" data-en="Verdict">결론 1줄</span><span class="qs-v">' + qsv(conclusion) + '</span></div>'
+      + '<div class="qs-row"><span class="qs-k" data-en="Avoid combo">피할 조합 1가지</span><span class="qs-v">' + qsv(avoid) + '</span></div>'
+      + '<div class="qs-row"><span class="qs-k" data-en="Key takeaway">핵심 1가지</span><span class="qs-v">' + qsv(key) + '</span></div>';
   }
   function mixWarnHtml(d) {
     if (d.kind !== "mixed") return "";
@@ -4846,7 +4861,25 @@
   }
 
   /* 2026-12-26 Card 01 정합 — 02 내 연습법 vs 쟤 연습법 (웹 결과 스플릿 카드) */
-  function practiceSplitHtml(d) {
+  /* 2026-12-27 IMG_7004 구조 — 지금(내 선택) → 옮길 방향 (섞인 단계 · 뭘 바꿔야 하는지) */
+  function directionBarHtml(d) {
+    if (d.kind === "mixed") {
+      var maj = PLANE[d.majority];
+      var min = PLANE[d.majority === "one" ? "two" : "one"];
+      var idxd = (d.minority || []).slice().sort(function (a, b) { return a - b; });
+      var steps = idxd.map(function (ix) { return ("0" + STEPS[ix].n).slice(-2) + " " + STEPS[ix].name; }).join(" · ");
+      return '<div class="dir-bar" id="resDirBar" aria-label="섞인 단계와 옮길 방향">'
+        + '<span class="dir-seg dir-now"><b>지금</b>' + esc(min + " " + steps).replace(/ · /g, "\u00A0·\u00A0") + '</span>'
+        + '<span class="dir-arrow" aria-hidden="true">→</span>'
+        + '<span class="dir-seg dir-to"><b>옮길 방향</b> ' + esc(maj) + '</span></div>';
+    }
+    var pl = PLANE[d.kind === "pure-one" ? "one" : "two"];
+    return '<div class="dir-bar" id="resDirBar" aria-label="지금 선택과 유지 방향">'
+      + '<span class="dir-seg dir-now"><b>지금</b>' + esc("6단계 모두 " + pl) + '</span>'
+      + '<span class="dir-arrow" aria-hidden="true">→</span>'
+      + '<span class="dir-seg dir-to"><b>유지 방향</b> ' + esc(pl) + '</span></div>';
+  }
+  function practiceSplitHtml(d, withDir) {
     var p = resultPhotoPractice(d);
     var ruleLabel = "연습법 구분 원칙: ";
     var ruleTail = PRACTICE_RULE.indexOf(ruleLabel) === 0 ? PRACTICE_RULE.slice(ruleLabel.length) : PRACTICE_RULE;
@@ -4859,8 +4892,68 @@
       + '<div class="pr-panel bad"><div class="pr-pt"><span class="pr-ico" aria-hidden="true">✕</span><span>' + esc(p.badTitle) + '</span><span class="pr-sub">' + badSub + '</span></div><p class="pr-body">' + esc(p.bad) + '</p></div>'
       + '<span class="pr-vs" aria-hidden="true">VS</span>'
       + '</div>'
+      + (withDir ? directionBarHtml(d) : '')
       + '<p class="pr-rule"><b data-en="Practice rule: ">연습법 구분 원칙: </b>' + esc(ruleTail) + '</p>'
       + '</div>';
+  }
+  /* 2026-12-27 IMG_7005 — STEP BY STEP · 섞인 단계만 옮기기.
+     저장 카드 CARD 02/02 와 같은 데이터(STEPS 사진 · VER_3L 동작/체크/주의 · VER_DIFF.avoid)로
+     섞인 단계마다 1카드: 빨간 번호 배지 + 이름 + 「지금: X → 옮길 방향: Y」
+     본문: 왼쪽 지금 선택(하늘/크림 톤) → 화살표 → 오른쪽 옮길 방향, 하단: 섞지 말아야 할 핵심.
+     순수형(111111·222222)은 섞인 단계가 없으므로 이 블록을 만들지 않는다. */
+  function stepByStepHtml(d) {
+    if (d.kind !== "mixed") return "";
+    var mSteps = resultMixedSteps(d);
+    if (!mSteps.length) return "";
+    var curSide = d.majority === "one" ? "two" : "one";
+    var tgtSide = d.majority;
+    function plName(side) { return T(PLANE[side], side === "one" ? "One-plane" : "Two-plane"); }
+    var curPl = plName(curSide), tgtPl = plName(tgtSide);
+    var L = {
+      act: T("동작", "Action"), chk: T("체크", "Check"), cau: T("주의", "Caution"),
+      curTag: T("지금 선택", "Current"), tgtTag: T("옮길 방향", "Target"),
+      now: T("지금: ", "Now: "), to: T("옮길 방향: ", "Target: "),
+      avoid: T("섞지 말아야 할 핵심", "Key to avoid")
+    };
+    function rowHtml(cls, lab, txt, kp) {
+      var inner = (kp ? '<b class="sbs-kp">' + esc(kp) + '</b> · ' : '') + esc(txt);
+      return '<div class="sbs-row"><span class="sbs-lab ' + cls + '">' + esc(lab) + '</span><span class="sbs-tx">' + inner + '</span></div>';
+    }
+    function cellHtml(ix, side, isCur) {
+      var s = STEPS[ix], v3 = VER_3L[ix][side], pl = plName(side);
+      var img = side === "one" ? s.one.img : s.two.img;
+      var alt = T(s.name + " " + PLANE[side] + " 실제 동작 사진", s.name + " " + pl + " step photo");
+      return '<div class="sbs-cell ' + (side === "one" ? "is-one" : "is-two") + (isCur ? " is-cur" : " is-tgt") + '">'
+        + '<div class="sbs-cellh"><span class="sbs-plane">' + esc(pl) + '</span><span class="sbs-tag ' + (isCur ? "tag-cur" : "tag-tgt") + '">' + esc(isCur ? L.curTag : L.tgtTag) + '</span></div>'
+        + '<img class="sbs-ph" src="' + esc(img) + '" alt="' + esc(alt) + '" width="720" height="900" decoding="async">'
+        + '<div class="sbs-rows">' + rowHtml("lab-act", L.act, v3.act, v3.kp) + rowHtml("lab-chk", L.chk, v3.chk) + rowHtml("lab-cau", L.cau, v3.cau) + '</div>'
+        + '</div>';
+    }
+    var cards = mSteps.map(function (ix) {
+      var s = STEPS[ix], av = VER_DIFF[ix].avoid;
+      return '<article class="sbs-card" data-step="' + pad2(s.n) + '">'
+        + '<div class="sbs-ch">'
+        +   '<span class="sbs-num" aria-hidden="true">' + pad2(s.n) + '</span>'
+        +   '<h4 class="sbs-name">' + esc(s.name) + '</h4>'
+        +   '<span class="sbs-chips">'
+        +     '<span class="sbs-chip sbs-now ' + (curSide === "one" ? "is-one" : "is-two") + '">' + esc(L.now + curPl) + '</span>'
+        +     '<span class="sbs-marr" aria-hidden="true">→</span>'
+        +     '<span class="sbs-chip sbs-to">' + esc(L.to + tgtPl) + '</span>'
+        +   '</span>'
+        + '</div>'
+        + '<div class="sbs-cells">'
+        +   cellHtml(ix, curSide, true)
+        +   '<div class="sbs-arrow" aria-hidden="true"><span>→</span></div>'
+        +   cellHtml(ix, tgtSide, false)
+        + '</div>'
+        + '<p class="sbs-avoid"><b>' + esc(L.avoid) + '</b> · ' + esc(av) + '</p>'
+        + '</article>';
+    }).join("");
+    var head = T("섞인 단계만 옮기기", "Move only the mixed steps");
+    var sub = T("왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향", "Left = current · Right = target");
+    return '<section class="sbs" id="resStepByStep" aria-label="STEP BY STEP · ' + esc(head) + '">'
+      + '<div class="sbs-head"><h3 class="sbs-h">STEP BY STEP · ' + esc(head) + '</h3><span class="sbs-sub">' + esc(sub) + '</span></div>'
+      + cards + '</section>';
   }
   /* Card 01 타이틀·메타 한 줄 맞춤 — 넘치면 폰트만 줄여 좌측 컬럼에 정확히 맞춘다 */
   function fitResultHeroText() {
@@ -4890,6 +4983,19 @@
     if (qs) { qs.innerHTML = quickSummaryHtml(d); qs.hidden = false; }
     var ps = $("practiceSplit");
     if (ps) ps.innerHTML = practiceSplitHtml(d);
+    /* 2026-12-27 ③ 섞인 단계 → 옮길 방향 + 내 연습법 vs 쟤 연습법 (모바일: STAMP 아래 · 10초 요약 위) */
+    /* 2026-12-27 IMG_7005: 혼합형은 STEP BY STEP(섞인 단계만 옮기기) → 내 연습법 vs 쟤 연습법(+연습법 구분 원칙) → 10초 요약.
+       순수형은 STEP BY STEP 을 숨기고 기존대로 유지 방향 + 내/쟤 연습법 → 10초 요약. */
+    var kb = $("resKeyBlock");
+    if (kb) {
+      if (d.kind === "mixed") {
+        kb.innerHTML = stepByStepHtml(d) + practiceSplitHtml(d, false);
+      } else {
+        kb.innerHTML = '<div class="key-cap"><span class="kc-k">연습 방향 · 뭘 이어가야 하는지</span><span class="kc-s">지금 → 유지 방향</span></div>' + practiceSplitHtml(d, true);
+      }
+      kb.setAttribute("data-kind", d.kind);
+      kb.hidden = false;
+    }
     fitResultHeroText();
     setViewMode(VIEW_MODE);
     renderFavs();
@@ -5803,42 +5909,24 @@
   }
 
   function climax(kind, tier, meta) {
+    /* 2026-12-27 프로님 지시: 싸구려 번개(playMixed)·조각 컨페티(playPure/playTopConfetti)·
+       붉은 비네트(playVignette)·완벽일치 크레스트(setCrest) 전부 삭제.
+       티어 배너 공개 + 타이틀 팝 + (순수형) 왁스 씰 도장 찍힘 모션만 남긴다. */
     var sr = $("screen-result");
     var tb = $("tierBanner");
     if (tb) { tb.classList.remove("pack-pending"); tb.classList.add("pack-reveal"); }
     if (sr) sr.classList.add("fx-pack-" + tier);
     if (meta.sound !== false) playSound(kind, tier);
     var rt = $("resTitle");
-    if (tier === "top") {
-      var bd = $("tierBadge");
-      var sf = $("resSpotFig");
-      if (sr) sr.classList.add("fx-pure", kind === "pure-one" ? "fx-pure-one" : "fx-pure-two");
-      if (rt) rt.classList.add("fx-pop");
-      if (bd) { bd.classList.remove("fx-badge-sheen"); void bd.offsetWidth; bd.classList.add("fx-badge-sheen"); }
-      if (sf) sf.classList.add("fx-breathe");
-      /* 카드팩 컨페티 + 원본 축하 크레스트 · 3연발 스파클 컨페티 둘 다 */
-      playTopConfetti(kind);
-      setCrest(kind);
-      playPure(kind);
-    } else if (tier === "warn") {
-      /* 앰버 펄스 링은 CSS(#screen-result.fx-pack-warn .sc.mix-step::after), 넛지는 .tier-badge 가 처리 */
-    } else {
-      /* 60fps 최적화: 4:2·3:3(danger)은 모두 혼합형 → 흔들림은 아래 fx-shake 하나로 단일화 (pack-shake 와 이중 흔들림 금지) */
-      if (kind !== "mixed") { if (sr) { sr.classList.remove("fx-pack-shake"); void sr.offsetWidth; sr.classList.add("fx-pack-shake"); } }
-      playVignette();
-    }
-    /* 2026-12-23 원본 혼합 이펙트 복원 — 혼합형(5:1·4:2·3:3) 모두: 번개 3연속 + 스톰 스트로브 + 붉은 경고 + fx-mix/fx-shake */
-    if (kind === "mixed") {
-      if (sr) { sr.classList.remove("fx-mix", "fx-shake"); void sr.offsetWidth; sr.classList.add("fx-mix", "fx-shake"); }
-      playMixed();
-      addTimer(function () { if (sr) sr.classList.remove("fx-mix", "fx-shake"); }, 2700);
-    }
+    var bd = $("tierBadge");
+    if (bd) { bd.classList.remove("fx-badge-sheen"); void bd.offsetWidth; bd.classList.add("fx-badge-sheen"); }
+    if (rt) rt.classList.add("fx-pop");
     addTimer(function () {
       if (sr) sr.classList.remove("fx-pure", "fx-pure-one", "fx-pure-two", "fx-pack-shake", "fx-pack-top", "fx-pack-warn", "fx-pack-danger");
       if (rt) rt.classList.remove("fx-pop");
       var bd2 = $("tierBadge"); if (bd2) bd2.classList.remove("fx-badge-sheen");
       var sf2 = $("resSpotFig"); if (sf2) sf2.classList.remove("fx-breathe");
-    }, 3600);
+    }, 2400);
   }
 
   window.__fxResult = function (kind, meta) {
@@ -5847,8 +5935,7 @@
     try { clearAll(); } catch (e) {}
     try { void document.body.offsetWidth; } catch (e) {}
     if (reduced()) {
-      /* 모션 최소화: 최종 상태만 · 순수 크레스트는 정적으로 · 사운드는 토글 ON일 때만 */
-      if (kind === "pure-one" || kind === "pure-two") { try { setCrest(kind); } catch (e) {} }
+      /* 모션 최소화: 최종 상태만 · 사운드는 토글 ON일 때만 */
       if (meta.sound !== false) playSound(kind, tier);
       return;
     }
@@ -6401,7 +6488,7 @@
     STATE = { code: code, o: o, t: t, kind: kind };
     var pat = patternLine(code);
     var pe = document.getElementById("resPatternText"); if (pe) pe.textContent = pat;
-    var se = document.getElementById("resShortLinkText"); if (se) se.textContent = "?r=" + code;
+    var se = document.getElementById("resShortLinkText"); if (se) se.textContent = "8tongolf.com/check"; /* 2026-12-27: ?r= 코드 노출 제거 */
     var sl = slugOf(kind, o, t);
     var pdf = document.getElementById("resPdfBtn"); if (pdf) pdf.setAttribute("download", "8TONGOLF_" + sl + (IS_EN ? ".pdf" : ".pdf"));
     var sub = document.getElementById("resMainSaveSub");

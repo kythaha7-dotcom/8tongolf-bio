@@ -32,6 +32,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 
 :root{
@@ -1425,7 +1427,7 @@ html.dark .mode-guide{color:#FF9AA0}
 </style>
 
 <style id="en-typography">
-:root{--sans:'Inter','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
+:root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
 body{letter-spacing:-.005em}
 .ribbon .rb2{font-size:13.5px;letter-spacing:-.01em}
 .score-strip .sc .sc-l{font-size:9.5px;letter-spacing:-.03em}
@@ -1700,12 +1702,17 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
   #resHero .res-title{white-space:normal}
 }
 </style>
+<style id="rework-20261227-en">
+/* 2026-12-27 로컬 시안 — EN도 본문 영문 글씨체를 KR·허브와 같은 Pretendard로 통일, 인트로 배너 헤드라인도 본문 폰트로 (Playfair Display는 숫자 오디널만) */
+#screen-intro .cover-h1{font-family:var(--sans) !important;font-weight:800 !important;letter-spacing:-.03em !important}
+.pdf-btn .pdf-tag,.pdf-btn.stamps .pdf-tag,.save-card-btn .scb-tag,.ig-dm-btn .ig-tag,.cta-line i,.ff-top b,.chk-item .ci-d,.code-card .code-big,.res-eyebrow .res-cardno,.pr-vs{font-family:var(--sans) !important;font-style:normal !important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
 
   <header class="mast">
-    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/en/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button><a class="util-btn en-link ribbon-lang" id="krSwitch" href="https://8tongolf.com/check/" hreflang="ko" lang="ko" aria-label="Korean version">KR</a></div>
+    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button><a class="util-btn en-link ribbon-lang" id="krSwitch" href="https://8tongolf.com/check/" hreflang="ko" lang="ko" aria-label="Korean version">KR</a></div>
     <div class="mast-sub"><span>SWING ANALYSIS SPECIAL</span><span class="ms-r">SWING FUNDAMENTALS · VOL. 01</span></div>
     <div class="util-bar" id="utilBar">
       <span class="offline-badge on" id="offlineBadge" role="status" aria-live="polite">● Online</span>
@@ -1754,7 +1761,6 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       </figure>
       </div>
       <div class="dwrap i-ract">
-      <div style="margin:14px 0 6px;padding:7px 10px;background:#FFFFFF;border:1px solid #DCD6C8;border-radius:6px;box-shadow:0 2px 12px rgba(20,23,26,.06);font-size:13px;font-weight:900;color:#8F1216;text-align:center;">Open for now · will move to paid membership later</div>
       <div class="mode-guide" id="modeGuide"><span class="mg-badge">Pick 1 check method below</span></div>
       <div class="mode-toggle" id="modeToggle" role="radiogroup" aria-label="Choose how to check">
         <button type="button" class="mode-opt" id="modeBlind" role="radio" aria-checked="true" data-mode="blind"><span class="mo-top"><span class="mo-rec">BEST</span><span class="mo-diff mid">Med</span></span><span class="mo-t">Blind check</span><span class="mo-s">Hide A·B names</span></button>
@@ -1924,7 +1930,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       </div>
       <div class="res-actions" id="resActions" aria-label="Save and share">
         <button type="button" class="ras ras-main" id="resMainSaveBtn"><span class="ras-k">Save my swing cards</span><span class="ras-s" id="resMainSaveSub">Summary + Fix guide · 2 images</span></button>
-        <a class="ras ras-sub" id="resPdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261227" download="8TONGOLF_4page_guide.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4-page PDF</span></a>
+        <a class="ras ras-sub" id="resPdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261227v4" download="8TONGOLF_4page_guide.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4-page PDF</span></a>
         <button type="button" class="ras ras-sub" id="resShareBtn"><span class="ras-tag" aria-hidden="true">Share</span><span class="ras-k">Share</span></button>
       </div>
       <p class="inapp-tip" id="inappTip" hidden>Saving may be blocked inside Instagram/TikTok · tap ⋯ → Open in Safari/Chrome</p>
@@ -3635,7 +3641,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     var PAPER = "#FAF8F4", WHITE = "#FFFFFF", INK = "#14171A", RED = "#8F1216",
         QUIET = "#4A4F55", LINE = "#DCD6C8", SKY = "#89CADC", CREAM = "#FEFDE1",
         CREAM_LINE = "#DDD8A8", GOLD = "#D4A72C", GOLD_TXT = "#E3BD5B", SOFT_LINE = "#E9E3D6";
-    var SANS = "'Inter', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
+    var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
     var CW = W - M * 2;
     var i, ri;
     var isMixed = d.kind === "mixed";
@@ -4392,7 +4398,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
         GREEN = "#1B6B33", GREEN_TXT = "#17632F", GREEN_BG = "#F6F9E9", GREEN_LINE = "#A6C577",
         WRED = "#9E0B0F", XRED = "#B8141A", XTXT = "#8C4744", XBG = "#F0EDE9", XLINE = "#C8C0B6",
         YEL = "#FFE600", GOLDB = "#DFB454";
-    var SANS = "'Inter', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
     var SERIF = "'Playfair Display', 'Nanum Myeongjo', serif";
     var DISP = "'Playfair Display', Georgia, serif";
     var CW = W - M * 2;
@@ -5038,7 +5044,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
         CREAM_LINE = "#DDD8A8", GOLD = "#D4A72C", GOLD_TXT = "#E3BD5B", SOFT_LINE = "#E9E3D6",
         GREEN = "#1B6B33", GREEN_TXT = "#17632F", GREEN_BG = "#F6F9E9",
         XRED = "#B8141A", XTXT = "#8C4744", XBG = "#F0EDE9", XLINE = "#C8C0B6", GOLDB = "#DFB454";
-    var SANS = "'Inter', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
     var SERIF = "'Playfair Display', 'Nanum Myeongjo', serif";
     var DISP = "'Playfair Display', Georgia, serif";
     var CW = W - M * 2;
@@ -5891,7 +5897,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
         QUIET = "#4A4F55", LINE = "#DCD6C8", SKY = "#89CADC", CREAM = "#FEFDE1",
         CREAM_LINE = "#DDD8A8", GOLD = "#D4A72C", GOLD_TXT = "#E3BD5B", SOFT_LINE = "#E9E3D6",
         GREEN = "#1B6B33", GREEN_TXT = "#17632F", GREEN_BG = "#F6F9E9", XRED = "#B8141A", XTXT = "#8C4744", XBG = "#F0EDE9", XLINE = "#C8C0B6";
-    var SANS = "'Inter', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
+    var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
     var CW = W - M * 2;
     var i;
     var isMixed = d.kind === "mixed";
@@ -6277,7 +6283,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     var PAPER = "#FAF8F4", WHITE = "#FFFFFF", INK = "#14171A", RED = "#8F1216",
         QUIET = "#4A4F55", LINE = "#DCD6C8", SKY = "#89CADC", CREAM = "#FEFDE1",
         CREAM_LINE = "#DDD8A8", GOLD = "#D4A72C", GOLD_TXT = "#E3BD5B", SOFT_LINE = "#E9E3D6";
-    var SANS = "'Inter', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
+    var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", SERIF = "'Playfair Display', 'Nanum Myeongjo', serif", DISP = "'Playfair Display', Georgia, serif";
     var CW = W - M * 2;
     var i;
     var isMixed = d.kind === "mixed";
