@@ -3055,3 +3055,22 @@ html.dark .oxseg.ox-x .oxtx,html.dark .pt.oxrow.ox-x .oxtx,html.dark .stage-pts 
   .sbs-tx .oxb{width:clamp(12.5px,.9vw,16px);height:clamp(12.5px,.9vw,16px);font-size:clamp(9px,.7vw,12px)}
 }
 html.large-text .oxb{width:17px;height:17px;font-size:12px}
+
+/* ══ r5 (2026-12-28) — 인스타(안드로이드·iOS) 인앱 브라우저 저장 강화 ══
+   · 모달 사진은 길게 눌러 저장(touch-callout)이 항상 열리게 강제
+   · 인앱 전용 안내 박스: 🌐 Chrome으로 열기(결과 r= 유지) + 🔗 현재 링크 복사 + 길게 눌러 저장을 가장 크게 */
+.rp-modal-img,.card-modal-img,.rp-modal-in img,#rpPreview,#rpPreview2{-webkit-touch-callout:default !important;-webkit-user-select:auto !important;-moz-user-select:auto !important;user-select:auto !important;pointer-events:auto !important;-webkit-user-drag:auto !important}
+.rp-inapp{margin-top:10px;padding:12px 12px 11px;border:2px solid #D4A72C;border-radius:10px;background:#14171A;color:#FEFDE1;text-align:center}
+.rp-inapp[hidden]{display:none !important}
+.rp-inapp-t{margin:0 0 2px;font-size:15px;font-weight:900;line-height:1.4;letter-spacing:-.01em;color:#FFE98A;word-break:keep-all}
+.rp-open-big{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:8px;padding:8px 12px;border-radius:10px;background:linear-gradient(180deg,#FFE98A 0%,#E0B23C 100%);border:2px solid #14171A;color:#14171A !important;font-family:inherit;font-size:17.5px;font-weight:900;line-height:1.25;letter-spacing:-.01em;text-align:center;text-decoration:none !important;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.rp-open-big[hidden]{display:none !important}
+.rp-open-big:active{transform:scale(.99)}
+.rp-copy{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:8px;padding:8px 12px;border:2px solid #89CADC;border-radius:10px;background:#1B2128;color:#FEFDE1;font-family:inherit;font-size:15px;font-weight:900;line-height:1.25;letter-spacing:-.01em;cursor:pointer}
+.rp-copy[hidden]{display:none !important}
+.rp-ios-guide{margin:8px 0 0;padding:11px 10px;border-radius:8px;background:#FEFDE1;color:#14171A;font-size:15.5px;font-weight:900;line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.rp-ios-guide[hidden]{display:none !important}
+.rp-longpress{margin:9px 0 0;text-align:center;font-size:14.5px;font-weight:900;color:#8F1216;letter-spacing:-.01em}
+.rp-longpress[hidden]{display:none !important}
+html.dark .rp-inapp{background:#0E1216}
+html.dark .rp-open-big{background:linear-gradient(180deg,#FFE98A 0%,#E0B23C 100%);color:#14171A !important}

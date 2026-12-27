@@ -1786,6 +1786,21 @@
     } catch (e) { canShare = false; }
     if (canShare && navigator.share) $("cardShareBtn").hidden = false;
     $("cardDl").classList.toggle("secondary", canShare);
+    /* r5 — 인앱(인스타·카톡): PNG 저장 링크·새 창 열기는 WebView 에서 막힘 → 숨기고 Chrome으로 열기·링크 복사·길게 눌러 저장 */
+    var cin = $("cardInappBox"), cdl = $("cardDl"), cop = $("cardOpen"), coc = $("cardOpenChrome"), cios = $("cardIosGuide"), ccopy = $("cardCopyLink");
+    if (IN_APP) {
+      if (cdl) { cdl.hidden = true; cdl.style.display = "none"; }
+      if (cop) { cop.hidden = true; cop.style.display = "none"; }
+      if ($("cardShareBtn")) $("cardShareBtn").hidden = true;
+      if (cin) cin.hidden = false;
+      if (coc) { if (IS_ANDROID_UA) { coc.href = chromeIntentUrl(); coc.hidden = false; } else { coc.hidden = true; } }
+      if (cios) cios.hidden = !IS_IOS_UA;
+      if (ccopy) { ccopy.hidden = false; ccopy.setAttribute("data-url", resultShareUrl()); }
+    } else {
+      if (cdl) { cdl.hidden = false; cdl.style.display = ""; }
+      if (cop) { cop.hidden = false; cop.style.display = ""; }
+      if (cin) cin.hidden = true;
+    }
     modal.hidden = false;
     if (!canShare) {
       var dlOk = false;
@@ -3641,12 +3656,36 @@
   var SAVE_REVOKE_MS = 60000;
   var SAVE_PAIR_GAP_MS = 850;
   function canNativeDownload() { try { return "download" in document.createElement("a"); } catch (e) { return false; } }
+  /* r5 (2026-12-28) — 인앱(인스타·카톡)에서 ‘🌐 Chrome으로 열기’·‘🔗 현재 링크 복사’가 결과 코드(?r=)를 그대로 들고 가도록
+     Chrome 이 열리면 6단계를 다시 하지 않고 바로 결과 화면(저장 버튼 있음)이 뜬다. */
+  function resultCodeForLinks() {
+    var c = "";
+    try { c = codeOf(); } catch (e) { c = ""; }
+    if (!/^[12]{6}$/.test(c)) { try { var m = /[?&]r=([12]{6})(?:&|$)/.exec(location.search || ""); if (m) c = m[1]; } catch (e2) {} }
+    return /^[12]{6}$/.test(c) ? c : "";
+  }
+  function resultShareUrl() {
+    var c = resultCodeForLinks();
+    return "https://8tongolf.com/check/" + (c ? "?r=" + c : "");
+  }
   function chromeIntentUrl() {
     try {
-      var cur = location.href;
-      var bare = cur.replace(/^https?:\/\//, "");
-      return "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(cur) + ";end";
-    } catch (e) { return "https://8tongolf.com/check/"; }
+      var web = resultShareUrl();
+      var bare = web.replace(/^https?:\/\//, "");
+      return "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+    } catch (e) { return "intent://8tongolf.com/check/#Intent;scheme=https;package=com.android.chrome;end"; }
+  }
+  /* r5 — 인앱(인스타·카톡·틱톡)에서 저장 계열 버튼을 누르면 자동 다운로드(막혀서 아무 일도 안 일어남 · 거짓 ‘저장 완료’ 토스트) 대신
+     Android: Chrome으로 열기(결과 코드 유지) / iOS: 링크 복사 + Safari로 열기 안내 */
+  function inAppSaveGuide() {
+    if (IS_ANDROID_UA) {
+      try { gaEv("result_inapp_open_chrome", { page: "check", via: "button" }); } catch (e) {}
+      toast("인스타 앱에서는 자동 저장이 막혀요 · Chrome으로 여는 중…");
+      try { location.href = chromeIntentUrl(); } catch (e2) {}
+    } else {
+      try { gaEv("result_inapp_copy_link", { page: "check", via: "button" }); } catch (e3) {}
+      copyText(resultShareUrl(), "링크 복사됨 · Safari 주소창에 붙여넣거나 오른쪽 위 ⋯ → ‘Safari에서 열기’");
+    }
   }
   function dataUrlToBlob(dataUrl) {
     var bin = atob(String(dataUrl).split(",")[1] || "");
@@ -3704,19 +3743,44 @@
     if (pair) pair.hidden = items.length < 2;
     if ($("rpSaveBtn")) $("rpSaveBtn").textContent = items.length > 1 ? "📥 사진 2장 저장하기" : "📥 사진 저장하기";
     if ($("rpGuide")) $("rpGuide").textContent = IN_APP
-      ? "인앱 앱에서는 자동 저장이 막힙니다 · 위 사진을 길게 눌러 ‘사진에 저장’을 누르세요." + (items.length > 1 ? " (사진 2장 모두)" : "")
+      ? (IS_ANDROID_UA ? "인스타 앱에서는 자동 저장이 막혀요 · 위 ‘🌐 Chrome으로 열기’ 한 번이면 결과 그대로 저장됩니다." : "인스타 앱에서는 자동 저장이 막혀요 · 위 안내대로 ‘외부 브라우저로 열기’ 또는 ‘링크 복사’를 써 주세요.")
       : (items.length > 1 ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요." : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.");
-    var oc = $("rpOpenChrome");
-    if (oc) { if (IS_ANDROID_UA && IN_APP) { oc.href = chromeIntentUrl(); oc.hidden = false; } else { oc.hidden = true; } }
+    /* r5 — 인앱 모달 재구성: WebView 에서 막히는 [📥 저장하기]·[①②] 버튼은 숨기고
+       [🌐 Chrome으로 열기(결과 r= 유지)] + [🔗 현재 링크 복사] + [길게 눌러 저장]을 가장 크게 띄운다. */
+    var saveBtn = $("rpSaveBtn"), oc = $("rpOpenChrome"), inAppBox = $("rpInappBox"), iosGuide = $("rpIosGuide"), copyBtn = $("rpCopyLink"), lpNote = $("rpLongPressNote");
     var hint = $("rpHint");
-    if (hint) hint.textContent = IS_ANDROID_UA
-      ? "인스타·카톡 안에서 자동 저장이 안 되면 ‘Chrome으로 열기’를 누르면 바로 저장됩니다."
-      : "인스타·카톡 앱 안에서는 우측 상단 ⋯ → ‘Safari에서 열기’ 후 저장하는 것이 가장 확실합니다.";
+    if (IN_APP) {
+      if (saveBtn) { saveBtn.hidden = true; saveBtn.style.display = "none"; }
+      if (pair) { pair.hidden = true; pair.style.display = "none"; }
+      if (inAppBox) inAppBox.hidden = false;
+      if (oc) {
+        if (IS_ANDROID_UA) { oc.href = chromeIntentUrl(); oc.hidden = false; oc.removeAttribute("target"); }
+        else { oc.hidden = true; }
+      }
+      if (iosGuide) iosGuide.hidden = !IS_IOS_UA;
+      if (copyBtn) { copyBtn.hidden = false; copyBtn.setAttribute("data-url", resultShareUrl()); }
+      if (lpNote) lpNote.hidden = false;
+      if (hint) hint.textContent = IS_ANDROID_UA
+        ? "‘Chrome으로 열기’가 안 되면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기."
+        : "‘🔗 현재 링크 복사’ → Safari·Chrome 주소창에 붙여넣기, 또는 오른쪽 위 ⋯ → ‘Safari에서 열기’.";
+    } else {
+      if (saveBtn) { saveBtn.hidden = false; saveBtn.style.display = ""; }
+      if (pair) { pair.style.display = ""; }
+      if (inAppBox) inAppBox.hidden = true;
+      if (oc) oc.hidden = true;
+      if (iosGuide) iosGuide.hidden = true;
+      if (copyBtn) copyBtn.hidden = true;
+      if (lpNote) lpNote.hidden = true;
+      if (hint) hint.textContent = IS_ANDROID_UA
+        ? "‘② 교정 방법 저장’을 누르면 교정법 사진만 따로 저장됩니다."
+        : "위 사진을 길게 눌러 ‘사진에 저장’ 하세요.";
+    }
     modal.hidden = false;
   }
 
   /* 모달 안 개별 저장 버튼(① 요약 · ② 교정법) — 사용자 클릭 1회 = 다운로드 1회 (다중 다운로드 차단 없음) */
   function saveModalItem(idx) {
+    if (IN_APP) { inAppSaveGuide(); return; }
     var items = rpModalItems || [];
     var it = items[idx];
     if (!it) { toast("저장할 사진이 없습니다. 다시 눌러 주십시오."); return; }
@@ -3729,6 +3793,7 @@
   }
 
   function modalDownloadItems(items) {
+    if (IN_APP) { inAppSaveGuide(); return; }
     if (items.length > 1 && canNativeDownload()) {
       var ok1 = triggerDownload(items[0].url, items[0].name);
       toast("① 요약 저장 → ② 교정법 저장 중…");
@@ -3752,6 +3817,7 @@
 
   /* 저장 모달의 [📥 사진 저장하기] — iOS 공유 시트(이미지 저장) 우선, 아니면 다운로드 */
   function saveFromResultPhotoModal() {
+    if (IN_APP) { inAppSaveGuide(); return; }   /* r5: 인앱 WebView 에서는 다운로드가 막혀 거짓 ‘저장 완료’ 대신 Chrome 열기·링크 복사 */
     var items = (rpModalItems && rpModalItems.length) ? rpModalItems : ((rpModalDataUrl && rpModalDataUrl.indexOf("data:image") === 0) ? [{ url: rpModalDataUrl, name: rpModalFileName || RESULT_PHOTO_NAME, which: rpModalWhich || 1 }] : []);
     if (!items.length) { toast("저장할 사진이 없습니다. 다시 눌러 주십시오."); return; }
     if (IS_IOS_UA && navigator.share && navigator.canShare) {
@@ -3906,6 +3972,31 @@
     if ($("rpSaveBtn")) $("rpSaveBtn").addEventListener("click", saveFromResultPhotoModal);
     if ($("rpSave1")) $("rpSave1").addEventListener("click", function () { saveModalItem(0); });
     if ($("rpSave2")) $("rpSave2").addEventListener("click", function () { saveModalItem(1); });
+    /* r5 — 인앱 모달: 🔗 현재 링크 복사(결과 r= 유지) · 🌐 Chrome으로 열기(intent:// · target 없이 바로 열기) */
+    if ($("rpCopyLink")) $("rpCopyLink").addEventListener("click", function () {
+      try { gaEv("result_inapp_copy_link", { page: "check", via: "modal" }); } catch (e) {}
+      copyText(resultShareUrl(), "링크 복사됨 · Chrome·Safari 주소창에 붙여넣으면 바로 저장 화면이 열립니다");
+    });
+    if ($("rpOpenChrome")) $("rpOpenChrome").addEventListener("click", function () {
+      var href = this.getAttribute("href") || "";
+      if (!/^intent:\/\//.test(href)) return;
+      try { gaEv("result_inapp_open_chrome", { page: "check", via: "modal" }); } catch (e) {}
+      setTimeout(function () {
+        try { if (document.visibilityState === "visible") toast("안 열리면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기"); } catch (e2) {}
+      }, 1500);
+    });
+    if ($("cardCopyLink")) $("cardCopyLink").addEventListener("click", function () {
+      try { gaEv("result_inapp_copy_link", { page: "check", via: "card_modal" }); } catch (e) {}
+      copyText(resultShareUrl(), "링크 복사됨 · Chrome·Safari 주소창에 붙여넣으면 바로 저장 화면이 열립니다");
+    });
+    if ($("cardOpenChrome")) $("cardOpenChrome").addEventListener("click", function () {
+      var href = this.getAttribute("href") || "";
+      if (!/^intent:\/\//.test(href)) return;
+      try { gaEv("result_inapp_open_chrome", { page: "check", via: "card_modal" }); } catch (e) {}
+      setTimeout(function () {
+        try { if (document.visibilityState === "visible") toast("안 열리면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기"); } catch (e2) {}
+      }, 1500);
+    });
   }
   bindResultPhotoCard();
   ensureResultMarks(function () {}, null);
