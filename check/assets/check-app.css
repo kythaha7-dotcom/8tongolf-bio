@@ -3095,3 +3095,12 @@ html.dark .rp-open-big{background:linear-gradient(180deg,#FFE98A 0%,#E0B23C 100%
 }
 html.dark .r9-cta{background:#1A1F25;border-color:#343C44}
 html.dark .r9-cta .r9-chat{background:#0E1114;border-color:#44505C;color:#F1EEE6}
+
+/* ══ r11 (2026-12-29) — 인앱 저장 폴백 모달: ‘4쪽 PDF 바로 열기’ 버튼 1개 (기존 .rp-open 위에 크기만 보강 · 다른 규칙 무수정) ══ */
+#rpPdfOpen{min-height:52px;font-size:15.5px}
+#rpPdfOpen[hidden]{display:none !important}
+
+/* r11 — 인앱 저장 폴백 모달: 사진 + 1줄 안내 + ‘4쪽 PDF 바로 열기’가 한 화면에 들어오도록 표시 크기만 맞춤 (원본 1080×1350 PNG 데이터 그대로 · 길게 눌러 저장 시 원본 해상도) */
+#resultPhotoModal.r11-clean .rp-modal-img{width:auto;max-width:100%;max-height:calc((100vh - 240px) / 2);max-height:calc((100dvh - 240px) / 2);margin:7px auto 0;object-fit:contain}
+#resultPhotoModal.r11-clean.r11-single .rp-modal-img{max-height:calc(100vh - 240px);max-height:calc(100dvh - 240px)}
+#resultPhotoModal.r11-clean .rp-modal-top{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:4px}

@@ -1763,7 +1763,7 @@
     var w = opts.w || 1080, h = opts.h || 1080;
     $("cardModalH").textContent = heading;
     $("cardSaveGuide").textContent = IN_APP
-      ? (IS_ANDROID_UA ? "인앱 앱에서는 아래 이미지를 길게 눌러 \"사진에 저장\" 하거나, 우측 상단 ⋯ → Chrome에서 열어 저장하십시오." : "인스타·카톡에서는 아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 우측 상단 ⋯ → Safari에서 여십시오.")
+      ? "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요."
       : "아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, PNG 저장 버튼으로 저장하십시오.";
     var img = $("cardPreview");
     img.src = dataUrl;
@@ -1786,26 +1786,21 @@
     } catch (e) { canShare = false; }
     if (canShare && navigator.share) $("cardShareBtn").hidden = false;
     $("cardDl").classList.toggle("secondary", canShare);
-    /* r5 — 인앱(인스타·카톡): PNG 저장 링크·새 창 열기는 WebView 에서 막힘 → 숨기고 Chrome으로 열기·링크 복사·길게 눌러 저장 */
-    var cin = $("cardInappBox"), cdl = $("cardDl"), cop = $("cardOpen"), coc = $("cardOpenChrome"), cios = $("cardIosGuide"), ccopy = $("cardCopyLink");
+    /* r11 — 인앱: 경고 박스·링크 복사 0. 공유 시트 버튼(지원 시) + 이미지를 꾹 눌러 저장 안내만 표시 */
+    var cdl = $("cardDl"), cop = $("cardOpen");
     if (IN_APP) {
       if (cdl) { cdl.hidden = true; cdl.style.display = "none"; }
       if (cop) { cop.hidden = true; cop.style.display = "none"; }
-      if ($("cardShareBtn")) $("cardShareBtn").hidden = true;
-      if (cin) cin.hidden = false;
-      if (coc) { if (IS_ANDROID_UA) { coc.href = chromeIntentUrl(); coc.hidden = false; } else { coc.hidden = true; } }
-      if (cios) cios.hidden = !IS_IOS_UA;
-      if (ccopy) { ccopy.hidden = false; ccopy.setAttribute("data-url", resultShareUrl()); }
+      if ($("cardShareBtn")) $("cardShareBtn").hidden = !canShare;
     } else {
       if (cdl) { cdl.hidden = false; cdl.style.display = ""; }
       if (cop) { cop.hidden = false; cop.style.display = ""; }
-      if (cin) cin.hidden = true;
     }
     modal.hidden = false;
     if (!canShare) {
       var dlOk = false;
       if (!IN_APP) { dlOk = triggerDownload(dataUrl, filename); }
-      toast(IN_APP ? "아래 이미지를 꾹 눌러 ‘사진에 저장’을 누르십시오." : (dlOk ? "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오." : "저장이 막혔습니다 · 아래 이미지를 길게 눌러 저장하십시오."));
+      toast(IN_APP ? "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요." : (dlOk ? "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오." : "저장이 막혔습니다 · 아래 이미지를 길게 눌러 저장하십시오."));
     } else {
       toast("‘공유 시트로 저장’ 또는 이미지를 길게 눌러 ‘사진에 저장’ 하십시오.");
     }
@@ -3675,17 +3670,28 @@
       return "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
     } catch (e) { return "intent://8tongolf.com/check/#Intent;scheme=https;package=com.android.chrome;end"; }
   }
-  /* r5 — 인앱(인스타·카톡·틱톡)에서 저장 계열 버튼을 누르면 자동 다운로드(막혀서 아무 일도 안 일어남 · 거짓 ‘저장 완료’ 토스트) 대신
-     Android: Chrome으로 열기(결과 코드 유지) / iOS: 링크 복사 + Safari로 열기 안내 */
+  /* r11 (2026-12-29) — 공유 시트 헬퍼: 파일 공유가 가능할 때만 즉시 navigator.share 호출 (사용자 제스처 안에서 동기) */
+  function canShareFiles(files) {
+    try { return !!(navigator.share && navigator.canShare && files && files.length && navigator.canShare({ files: files })); } catch (e) { return false; }
+  }
+  function shareFilesNow(files, title, onDone, onFail) {
+    if (!canShareFiles(files)) return false;
+    try {
+      var p = navigator.share({ files: files, title: title || "8TONGOLF 결과 카드" });
+      if (p && p.then) {
+        p.then(function () { try { if (onDone) onDone(); } catch (e1) {} },
+               function (err) { try { if (err && err.name === "AbortError") return; if (onFail) onFail(err); } catch (e2) {} });
+      } else { try { if (onDone) onDone(); } catch (e3) {} }
+      return true;
+    } catch (e) { return false; }
+  }
+  /* r11 — 인앱에서 저장 버튼 폴백: 경고박스·링크 복사 없이 공유 시트(파일 지원 시) → 안 되면 ‘사진을 꾹 눌러 저장하세요’ 안내 */
   function inAppSaveGuide() {
-    if (IS_ANDROID_UA) {
-      try { gaEv("result_inapp_open_chrome", { page: "check", via: "button" }); } catch (e) {}
-      toast("인스타 앱에서는 자동 저장이 막혀요 · Chrome으로 여는 중…");
-      try { location.href = chromeIntentUrl(); } catch (e2) {}
-    } else {
-      try { gaEv("result_inapp_copy_link", { page: "check", via: "button" }); } catch (e3) {}
-      copyText(resultShareUrl(), "링크 복사됨 · Safari 주소창에 붙여넣거나 오른쪽 위 ⋯ → ‘Safari에서 열기’");
-    }
+    var items = (rpModalItems && rpModalItems.length) ? rpModalItems : [];
+    var files = [];
+    try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
+    if (files.length && shareFilesNow(files, "8TONGOLF 결과 카드")) return;
+    toast("사진을 꾹 눌러 저장하세요");
   }
   function dataUrlToBlob(dataUrl) {
     var bin = atob(String(dataUrl).split(",")[1] || "");
@@ -3717,7 +3723,8 @@
   }
   function downloadDataUrlAsFile(dataUrl, fname) { return triggerDownload(dataUrl, fname); }
 
-  /* 저장 미리보기 모달 — 깨끗한 1080×1350 PNG 1~2장 + 길게 눌러 저장 + (안드로이드 인앱) Chrome 으로 열기 */
+  /* 저장 미리보기 모달 — r11: 인앱은 경고 박스 없이 [원본 사진 + ‘사진을 꾹 눌러 저장하세요’ 1줄 + ‘4쪽 PDF 바로 열기’ 1버튼]만,
+     일반 브라우저(다운로드 불가/실패 폴백)는 사진 저장 버튼·개별 버튼 + 안내. */
   function openResultPhotoModal(dataUrl, d, which, dataUrl2) {
     var modal = $("resultPhotoModal");
     if (!modal) return;
@@ -3742,38 +3749,28 @@
     var pair = $("rpPairBtns");
     if (pair) pair.hidden = items.length < 2;
     if ($("rpSaveBtn")) $("rpSaveBtn").textContent = items.length > 1 ? "📥 사진 2장 저장하기" : "📥 사진 저장하기";
-    if ($("rpGuide")) $("rpGuide").textContent = IN_APP
-      ? (IS_ANDROID_UA ? "인스타 앱에서는 자동 저장이 막혀요 · 위 ‘🌐 Chrome으로 열기’ 한 번이면 결과 그대로 저장됩니다." : "인스타 앱에서는 자동 저장이 막혀요 · 위 안내대로 ‘외부 브라우저로 열기’ 또는 ‘링크 복사’를 써 주세요.")
-      : (items.length > 1 ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요." : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.");
-    /* r5 — 인앱 모달 재구성: WebView 에서 막히는 [📥 저장하기]·[①②] 버튼은 숨기고
-       [🌐 Chrome으로 열기(결과 r= 유지)] + [🔗 현재 링크 복사] + [길게 눌러 저장]을 가장 크게 띄운다. */
-    var saveBtn = $("rpSaveBtn"), oc = $("rpOpenChrome"), inAppBox = $("rpInappBox"), iosGuide = $("rpIosGuide"), copyBtn = $("rpCopyLink"), lpNote = $("rpLongPressNote");
-    var hint = $("rpHint");
+    var saveBtn = $("rpSaveBtn"), lpNote = $("rpLongPressNote"), guide = $("rpGuide"), pdfOpen = $("rpPdfOpen");
     if (IN_APP) {
+      /* r11 — 깔끔한 폴백: 원본 사진 + ‘사진을 꾹 눌러 저장하세요’ 1줄 + ‘4쪽 PDF 바로 열기’ 1버튼 (경고 박스·링크 복사 없음) */
       if (saveBtn) { saveBtn.hidden = true; saveBtn.style.display = "none"; }
       if (pair) { pair.hidden = true; pair.style.display = "none"; }
-      if (inAppBox) inAppBox.hidden = false;
-      if (oc) {
-        if (IS_ANDROID_UA) { oc.href = chromeIntentUrl(); oc.hidden = false; oc.removeAttribute("target"); }
-        else { oc.hidden = true; }
-      }
-      if (iosGuide) iosGuide.hidden = !IS_IOS_UA;
-      if (copyBtn) { copyBtn.hidden = false; copyBtn.setAttribute("data-url", resultShareUrl()); }
-      if (lpNote) lpNote.hidden = false;
-      if (hint) hint.textContent = IS_ANDROID_UA
-        ? "‘Chrome으로 열기’가 안 되면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기."
-        : "‘🔗 현재 링크 복사’ → Safari·Chrome 주소창에 붙여넣기, 또는 오른쪽 위 ⋯ → ‘Safari에서 열기’.";
+      if (guide) { guide.hidden = true; guide.style.display = "none"; }
+      if (lpNote) { lpNote.hidden = false; lpNote.textContent = "👆 사진을 꾹 눌러 저장하세요"; }
+      if (pdfOpen) { pdfOpen.hidden = false; pdfOpen.style.display = ""; }
+      modal.classList.add("r11-clean");
+      modal.classList.toggle("r11-single", items.length < 2);
     } else {
+      modal.classList.remove("r11-clean", "r11-single");
       if (saveBtn) { saveBtn.hidden = false; saveBtn.style.display = ""; }
       if (pair) { pair.style.display = ""; }
-      if (inAppBox) inAppBox.hidden = true;
-      if (oc) oc.hidden = true;
-      if (iosGuide) iosGuide.hidden = true;
-      if (copyBtn) copyBtn.hidden = true;
+      if (guide) {
+        guide.hidden = false; guide.style.display = "";
+        guide.textContent = items.length > 1
+          ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요."
+          : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.";
+      }
       if (lpNote) lpNote.hidden = true;
-      if (hint) hint.textContent = IS_ANDROID_UA
-        ? "‘② 교정 방법 저장’을 누르면 교정법 사진만 따로 저장됩니다."
-        : "위 사진을 길게 눌러 ‘사진에 저장’ 하세요.";
+      if (pdfOpen) pdfOpen.hidden = true;
     }
     modal.hidden = false;
   }
@@ -3842,14 +3839,24 @@
     modalDownloadItems(items);
   }
 
-  /* 단건 저장 — Android Chrome·삼성인터넷: 바로 PNG 다운로드 / iOS Safari·인앱: 미리보기 모달 */
+  /* 단건 저장 — r11: 인앱은 공유 시트(즉시) → 미지원/거절 시 깔끔한 미리보기 모달(경고박스 0) / 일반 브라우저는 <a download> 즉시 저장 + ‘저장됨’ 피드백 */
   function deliverResultPhoto(dataUrl, d, which) {
     var w = which === 2 ? 2 : 1;
     var fname = w === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
     if (!dataUrl || dataUrl.indexOf("data:image") !== 0) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); return; }
-    if (IN_APP || IS_IOS_UA || !canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
+    if (IN_APP) {
+      var fOne = null;
+      try { fOne = dataUrlToPngFile(dataUrl, fname); } catch (e0) { fOne = null; }
+      if (fOne && shareFilesNow([fOne], "8TONGOLF 결과 카드",
+          function () { try { gaEv("result_image_share", { which: w }); } catch (e1) {} flashSaved(lastSaveBtn); },
+          function () { openResultPhotoModal(dataUrl, d, w); })) return;
+      openResultPhotoModal(dataUrl, d, w);
+      return;
+    }
+    if (!canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
     if (triggerDownload(dataUrl, fname)) {
-      toast("저장 완료! · 안 보이면 ‘저장 옵션 더보기’에서 길게 눌러 저장하세요");
+      flashSaved(lastSaveBtn);
+      toast("저장됨! · 안 보이면 ‘저장 옵션 더보기’에서 길게 눌러 저장하세요");
       try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: w === 2 ? "4x5_card2" : "4x5_card1" }); } catch (e) {}
     } else {
       openResultPhotoModal(dataUrl, d, w);
@@ -3877,38 +3884,27 @@
     });
   }
 
-  /* 2장 저장 공용 — Android Chrome·삼성인터넷·데스크톱: PNG 2장 다운로드(850ms 간격) + (Android) 개별 버튼 모달
-     iOS Safari: 파일 2장 공유 시트('이미지 저장') 우선 · 실패 시 다운로드 폴백
-     인앱(인스타·카톡·틱톡·네이버·페북): 2장 미리보기 모달 + 길게 눌러 저장 + Chrome으로 열기 */
+  /* 2장 저장 공용 — r11
+     · 인앱: 공유 시트 파일 2장(즉시) → 미지원/거절 시 깔끔한 미리보기 모달(사진 2장 + ‘사진을 꾹 눌러 저장하세요’ + ‘4쪽 PDF 바로 열기’)
+     · 일반 브라우저(사파리·크롬·PC): PNG 2장 순차 다운로드(850ms 간격) + ‘저장됨’ 피드백 */
   function deliverResultPhotoPair(url1, url2, d) {
     if (!url1 || !url2) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); return; }
-    if (IN_APP || !canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }
-    if (IS_IOS_UA) {
-      var f1 = null, f2 = null, canS = false;
+    if (IN_APP) {
+      var f1 = null, f2 = null;
       try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f1 = null; f2 = null; }
-      try { canS = !!(f1 && f2 && navigator.share && navigator.canShare && navigator.canShare({ files: [f1, f2] })); } catch (e2) { canS = false; }
-      if (canS) {
-        try {
-          var p = navigator.share({ files: [f1, f2], title: "8TONGOLF 스윙 진단 결과 카드" });
-          if (p && p.then) {
-            p.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e) {} },
-              function (err) {
-                if (err && err.name === "AbortError") return;
-                downloadResultPhotoPair(url1, url2, d);
-              });
-          }
-          return;
-        } catch (e3) { /* 아래 다운로드 폴백 */ }
-      }
-      downloadResultPhotoPair(url1, url2, d);
+      if (f1 && f2 && shareFilesNow([f1, f2], "8TONGOLF 스윙 진단 결과 카드",
+          function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(lastSaveBtn); },
+          function () { openResultPhotoModal(url1, d, "both", url2); })) return;
+      openResultPhotoModal(url1, d, "both", url2);
       return;
     }
+    if (!canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }
     downloadResultPhotoPair(url1, url2, d);
   }
 
   function downloadResultPhotoPair(url1, url2, d) {
-    /* 2026-12-28 r4 — 갤럭시 Chrome 'CARD 01 만 저장되고 CARD 02(교정법) 누락' 수정:
-       같은 틱에 a.click() 두 번 금지 · CARD 01 → 850ms 뒤 CARD 02 · Android 는 개별 버튼 모달을 함께 띄워 1클릭 저장 보장 */
+    /* 2026-12-28 r4 — 갤럭시 Chrome 'CARD 01 만 저장되고 CARD 02(교정법) 누락' 수정: 같은 틱에 a.click() 두 번 금지 · CARD 01 → 850ms 뒤 CARD 02
+       r11 — 일반 브라우저는 다운로드 성공 시 ‘저장됨’ 버튼 피드백만 (Android 자동 모달 제거 · 실패 시에만 미리보기 모달) */
     toast("1/2 요약 저장 → 2/2 교정법 저장 중…");
     var ok1 = triggerDownload(url1, RESULT_PHOTO_NAME);
     setTimeout(function () {
@@ -3919,13 +3915,8 @@
           openResultPhotoModal(url1, d, "both", url2);
           return;
         }
-        if (IS_ANDROID_UA) {
-          /* Android Chrome 은 두 번째 자동 다운로드를 차단할 수 있어, 개별 버튼 모달을 함께 띄운다 */
-          toast("요약 저장 시도 · 교정법은 열린 창에서 ‘② 교정 방법 저장’을 누르면 확실합니다");
-          openResultPhotoModal(url1, d, "both", url2);
-        } else {
-          toast("2장 저장 완료!");
-        }
+        flashSaved(lastSaveBtn);
+        toast("2장 저장 완료!");
       }, 700);
     }, SAVE_PAIR_GAP_MS);
     try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e) {}
@@ -3948,6 +3939,150 @@
       deliverResultPhotoPair(r.url1 || resultPhotoDataUrl, r.url2 || resultPhoto2DataUrl, d);
     });
   }
+
+  /* ═════════ r11 (2026-12-29) — 저장 버튼 ‘저장됨’ 피드백 · ‘무료 4쪽 PDF + 결과 사진 저장’ 1탭 = PDF + 사진 2장 둘 다 ═════════ */
+  var lastSaveBtn = null;
+  (function () {
+    try {
+      document.addEventListener("click", function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest("#r9PdfBtn,#resMainSaveBtn,#uxmCtaSave,#resAfterSbsSaveBtn,#resultPhotoSaveBothBtn,#resultPhotoSaveBtn,#resultPhotoSaveBtn2,#resultPhotoThumbBtn,#resultPhotoThumbBtn2,#resPdfBtn,#resultSaveJump") : null;
+          /* 사용자가 실제로 누른 버튼만 기억 (프로그램 click() 은 isTrusted=false → 덮어쓰지 않음) */
+          if (t && ev.isTrusted) lastSaveBtn = t;
+        } catch (e) {}
+      }, true);
+    } catch (e) {}
+  })();
+  function flashSaved(btn) {
+    try {
+      if (!btn || !btn.querySelector) return;
+      var k = btn.querySelector(".r9-k, .ras-k");
+      if (!btn.__r11Saved) btn.__r11Saved = { k: k, prev: k ? k.textContent : null, html: btn.innerHTML };
+      if (k) k.textContent = "✓ 저장됨"; else btn.textContent = "✓ 저장됨";
+      if (btn.__r11Timer) clearTimeout(btn.__r11Timer);
+      btn.__r11Timer = setTimeout(function () {
+        try {
+          if (btn.__r11Saved && btn.__r11Saved.k) btn.__r11Saved.k.textContent = btn.__r11Saved.prev;
+          else if (btn.__r11Saved) btn.innerHTML = btn.__r11Saved.html;
+        } catch (e2) {}
+        btn.__r11Saved = null;
+      }, 2600);
+    } catch (e) {}
+  }
+  var pdfShareFile = null, pdfShareLoading = null;
+  function pdfAssetUrl() {
+    var a = document.getElementById("resPdfBtn") || document.getElementById("r9PdfBtn");
+    return (a && a.getAttribute("href")) || "assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
+  }
+  /* 인앱 공유 시트에 PDF 파일을 넣기 위해 미리 받아 둔다 (클릭 순간 동기 share 가능하도록) */
+  function prefetchPdfShareFile() {
+    if (pdfShareFile || pdfShareLoading) return;
+    try {
+      pdfShareLoading = fetch(pdfAssetUrl(), { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("pdf " + r.status);
+        return r.blob();
+      }).then(function (b) {
+        try { pdfShareFile = new File([b], RESULT_PDF_NAME, { type: "application/pdf" }); } catch (e) { pdfShareFile = null; }
+      }).catch(function () { pdfShareLoading = null; });
+    } catch (e) { pdfShareLoading = null; }
+  }
+  /* PDF 다운로드 — 실제 <a download data-loc> 클릭(문서 위임 GA 리스너가 pdf_download 전송) */
+  function triggerPdfDownload(loc) {
+    try {
+      var a = document.createElement("a");
+      a.href = pdfAssetUrl();
+      a.setAttribute("download", RESULT_PDF_NAME);
+      a.setAttribute("data-loc", loc || "result_top");
+      a.rel = "noopener"; a.style.display = "none";
+      document.body.appendChild(a);
+      try { a.click(); } catch (e2) { a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); }
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* PDF만 저장 — 인앱: 공유 시트(파일) 지원 시 share → 아니면 /go/pdf 로 열어 공유→파일 저장 / 일반: <a download> */
+  function savePdfOnly(btn) {
+    var b = btn || lastSaveBtn || document.getElementById("resPdfBtn");
+    if (IN_APP) {
+      if (pdfShareFile && shareFilesNow([pdfShareFile], "8TONGOLF 4쪽 가이드",
+          function () { try { gaEv("pdf_download", { page: "check", loc: "result" }); } catch (e1) {} flashSaved(b); })) return;
+      try { location.href = "/go/pdf"; } catch (e) { toast("4쪽 PDF를 열 수 없습니다"); }
+      return;
+    }
+    if (triggerPdfDownload((b && b.getAttribute && b.getAttribute("data-loc")) || "result")) flashSaved(b);
+    else toast("4쪽 PDF를 저장하지 못했습니다");
+  }
+  /* ‘무료 4쪽 PDF + 결과 사진 저장’ 1탭 — PDF + 결과 사진 2장 둘 다 */
+  function savePdfAndPhotos(btn) {
+    var b = btn || document.getElementById("r9PdfBtn");
+    if (!allAnswered()) return;
+    var d = diagnose();
+    var codeAt = codeOf();
+    try { gaEv("result_save_all_click", { page: "check", type: resultTypeKey(d), in_app: IN_APP ? 1 : 0 }); } catch (e) {}
+    var cached1 = resultPhotoDataUrl, cached2 = resultPhoto2DataUrl;
+    if (cached1 && cached2 && resultPhotoForCode === codeAt && resultPhotoOk) { deliverPdfAndPhotos(cached1, cached2, d, b); return; }
+    buildResultPhotoCards(d, function (r) {
+      if (codeOf() !== codeAt) return;
+      if (r.url1) resultPhotoDataUrl = r.url1;
+      if (r.url2) resultPhoto2DataUrl = r.url2;
+      resultPhotoForCode = codeAt;
+      resultPhotoOk = !!r.photoOk;
+      paintResultPhotoThumb(d);
+      deliverPdfAndPhotos(r.url1 || resultPhotoDataUrl, r.url2 || resultPhoto2DataUrl, d, b);
+    });
+  }
+  function deliverPdfAndPhotos(url1, url2, d, btn) {
+    if (IN_APP) {
+      if (!pdfShareFile) prefetchPdfShareFile();
+      var pngs = [];
+      try {
+        if (url1) pngs.push(dataUrlToPngFile(url1, RESULT_PHOTO_NAME));
+        if (url2) pngs.push(dataUrlToPngFile(url2, RESULT_PHOTO_NAME2));
+      } catch (e) { pngs = []; }
+      /* 1순위: 결과 사진 + PDF 파일 한 번의 공유 시트 */
+      if (pdfShareFile && pngs.length && shareFilesNow(pngs.concat([pdfShareFile]), "8TONGOLF 스윙 진단 결과 · 4쪽 가이드",
+          function () { try { gaEv("result_image_share", { which: "both_pdf" }); gaEv("pdf_download", { page: "check", loc: "result_top" }); } catch (e1) {} flashSaved(btn); },
+          function () { openResultPhotoModal(url1, d, "both", url2); })) return;
+      if (pdfShareFile && !pngs.length && shareFilesNow([pdfShareFile], "8TONGOLF 4쪽 가이드")) return;
+      /* 2순위(다중 파일 share 미지원/거절): 사진 공유 시도 → 안 되면 깔끔한 모달(사진 + 1줄 + ‘4쪽 PDF 바로 열기’) */
+      if (pngs.length && shareFilesNow(pngs, "8TONGOLF 스윙 진단 결과 카드",
+          function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(btn); toast("사진 공유 완료 · PDF는 ‘4쪽 PDF’ 버튼으로 저장하세요"); },
+          function () { openResultPhotoModal(url1, d, "both", url2); })) return;
+      if (url1 && url2) openResultPhotoModal(url1, d, "both", url2);
+      else if (url1 || url2) openResultPhotoModal(url1 || url2, d, url1 ? 1 : 2);
+      else toast("사진을 만들지 못했습니다 · ‘4쪽 PDF’를 눌러 PDF를 저장하세요");
+      return;
+    }
+    /* 일반 브라우저(사파리·크롬·PC): PDF + PNG 2장 순차 다운로드 (간격으로 다중 다운로드 차단 회피) + ‘저장됨’ 피드백 */
+    var okPdf = triggerPdfDownload("result_top");
+    try { gaEv("result_card_save_both", { page: "check", type: resultTypeKey(d), in_app: 0 }); } catch (e3) {}
+    if (!url1 || !url2) {
+      if (okPdf) { flashSaved(btn); toast("4쪽 PDF 저장됨"); }
+      else toast("저장할 수 있는 결과 사진이 없습니다");
+      return;
+    }
+    toast("4쪽 PDF + 사진 2장 저장 중…");
+    var ok1 = triggerDownload(url1, RESULT_PHOTO_NAME);
+    setTimeout(function () {
+      var ok2 = triggerDownload(url2, RESULT_PHOTO_NAME2);
+      setTimeout(function () {
+        if (ok1 && ok2) {
+          flashSaved(btn);
+          toast(okPdf ? "4쪽 PDF + 사진 2장 저장됨!" : "사진 2장 저장됨 · PDF가 빠졌으면 ‘4쪽 PDF’ 버튼을 누르세요");
+        } else if (okPdf || ok1 || ok2) {
+          flashSaved(btn);
+          toast("저장됨 · 빠진 사진이 있으면 ‘저장 옵션 더보기’에서 길게 눌러 저장하세요");
+        } else {
+          toast("저장이 막혔습니다 · 사진을 길게 눌러 저장하세요");
+          openResultPhotoModal(url1, d, "both", url2);
+        }
+      }, 600);
+    }, SAVE_PAIR_GAP_MS);
+    try { gaEv("result_image_download", { page: "check", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e4) {}
+  }
+  window.__8tSavePdfAndPhotos = function (btn) { try { savePdfAndPhotos(btn || document.getElementById("r9PdfBtn")); } catch (e) {} };
+  window.__8tSavePdfOnly = function (btn) { try { savePdfOnly(btn || document.getElementById("resPdfBtn")); } catch (e) {} };
+  window.__8tFlashSaved = flashSaved;
 
   function bindResultPhotoCard() {
     if ($("resultPhotoSaveBtn")) $("resultPhotoSaveBtn").addEventListener("click", function () { saveResultPhotoCard(1); });
@@ -3972,31 +4107,6 @@
     if ($("rpSaveBtn")) $("rpSaveBtn").addEventListener("click", saveFromResultPhotoModal);
     if ($("rpSave1")) $("rpSave1").addEventListener("click", function () { saveModalItem(0); });
     if ($("rpSave2")) $("rpSave2").addEventListener("click", function () { saveModalItem(1); });
-    /* r5 — 인앱 모달: 🔗 현재 링크 복사(결과 r= 유지) · 🌐 Chrome으로 열기(intent:// · target 없이 바로 열기) */
-    if ($("rpCopyLink")) $("rpCopyLink").addEventListener("click", function () {
-      try { gaEv("result_inapp_copy_link", { page: "check", via: "modal" }); } catch (e) {}
-      copyText(resultShareUrl(), "링크 복사됨 · Chrome·Safari 주소창에 붙여넣으면 바로 저장 화면이 열립니다");
-    });
-    if ($("rpOpenChrome")) $("rpOpenChrome").addEventListener("click", function () {
-      var href = this.getAttribute("href") || "";
-      if (!/^intent:\/\//.test(href)) return;
-      try { gaEv("result_inapp_open_chrome", { page: "check", via: "modal" }); } catch (e) {}
-      setTimeout(function () {
-        try { if (document.visibilityState === "visible") toast("안 열리면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기"); } catch (e2) {}
-      }, 1500);
-    });
-    if ($("cardCopyLink")) $("cardCopyLink").addEventListener("click", function () {
-      try { gaEv("result_inapp_copy_link", { page: "check", via: "card_modal" }); } catch (e) {}
-      copyText(resultShareUrl(), "링크 복사됨 · Chrome·Safari 주소창에 붙여넣으면 바로 저장 화면이 열립니다");
-    });
-    if ($("cardOpenChrome")) $("cardOpenChrome").addEventListener("click", function () {
-      var href = this.getAttribute("href") || "";
-      if (!/^intent:\/\//.test(href)) return;
-      try { gaEv("result_inapp_open_chrome", { page: "check", via: "card_modal" }); } catch (e) {}
-      setTimeout(function () {
-        try { if (document.visibilityState === "visible") toast("안 열리면 ‘🔗 현재 링크 복사’ → Chrome 주소창에 붙여넣기"); } catch (e2) {}
-      }, 1500);
-    });
   }
   bindResultPhotoCard();
   ensureResultMarks(function () {}, null);
@@ -5325,24 +5435,37 @@
     /* 2026-12-28 r4: STEP BY STEP 비교 카드는 저장 영역(#resActions) 바로 밑(#resStepByStepWrap)으로 이동 — 혼합형·순수형 공통.
        #resKeyBlock 에는 02 내 연습법 vs 쟤 연습법만 남긴다 (혼합형·순수형 바로 STAMP 아래). */
     var kb = $("resKeyBlock");
+    var sbsHtml = stepByStepHtml(d);
     if (kb) {
       if (d.kind === "mixed") {
-        kb.innerHTML = practiceSplitHtml(d, false);
+        /* r11(2026-12-29) — 원위치 복구: 혼합형은 STAMP 01~06 바로 아래에 STEP BY STEP · 섞인 단계만 옮기기 → 그 아래 02 내 연습법 vs 쟤 연습법
+           (r4 4a1fee37 에서 저장 영역 밑으로 내려갔던 것을 STAMP 아래로 되돌림 · 좌우 규칙·문구는 기존 그대로) */
+        kb.innerHTML = sbsHtml + practiceSplitHtml(d, false);
       } else {
         kb.innerHTML = '<div class="key-cap"><span class="kc-k">연습 방향 · 뭘 이어가야 하는지</span><span class="kc-s">지금 → 유지 방향</span></div>' + practiceSplitHtml(d, true);
       }
       kb.setAttribute("data-kind", d.kind);
       kb.hidden = false;
+      var asbKb = $("resAfterSbsSaveBtn");
+      if (asbKb) asbKb.addEventListener("click", function () { var b = $("resultPhotoSaveBothBtn"); if (b) b.click(); });
     }
-    /* 2026-12-28 r4 — STEP BY STEP 비교 카드(사진 + 동작·체크·주의 3가지) + 사진 끝난 직후 '내 스윙 카드 저장' 버튼 */
+    /* 2026-12-28 r4 — STEP BY STEP 비교 카드(사진 + 동작·체크·주의 3가지) + 사진 끝난 직후 '내 스윙 카드 저장' 버튼
+       r11 — 순수형만 이 자리(저장 영역 아래). 혼합형은 위 #resKeyBlock(STAMP 01~06 바로 아래)에 표시 */
     var sbsWrap = $("resStepByStepWrap");
     if (sbsWrap) {
-      sbsWrap.innerHTML = stepByStepHtml(d);
-      sbsWrap.setAttribute("data-kind", d.kind);
-      sbsWrap.hidden = false;
-      var asb = $("resAfterSbsSaveBtn");
-      if (asb) asb.addEventListener("click", function () { var b = $("resultPhotoSaveBothBtn"); if (b) b.click(); });
+      if (d.kind === "mixed") {
+        sbsWrap.innerHTML = "";
+        sbsWrap.hidden = true;
+        sbsWrap.removeAttribute("data-kind");
+      } else {
+        sbsWrap.innerHTML = sbsHtml;
+        sbsWrap.setAttribute("data-kind", d.kind);
+        sbsWrap.hidden = false;
+        var asb = $("resAfterSbsSaveBtn");
+        if (asb) asb.addEventListener("click", function () { var b = $("resultPhotoSaveBothBtn"); if (b) b.click(); });
+      }
     }
+    if (IN_APP) prefetchPdfShareFile();
     fitResultHeroText();
     setViewMode(VIEW_MODE);
     renderFavs();
@@ -7126,30 +7249,29 @@
   };
 })();
 
-/* ══ r9 (2026-12-28) — 상단 1탭 PDF 버튼: 4쪽 PDF 다운로드 + 결과 사진 2장 저장 동시 실행 ══
-   · PDF는 a[download] 기본 동작으로 즉시 내려받고, 결과 사진 2장은 260ms 뒤 기존 저장 버튼(#resultPhotoSaveBothBtn)을 클릭 = 기존 저장 경로(saveBothResultPhotoCards) 그대로
-   · 브라우저 다중 다운로드 차단 방지용 순차 딜레이 · 진행·완료 안내는 기존 저장 토스트('2장 저장 완료!' 등)를 그대로 사용
-   · 친구 결과 보기(body.viewing-friend)에서는 사진 저장 없이 PDF만
-   · GA4: 기존 위임 리스너가 이 a 태그의 href를 보고 pdf_download(loc: result_top) · 사진 저장은 기존 result_card_save_both/result_image_download 그대로 전송 */
+/* ══ r11 (2026-12-29) — ‘무료 4쪽 PDF + 결과 사진 저장’ 1탭 = PDF + 결과 사진 2장 둘 다 바로 저장 · 경고 박스 0 · ‘4쪽 PDF’ 버튼 인앱 대응 ══
+   · 인앱(인스타·페북 등): 공유 시트(사진 2장 + PDF 파일) 한 번 → 미지원/거절 시 깔끔한 모달(사진 + ‘사진을 꾹 눌러 저장하세요’ + ‘4쪽 PDF 바로 열기’)
+   · 일반 브라우저(사파리·크롬·PC): PDF + PNG 2장 순차 다운로드 + 버튼 ‘저장됨’ 피드백
+   · 친구 결과 보기(body.viewing-friend)에서는 PDF만 */
 (function(){
   var btn = document.getElementById('r9PdfBtn');
-  if (!btn) return;
-  function r9Toast(msg){
-    try {
-      var el = document.getElementById('toast'); if (!el) return;
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(window.__r9ToastTimer);
-      window.__r9ToastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
-    } catch (e) {}
-  }
-  btn.addEventListener('click', function(){
-    if (document.body.classList.contains('viewing-friend')) return; /* 친구 결과: PDF만 */
-    r9Toast('4쪽 PDF 받는 중 · 결과 사진 2장도 함께 저장합니다');
-    setTimeout(function(){
+  var pdfBtn = document.getElementById('resPdfBtn');
+  var FRIEND = function(){ return document.body.classList.contains('viewing-friend'); };
+  if (btn) {
+    btn.addEventListener('click', function(ev){
+      try { ev.preventDefault(); } catch (e) {}
+      try { ev.stopPropagation(); } catch (e0) {}   /* 원래 앵커 클릭의 GA pdf_download 중복 집계 방지 (아래 저장 헬퍼가 1회 전송) */
       try {
-        var b = document.getElementById('resultPhotoSaveBothBtn');
-        if (b) b.click();
-      } catch (e) {}
-    }, 260);
-  });
+        if (FRIEND()) { if (window.__8tSavePdfOnly) window.__8tSavePdfOnly(pdfBtn || btn); return; }
+        if (window.__8tSavePdfAndPhotos) window.__8tSavePdfAndPhotos(btn);
+      } catch (e2) {}
+    });
+  }
+  if (pdfBtn) {
+    pdfBtn.addEventListener('click', function(ev){
+      try { ev.preventDefault(); } catch (e) {}
+      try { ev.stopPropagation(); } catch (e0) {}
+      try { if (window.__8tSavePdfOnly) window.__8tSavePdfOnly(pdfBtn); } catch (e2) {}
+    });
+  }
 })();
