@@ -6446,7 +6446,7 @@
     var recCoach = el.getAttribute('data-rec-coach');
     if(recCoach) ev('rec_video_click', { page: 'check', type: el.getAttribute('data-rec-type') || '', coach: recCoach, ep: el.getAttribute('data-rec-ep') || '' });
     if(href.indexOf('8tongolf-swing-guide-4p.pdf') > -1 || href.indexOf('8tongolf-bio/pdf.html') > -1) ev('pdf_download', { page: 'check', loc: el.getAttribute('data-loc') || 'top' });
-    else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'check' });
+    else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'check', loc: el.id || el.getAttribute('data-loc') || (el.classList.contains('sb-kakao') ? 'banner' : el.classList.contains('cta-btn') ? 'cta' : 'inline') });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'check' });
     else if(href.indexOf('instagram.com') > -1) ev('social_instagram', { page: 'check' });
   }, {passive:true});
