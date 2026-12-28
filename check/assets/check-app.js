@@ -7125,3 +7125,31 @@
     };
   };
 })();
+
+/* ══ r9 (2026-12-28) — 상단 1탭 PDF 버튼: 4쪽 PDF 다운로드 + 결과 사진 2장 저장 동시 실행 ══
+   · PDF는 a[download] 기본 동작으로 즉시 내려받고, 결과 사진 2장은 260ms 뒤 기존 저장 버튼(#resultPhotoSaveBothBtn)을 클릭 = 기존 저장 경로(saveBothResultPhotoCards) 그대로
+   · 브라우저 다중 다운로드 차단 방지용 순차 딜레이 · 진행·완료 안내는 기존 저장 토스트('2장 저장 완료!' 등)를 그대로 사용
+   · 친구 결과 보기(body.viewing-friend)에서는 사진 저장 없이 PDF만
+   · GA4: 기존 위임 리스너가 이 a 태그의 href를 보고 pdf_download(loc: result_top) · 사진 저장은 기존 result_card_save_both/result_image_download 그대로 전송 */
+(function(){
+  var btn = document.getElementById('r9PdfBtn');
+  if (!btn) return;
+  function r9Toast(msg){
+    try {
+      var el = document.getElementById('toast'); if (!el) return;
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window.__r9ToastTimer);
+      window.__r9ToastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+    } catch (e) {}
+  }
+  btn.addEventListener('click', function(){
+    if (document.body.classList.contains('viewing-friend')) return; /* 친구 결과: PDF만 */
+    r9Toast('4쪽 PDF 받는 중 · 결과 사진 2장도 함께 저장합니다');
+    setTimeout(function(){
+      try {
+        var b = document.getElementById('resultPhotoSaveBothBtn');
+        if (b) b.click();
+      } catch (e) {}
+    }, 260);
+  });
+})();

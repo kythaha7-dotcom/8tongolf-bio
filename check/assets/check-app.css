@@ -3074,3 +3074,24 @@ html.large-text .oxb{width:17px;height:17px;font-size:12px}
 .rp-longpress[hidden]{display:none !important}
 html.dark .rp-inapp{background:#0E1216}
 html.dark .rp-open-big{background:linear-gradient(180deg,#FFE98A 0%,#E0B23C 100%);color:#14171A !important}
+
+/* ══ r9 (2026-12-28) — 진단 완료 화면 상단 1탭 CTA 버튼 2개 (무료 4쪽 PDF + 결과 사진 저장 · 1:1 오픈채팅 상담) ══
+   · 색·폰트·톤은 기존 매트 블랙 팔레트(#14171A · #FFFFFF · #8F1216 · #D4A72C · #FEFDE1)만 사용
+   · PC(≥960px) 0-scroll 배치는 그대로 — 모바일 전용 표시
+   · 중복 정리: 상단 '결과 사진 2장 저장' 점프 필(#resultSaveJump)은 하단 고정 저장 바(#uxmThumbCta)와 같은 동작이라 모바일에서 숨김
+   · 12/28 #123113: 룸 이용료 · 예약제 문구는 버튼 영역에서 제외(버튼 2개만) */
+.r9-cta{display:none}
+@media (max-width:959.98px){
+  .r9-cta{display:block;margin:10px 0 12px;padding:10px 11px;border:1px solid #DCD6C8;border-radius:12px;background:#FFFFFF;box-shadow:0 2px 12px rgba(20,23,26,.06)}
+  .r9-cta .r9-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:8px 12px;border-radius:10px;font-family:var(--sans);font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.2;text-decoration:none;text-align:center;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .r9-cta .r9-btn:active{transform:scale(.99)}
+  .r9-cta .r9-btn + .r9-btn{margin-top:8px}
+  .r9-cta .r9-k{white-space:nowrap}
+  .r9-cta .r9-pdf{background:linear-gradient(180deg,#A0161B 0%,#8F1216 52%,#7A0E12 100%);border:1px solid #6E0B0F;color:#FFFFFF;box-shadow:0 3px 0 #56070A,0 8px 18px rgba(143,18,22,.24);font-size:clamp(14.5px,4.5vw,17px)}
+  .r9-cta .r9-pdf:active{transform:translateY(2px)}
+  .r9-cta .r9-chat{background:#14171A;border:1px solid #14171A;color:#FEFDE1;box-shadow:0 2px 9px rgba(20,23,26,.16)}
+  .r9-cta .r9-ico{flex:0 0 auto;display:block}
+  #screen-result #resultSaveJump{display:none !important}
+}
+html.dark .r9-cta{background:#1A1F25;border-color:#343C44}
+html.dark .r9-cta .r9-chat{background:#0E1114;border-color:#44505C;color:#F1EEE6}
