@@ -9,7 +9,7 @@
   var LINKS = {
     yt: "https://www.youtube.com/@8TonGolf/join",
     ig: "https://www.instagram.com/8tongolf/",
-    kakao: "https://pf.kakao.com/_UYKkX/chat",
+    kakao: "https://open.kakao.com/o/sTO6vx6e",
     linktree: "https://8tongolf.com/"
   };
   /* 카드 하단 구석 초소형 빌드 각인 — 다음 업데이트 때 숫자만 바꿔 준다 (2026-12-25 사용자 #107635·#107644·#107655·#107658) */
@@ -1189,19 +1189,19 @@
     if ($("resChecklist")) $("resChecklist").innerHTML = checklistHtml(d);
 
     var sum = consultSummary(d);
-    if ($("resCode")) $("resCode").innerHTML = '<div class="tool-card code-card" id="codeCard"><div class="tool-head"><span class="boxhd">상담 코드</span><span>카카오톡 채널 채팅창에 붙여 넣기</span></div>'
+    if ($("resCode")) $("resCode").innerHTML = '<div class="tool-card code-card" id="codeCard"><div class="tool-head"><span class="boxhd">상담 코드</span><span>카카오톡 오픈채팅 채팅창에 붙여 넣기</span></div>'
       + '<span class="code-big" id="consultCode">' + esc(consultCode()) + '</span>'
       + '<p class="code-line" id="consultLine">' + esc(sum) + '</p>'
       + '<button type="button" class="tool-btn" id="codeCopyBtn"><span class="cc-lead"><svg class="cc-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="14" height="14" rx="2.2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="cc-txt">상담 코드 · 한 줄 요약 복사</span></span><span class="cc-arrow" aria-hidden="true">→</span></button>'
-      + '<p class="cc-flow" id="codeFlowHint">① 위 버튼으로 코드 복사 → ② 아래 카카오톡 채널 채팅창에 붙여 넣기</p></div>';
+      + '<p class="cc-flow" id="codeFlowHint">① 위 버튼으로 코드 복사 → ② 아래 카카오톡 오픈채팅 채팅창에 붙여 넣기</p></div>';
     var copyBtn = $("codeCopyBtn");
     if (copyBtn) {
       var ccOrig = copyBtn.innerHTML;
       copyBtn.addEventListener("click", function () {
-        copyText(sum + "\n" + SITE_URL + "?r=" + (lastCode || codeOf()), "상담 코드와 요약을 복사했습니다. 카카오톡 채널 채팅창에 붙여넣으십시오.");
+        copyText(sum + "\n" + SITE_URL + "?r=" + (lastCode || codeOf()), "상담 코드와 요약을 복사했습니다. 카카오톡 오픈채팅 채팅창에 붙여넣으십시오.");
         gaEv("consult_code_copy", { code: consultCode() });
         copyBtn.classList.add("cc-done");
-        copyBtn.innerHTML = '<span class="cc-lead"><svg class="cc-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="cc-txt">✓ 복사됨! 아래 카카오톡 채널 채팅창에 붙여 넣으세요 ↓</span></span>';
+        copyBtn.innerHTML = '<span class="cc-lead"><svg class="cc-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="cc-txt">✓ 복사됨! 아래 카카오톡 오픈채팅 채팅창에 붙여 넣으세요 ↓</span></span>';
         clearTimeout(copyBtn._ccTimer);
         copyBtn._ccTimer = setTimeout(function () {
           copyBtn.classList.remove("cc-done");
@@ -6323,7 +6323,7 @@
     var recCoach = el.getAttribute('data-rec-coach');
     if(recCoach) ev('rec_video_click', { page: 'check', type: el.getAttribute('data-rec-type') || '', coach: recCoach, ep: el.getAttribute('data-rec-ep') || '' });
     if(href.indexOf('8tongolf-swing-guide-4p.pdf') > -1 || href.indexOf('8tongolf-bio/pdf.html') > -1) ev('pdf_download', { page: 'check', loc: el.getAttribute('data-loc') || 'top' });
-    else if(href.indexOf('pf.kakao.com') > -1) ev('lesson_kakao', { page: 'check' });
+    else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'check' });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'check' });
     else if(href.indexOf('instagram.com') > -1) ev('social_instagram', { page: 'check' });
   }, {passive:true});
@@ -6418,7 +6418,7 @@
         var ql = document.getElementById('lessonQuickLabel');
         var qtxt = sel.length
           ? '선택한 ' + sel.length + '개 단계로 1:1 레슨 바로 문의'
-          : '1:1 레슨 카카오톡 채널 바로 문의';
+          : '1:1 레슨 카카오톡 오픈채팅 바로 문의';
         if (ql) { ql.textContent = qtxt; } else { qb.textContent = qtxt; }
       }
       if(qh){
@@ -6428,7 +6428,7 @@
       }
       return;
     }
-    var ka = e.target && e.target.closest && e.target.closest('a[href*="pf.kakao.com"]');
+    var ka = e.target && e.target.closest && e.target.closest('a[href*="open.kakao.com"]');
     if(ka){
       var kaMsg = '';
       try {

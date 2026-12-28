@@ -1930,7 +1930,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
       </div>
       <div class="res-actions" id="resActions" aria-label="Save and share">
         <button type="button" class="ras ras-main" id="resMainSaveBtn"><span class="ras-k">Save my swing cards</span><span class="ras-s" id="resMainSaveSub">Summary + Fix guide · 2 images</span></button>
-        <a class="ras ras-sub" id="resPdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r6" download="8TONGOLF_4page_guide.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4-page PDF</span></a>
+        <a class="ras ras-sub" id="resPdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4page_guide.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4-page PDF</span></a>
         <button type="button" class="ras ras-sub" id="resShareBtn"><span class="ras-tag" aria-hidden="true">Share</span><span class="ras-k">Share</span></button>
       </div>
       <p class="inapp-tip" id="inappTip" hidden>Saving may be blocked inside Instagram/TikTok · tap ⋯ → Open in Safari/Chrome</p>
@@ -8028,7 +8028,7 @@ html.dark .site-foot{background-color:#0A0B0D !important;background-image:linear
     var recCoach = el.getAttribute('data-rec-coach');
     if(recCoach) ev('rec_video_click', { page: 'en', type: el.getAttribute('data-rec-type') || '', coach: recCoach, ep: el.getAttribute('data-rec-ep') || '' });
     if(href.indexOf('8tongolf-swing-guide-4p.pdf') > -1 || href.indexOf('8tongolf-bio/pdf.html') > -1) ev('pdf_download', { page: 'en', loc: el.getAttribute('data-loc') || 'top' });
-    else if(href.indexOf('pf.kakao.com') > -1) ev('lesson_kakao', { page: 'en' });
+    else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'en' });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'en' });
     else if(href.indexOf('instagram.com') > -1) ev('social_instagram', { page: 'en' });
   }, {passive:true});
