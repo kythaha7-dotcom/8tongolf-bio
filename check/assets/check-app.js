@@ -803,7 +803,7 @@
       + guide
       + '<div class="' + gridCls + '">' + cards + '</div>'
       + '<div class="rec-foot">' + line
-      + '<a class="rec-all" href="' + MEM_ALL_URL + '" target="_blank" rel="noopener" data-rec-type="' + type + '" data-rec-all="1"><span>▶ 유튜브 멤버십에서 6편 전체 보기</span><span class="arr">→</span></a></div>';
+      + '<a class="rec-all" href="' + MEM_ALL_URL + '" target="_blank" rel="noopener" data-rec-type="' + type + '" data-rec-all="1"><span>▶ 유튜브에서 6편 전체 보기</span><span class="arr">→</span></a></div>';
     wrap.hidden = false;
   }
 
@@ -1184,7 +1184,7 @@
     var drill = drillFor(d);
     if ($("resDrill")) $("resDrill").innerHTML = '<div class="tool-card" id="drillCard"><div class="tool-head"><span class="boxhd">오늘의 1가지 드릴</span><span>내 타입 맞춤 처방</span></div>'
       + '<p class="tool-title">' + esc(drill.title) + '</p><p class="tool-body">' + esc(drill.body) + '</p>'
-      + '<a class="tool-btn yt" id="drillYtBtn" href="https://www.youtube.com/@8TonGolf/join?utm_source=check_result&utm_medium=drill" target="_blank" rel="noopener"><span>▶ 유튜브 멤버십에서 단계별 교정 영상 보기</span><span>→</span></a></div>';
+      + '<a class="tool-btn yt" id="drillYtBtn" href="https://www.youtube.com/@8TonGolf/join?utm_source=check_result&utm_medium=drill" target="_blank" rel="noopener"><span>▶ 유튜브에서 단계별 교정 영상 보기</span><span>→</span></a></div>';
 
     if ($("resChecklist")) $("resChecklist").innerHTML = checklistHtml(d);
 

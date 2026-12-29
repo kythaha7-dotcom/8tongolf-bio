@@ -8,7 +8,7 @@
      == 하단 푸터 위 2중 선(위 빨강 #8F1216 4px + 아래 노랑 #D4A72C 2px)의 거울 대칭 · 같은 두께 · 같은 헥스
      (/check/, /check/en/, 홈 / 공통)
   2. 혼합형 결과에서 STAMP 01~06 바로 아래 STEP BY STEP 순서
-  3. 푸터 '8TONGOLF 허브' 0건 · '유튜브 멤버십' 0건 → '유튜브'(영문 'YouTube') 고정
+  3. 푸터 '8TONGOLF 허브' 0건 · '유튜브 멤버십'/'유튜브 멤버쉽'/'YouTube Membership' 0건(사이트 전체 소스 + 렌더 본문 전수) → '유튜브'(영문 'YouTube') 고정
   4. 헤더 우측 EN(/check/) · KO(/check/en/) 대칭 존재, 푸터 중복 EN/KO 0건
   5. open.kakao.com 링크에 target="_blank" 0건 (홈 · /check/ · /check/en/ 전수)
   6. 인스타 인앱 경고 박스(inappTip 등 노란 경고 팁) 0건
@@ -164,7 +164,35 @@ def static_checks(root: Path):
           "푸터 '8TONGOLF 허브' 0건 (ko/en/home)")
     check("8TONGOLF Hub" not in ko and "8TONGOLF Hub" not in en and "8TONGOLF Hub" not in home,
           "푸터 '8TONGOLF Hub' 0건 (ko/en/home)")
-    check("유튜브 멤버십" not in ko and "유튜브 멤버쉽" not in ko, "/check/ '유튜브 멤버십' 0건")
+    # 3-1) '유튜브 멤버십/멤버쉽/YouTube Membership' 사이트 전체 소스 전수 0건 (푸터·본문·JS·인라인 포함)
+    MEMBERSHIP_RE = re.compile(r"유튜브\s*멤버(십|쉽)|YouTube\s+Membership", re.I)
+    site_text_rels = [
+        "index.html", "404.html", "pdf.html", "privacy.html",
+        "check/index.html", "check/en/index.html",
+        "check/assets/check-app.js", "check/assets/check-app-tail.js", "check/assets/check-app.css",
+    ]
+    mem_hits = []
+    scanned = 0
+    for rel in site_text_rels:
+        sp = root / rel
+        if not sp.exists():
+            continue
+        scanned += 1
+        ms = [m.group(0) for m in MEMBERSHIP_RE.finditer(sp.read_text(encoding="utf-8"))]
+        if ms:
+            mem_hits.append(f"{rel}:{len(ms)}")
+    check(scanned == len(site_text_rels) and not mem_hits,
+          f"사이트 전체 '유튜브 멤버십/멤버쉽/YouTube Membership' 0건 ({scanned}개 소스 전수)",
+          ", ".join(mem_hits) if mem_hits else "0건")
+    check("▶ 유튜브에서 6편 전체 보기" in js_ko and "▶ 유튜브에서 단계별 교정 영상 보기" in js_ko,
+          "check-app.js 본문 버튼 = '▶ 유튜브에서 6편 전체 보기' · '▶ 유튜브에서 단계별 교정 영상 보기'")
+    check("▶ See all 6 episodes on YouTube<" in en and "▶ Step-by-step correction videos on YouTube<" in en,
+          "/check/en/ 본문 버튼 = 'See all 6 episodes on YouTube' · 'Step-by-step correction videos on YouTube'")
+    check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
+          and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
+          "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
+    check("check-app.js?v=20261229r16" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261229r16")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -266,7 +294,8 @@ MEASURE_JS = r"""() => {
     inappTip: document.querySelectorAll('#inappTip, .inapp-tip, #rpInappBox, #cardInappBox').length,
     badWords: ((document.body.innerText||'').match(/틀렸다|잘못됐다/g) || []).length,
     hub: (document.body.innerText.split('8TONGOLF 허브').length - 1) + (document.body.innerText.split('8TONGOLF Hub').length - 1),
-    memo: (document.body.innerText.split('유튜브 멤버십').length - 1),
+    membership: ((document.body.innerText || '').match(/유튜브\s*멤버(십|쉽)|YouTube\s+Membership/gi) || []).length,
+    membershipHtml: ((document.documentElement.innerHTML || '').match(/유튜브\s*멤버(십|쉽)|YouTube\s+Membership/gi) || []).length,
   };
 }"""
 
@@ -390,7 +419,9 @@ def browser_checks(root: Path, base=None):
             check(m["kakaoBlank"] == 0, f"{tag} open.kakao target=_blank 0건", str(m["kakaoBlank"]))
             check(m["inappTip"] == 0, f"{tag} inappTip/경고 박스 0건")
             check(m["badWords"] == 0, f"{tag} 금지어 0건", str(m["badWords"]))
-            check(m["hub"] == 0 and m["memo"] == 0, f"{tag} 허브/유튜브 멤버십 문구 0건", f"hub={m['hub']} memo={m['memo']}")
+            check(m["hub"] == 0 and m["membership"] == 0 and m["membershipHtml"] == 0,
+                  f"{tag} 허브/유튜브 멤버십 문구 0건(렌더 본문+HTML 전수)",
+                  f"hub={m['hub']} text={m['membership']} html={m['membershipHtml']}")
             check(len(errs) == 0, f"{tag} 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
@@ -409,8 +440,8 @@ def browser_checks(root: Path, base=None):
             c.close()
 
         # ---- mixed result: STAMP 01~06 → STEP BY STEP (mobile 390, local /check/) + IN_APP save flow ----
-        def flow(pg, pattern="111112"):
-            pg.goto(base + "/check/?notrack=1&reset=1", wait_until="load", timeout=60000)
+        def flow(pg, pattern="111112", path="/check/"):
+            pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
             pg.wait_for_timeout(1200)
             pg.click("#startBtn", timeout=15000)
             pg.wait_for_timeout(500)
@@ -431,6 +462,23 @@ def browser_checks(root: Path, base=None):
         check(o["sbsInKb"] and o["stampsBottom"] is not None and o["sbsTop"] is not None and o["sbsTop"] >= o["stampsBottom"] - 1,
               "[mixed] STAMP 01~06 바로 아래 STEP BY STEP", str(o))
         check(o["sbsWrapHidden"] is True and o["sbsWrapChildren"] == 0, "[mixed] 아래쪽 STEP BY STEP 중복 0", str(o))
+        rc = pg.evaluate(r"""() => { const t = document.body.innerText || '';
+          const links = [...document.querySelectorAll('#recWrap a.rec-all, #drillYtBtn')].map(a => a.innerText.trim());
+          return {bad: (t.match(/유튜브\s*멤버(십|쉽)|YouTube\s+Membership/gi) || []).length, links}; }""")
+        check(rc["bad"] == 0 and len(rc["links"]) >= 2 and all("유튜브" in x for x in rc["links"]),
+              "[mixed 결과] 결과 화면 본문 '유튜브 멤버십' 0건 + 추천/드릴 버튼 '유튜브'", str(rc))
+        c.close()
+
+        # EN mixed result: rendered buttons say 'on YouTube' (no 'YouTube Membership')
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        c.add_init_script("try{Object.defineProperty(Navigator.prototype,'language',{get:function(){return 'en-US';}});}catch(e){}")
+        pg = c.new_page()
+        flow(pg, path="/check/en/")
+        rc_en = pg.evaluate(r"""() => { const t = document.body.innerText || '';
+          const links = [...document.querySelectorAll('#recWrap a.rec-all, #drillYtBtn')].map(a => a.innerText.trim());
+          return {bad: (t.match(/YouTube\s+Membership/gi) || []).length, links}; }""")
+        check(rc_en["bad"] == 0 and len(rc_en["links"]) >= 2 and all("on YouTube" in x for x in rc_en["links"]),
+              "[EN mixed 결과] 결과 화면 본문 'YouTube Membership' 0건 + 추천/드릴 버튼 'on YouTube'", str(rc_en))
         c.close()
 
         # IN_APP (Instagram UA) + share resolves → 2 files only (no PDF)
