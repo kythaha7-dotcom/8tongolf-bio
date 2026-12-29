@@ -114,7 +114,8 @@ def check_footer_links(html, lang):
         return None
     texts = []
     for nav in foot:
-        texts.append([re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", a)).strip() for a in re.findall(r"<a\b[^>]*>.*?</a>", nav, re.S)])
+        anchors = [a for a in re.findall(r"<a\b[^>]*>.*?</a>", nav, re.S) if "foot-lang" not in a.split(">", 1)[0]]
+        texts.append([re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", a)).strip() for a in anchors])
     return texts
 
 
@@ -191,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2041" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
-    check("check-app.css?v=20261230r2041" in ko and "check-app.css?v=20261230r2041" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2041 (r20.4.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r2041" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
+    check("check-app.js?v=20261230r2042" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2042 (r20.4.2)")
+    check("check-app.css?v=20261230r2042" in ko and "check-app.css?v=20261230r2042" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2042 (r20.4.2 · ko/en)")
+    check("check-app-tail.js?v=20261230r2042" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2042 (r20.4.2)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -212,18 +213,27 @@ def static_checks(root: Path):
         return m.group(1) if m else ""
 
     rk, re_ = ribbon_of(ko), ribbon_of(en)
-    check('class="ribbon-lang"' in rk and '>EN</a>' in rk and 'href="/check/en/"' in rk,
-          "/check/ 헤더 우측 EN 알약 → /check/en/")
-    check('class="ribbon-lang"' in re_ and '>KO</a>' in re_ and 'href="/check/"' in re_,
-          "/check/en/ 헤더 우측 KO 알약 → /check/")
-    check("foot-lang" not in ko and "foot-lang" not in en, "푸터 중복 EN/KO(foot-lang) 0건")
-    check(ko.count('class="ribbon-lang"') == 1 and en.count('class="ribbon-lang"') == 1,
-          "헤더 EN/KO 알약 각 1개(중복 0)")
-    # EN/KO pill must not sit in the footer nav
-    for name, html in (("/check/", ko), ("/check/en/", en)):
+    # r20.4.2 — EN/KO 언어 전환은 헤더에서 빼고 푸터(.foot-lang)로 이동 · 헤더 우측은 '다이렉트 1:1 레슨 문의' 하나만
+    check("ribbon-lang" not in rk and "ribbon-lang" not in re_,
+          "/check/·/check/en/ 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)")
+    check("ribbon-lang" not in ribbon_of(home), "홈 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)")
+    check("다이렉트 1:1 레슨 문의" in rk and 'id="lessonTopBtn"' in rk and 'href="https://open.kakao.com/o/sTO6vx6e"' in rk,
+          "/check/ 헤더 우측 = '다이렉트 1:1 레슨 문의' 골드 버튼 하나만")
+    check(">Direct 1:1 Lesson</a>" in re_ and 'id="lessonTopBtn"' in re_ and 'href="https://open.kakao.com/o/sTO6vx6e"' in re_,
+          "/check/en/ 헤더 우측 = 'Direct 1:1 Lesson' 골드 버튼 하나만")
+    check(ko.count('class="ribbon-lang"') == 0 and en.count('class="ribbon-lang"') == 0,
+          "헤더 ribbon-lang 0개 (ko/en)")
+    check(ko.count('class="foot-lang"') == 3 and en.count('class="foot-lang"') == 3,
+          "/check/·/check/en/ 푸터 3곳 모두 .foot-lang 언어 링크 1개씩",
+          str((ko.count('class="foot-lang"'), en.count('class="foot-lang"'))))
+    for name, html, exp_href, exp_txt in (("/check/", ko, "/check/en/", ">EN</a>"), ("/check/en/", en, "/check/", ">KO</a>")):
         navs = re.findall(r'<nav class="foot-links"[^>]*>(.*?)</nav>', html, re.S)
-        check(all("ribbon-lang" not in n and not re.search(r">\s*(EN|KO|KR)\s*</a>", n) for n in navs),
-              f"{name} 푸터에 EN/KO/KR 언어 링크 0건")
+        okn = len(navs) == 3 and all(f'class="foot-lang"' in n and f'href="{exp_href}"' in n and exp_txt in n for n in navs)
+        check(okn, f"{name} 푸터 3곳 모두 .foot-lang {exp_txt[1:3]} → {exp_href}")
+    check('class="foot-lang"' in home and 'href="/check/en/"' in home.split('class="foot-lang"')[1][:160] and "foot-lang" in home,
+          "홈 푸터에 EN 언어 링크(.foot-lang → /check/en/) 1개")
+    check("foot-lang" not in ribbon_of(home) and "foot-lang" not in rk and "foot-lang" not in re_,
+          "헤더에 foot-lang 0건")
 
     # 5) open.kakao.com target="_blank" 0건
     for name, p in (("홈", home_page), ("/check/", check_page), ("/check/en/", en_page),
@@ -273,11 +283,9 @@ def static_checks(root: Path):
           "홈 헤더 • 1:1 레슨 문의 버튼 존재 (open.kakao.com · rb-lesson)", (les_tag.group(0)[:120] if les_tag else "없음"))
     check(les_tag is not None and "target" not in les_tag.group(0).lower(),
           "홈 헤더 1:1 레슨 문의 target 없음(target=_blank 금지)")
-    check("1:1 레슨 문의" in mast_html and "lq-dot" in mast_html,
-          "홈 헤더 1:1 레슨 문의 문구 + 하늘색 lq-dot")
-    lang_tag = re.search(r'<a[^>]*class="ribbon-lang"[^>]*>EN</a>', mast_html)
-    check(lang_tag is not None and 'href="/check/en/"' in lang_tag.group(0),
-          "홈 헤더 우측 EN 알약 → /check/en/", (lang_tag.group(0)[:120] if lang_tag else "없음"))
+    check("다이렉트 1:1 레슨 문의" in mast_html and "lq-dot" in mast_html,
+          "홈 헤더 '다이렉트 1:1 레슨 문의' 문구 + 하늘색 lq-dot(숨김)")
+    check("ribbon-lang" not in mast_html, "홈 헤더에 EN 알약 0건(r20.4.2 푸터로 이동)")
     check("home-header-r17-20261229" in home and ".mast .ribbon .rb-lesson" in home and ".mast .ribbon .ribbon-lang" in home,
           "홈 헤더 r17 스타일 존재 (/check/ 헤더와 동일 알약 스타일)")
     check("el.id === 'lessonTopBtn'" in home and "'header'" in home,
@@ -578,8 +586,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r2041") == 3 and en.count("?v=20261230r2041") == 1,
-          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
+    check(ko.count("?v=20261230r2042") == 3 and en.count("?v=20261230r2042") == 1,
+          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r2042 (r20.4.2)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -658,6 +666,36 @@ def static_checks(root: Path):
           and ".mast .ribbon .ribbon-lang{margin-left:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:34px;padding:0 14px;box-sizing:border-box;border:1px solid rgba(212,167,44,.85);border-radius:999px;background:rgba(255,255,255,.04);" in home,
           "EN/KO 알약(.ribbon-lang)은 r20.4.1 에서도 기존 투명 + 얇은 골드 테두리 아웃라인 그대로(위계 분리)")
 
+    # 19) r20.4.2 (2026-12-30) — ① 골드 버튼 테두리·입체감 복구 + '다이렉트 1:1 레슨 문의' ② EN/KO는 푸터로 ③ 홈 히어로 100dvh 피트
+    GOLD_BORDER = ".rb-lesson{border:1.5px solid #F6DC88 !important;border-radius:999px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #8E6C14,0 3px 10px rgba(0,0,0,.35) !important}"
+    GOLD_ACTIVE = ".rb-lesson:active{transform:translateY(1px) !important;box-shadow:0 1px 0 #8E6C14 !important;background:#BE8F1B !important}"
+    check(".mast .ribbon " + GOLD_BORDER in home and ".mast .ribbon " + GOLD_ACTIVE in home,
+          "홈 r20.4.2 골드 버튼 = 1.5px #F6DC88 테두리 + 입체 그림자(inset 하이라이트·#8E6C14 홈·그림자) + 눌림 translateY(1px)")
+    check(".ribbon " + GOLD_BORDER in css_txt and ".ribbon " + GOLD_ACTIVE in css_txt,
+          "/check/·/check/en/ r20.4.2 골드 버튼 = 1.5px #F6DC88 테두리 + 입체 그림자 + 눌림 translateY(1px)")
+    LANG_PILL = "border:1.5px solid rgba(212,167,44,.75);border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;"
+    check(".foot .foot-lang{" in home and "border:1.5px solid rgba(212,167,44,.75);border-radius:999px;background:rgba(255,255,255,.04)" in home
+          and "box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.6)" in home
+          and ".foot .foot-lang:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.6)" in home,
+          "홈 r20.4.2 푸터 EN/KO = 투명 다크 아웃라인 + 1.5px 골드 테두리 알약 + 은은한 입체감 + 눌림 translateY(1px)")
+    check(".site-foot .foot-links a.foot-lang{" in css_txt and LANG_PILL in css_txt
+          and "box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.6)" in css_txt
+          and ".site-foot .foot-links a.foot-lang:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.6)" in css_txt,
+          "/check/·/check/en/ r20.4.2 푸터 EN/KO = 투명 다크 아웃라인 + 1.5px 골드 테두리 알약 + 입체감 + 눌림 translateY(1px)")
+    check('id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a>' in home,
+          "홈 r20.4.2 헤더 버튼 라벨 = '다이렉트 1:1 레슨 문의'")
+    check('aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a>' in ko,
+          "/check/ r20.4.2 헤더 버튼 라벨 = '다이렉트 1:1 레슨 문의'")
+    check('aria-label="Direct 1:1 lesson inquiry — KakaoTalk Open Chat"><span class="lq-dot" aria-hidden="true"></span>Direct 1:1 Lesson</a>' in en,
+          "/check/en/ r20.4.2 헤더 버튼 라벨 = 'Direct 1:1 Lesson'")
+    # 홈 히어로 100dvh 피트 (인앱 390x670·700 0스크롤)
+    for frag in (".hero{display:flex !important;flex-direction:column;justify-content:center;min-height:calc(100dvh - 62px);padding:4px 16px 16px !important;box-sizing:border-box}",
+                 ".check-card .fig-shot img{width:100%;height:auto;max-height:calc(100dvh - 384px);object-fit:contain}",
+                 ".intro{margin-top:26px}"):
+        check(frag in home, f"홈 r20.4.2 히어로 피트 규칙 존재: {frag[:58]}…", frag)
+    check("@media (max-width:959.98px){" in home and "hero-fit-r20-4-2-20261230" in home,
+          "홈 r20.4.2 히어로 피트는 모바일(≤959.98px) 전용(PC 1440 불변)")
+
 
 # ────────────────────────────── browser checks ──────────────────────────────
 UA_IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
@@ -686,8 +724,9 @@ MEASURE_JS = r"""() => {
     ribbonRect: rect(ribbon), ribbonH: ribbon ? cs(ribbon).height : null, ribbonScrollW: ribbon ? ribbon.scrollWidth : null, ribbonClientW: ribbon ? ribbon.clientWidth : null,
     afterBg: after ? after.backgroundImage : null, afterH: after ? after.height : null, afterContent: after ? after.content : null,
     footBg: foot ? cs(foot).backgroundImage : null, footBgPos: foot ? cs(foot).backgroundPosition : null,
-    footLinks: foot ? [...foot.querySelectorAll('.foot-links a')].map(a => ({t:(a.innerText||'').trim(), y: Math.round(a.getBoundingClientRect().y)})) : [],
+    footLinks: foot ? [...foot.querySelectorAll('.foot-links a:not(.foot-lang)')].map(a => ({t:(a.innerText||'').trim(), y: Math.round(a.getBoundingClientRect().y)})) : [],
     footLang: document.querySelectorAll('.foot-lang').length,
+    footLangVis: (() => { const e = [...document.querySelectorAll('.foot-lang')].find(a => a.getBoundingClientRect().width > 0); if (!e) return null; const b = e.getBoundingClientRect(); const c = getComputedStyle(e); return {t:(e.innerText||'').trim(), href:e.getAttribute('href'), x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), right:+b.right.toFixed(1), border:c.borderTopColor, bg:c.backgroundColor, h:b.height}; })(),
     ribbonLang: ribbon ? [...ribbon.querySelectorAll('.ribbon-lang')].map(a => ({t:(a.innerText||'').trim(), href:a.getAttribute('href'), target:a.getAttribute('target'), r:rect(a)})) : [],
     lessonTop: (() => { const a = document.getElementById('lessonTopBtn'); if (!a) return null; return {text:(a.innerText||'').trim(), href:a.getAttribute('href'), target:a.getAttribute('target'), r:rect(a)}; })(),
     rb1: ribbon && ribbon.querySelector('.rb1') ? rect(ribbon.querySelector('.rb1')) : null,
@@ -975,29 +1014,23 @@ def browser_checks(root: Path, base=None):
             # line sits below the black bar, not covered by ribbon
             check(m["ribbonRect"] and m["mastRect"] and m["ribbonRect"]["bottom"] <= m["mastRect"]["bottom"] - 6 + 0.6,
                   f"{tag} 2중 선이 리본(검은 바) 아래 6px 띠에 노출", f"ribbon.bottom={m['ribbonRect']['bottom']:.1f} mast.bottom={m['mastRect']['bottom']:.1f}")
-            if key == "home":
-                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == "EN" and m["ribbonLang"][0]["href"] == "/check/en/" and m["ribbonLang"][0]["target"] is None,
-                      f"{tag} 헤더 우측 EN 알약 → /check/en/", str(m["ribbonLang"]))
-                lt = m.get("lessonTop")
-                check(lt is not None and lt["text"] == "1:1 레슨 문의" and lt["href"] == "https://open.kakao.com/o/sTO6vx6e" and lt["target"] is None,
-                      f"{tag} 헤더 우측 • 1:1 레슨 문의 (open.kakao.com · target 없음)", str(lt))
-                if lt and m["ribbonLang"] and m.get("rb1"):
-                    lr, gr, lgr = lt["r"], m["ribbonLang"][0]["r"], m["rb1"]
-                    check(lgr["right"] <= lr["x"] + 0.5 and lr["right"] <= gr["x"] + 0.5 and lr["y"] == gr["y"] and gr["right"] <= 390,
-                          f"{tag} 로고·1:1 레슨·EN 겹침 0px · 한 줄", f"logo.right={lgr['right']} lesson={lr} lang={gr}")
-                    check(lgr["y"] < lr["y"] + lr["h"] and lr["y"] < lgr["y"] + lgr["h"],
-                          f"{tag} 로고와 버튼 같은 헤더 줄(세로 겹침)", f"logo.y={lgr['y']} lesson.y={lr['y']}")
-                check(m["ribbonScrollW"] is not None and m["ribbonScrollW"] <= m["ribbonClientW"],
-                      f"{tag} 헤더 가로 넘침 0", f"scrollW={m['ribbonScrollW']} clientW={m['ribbonClientW']}")
-            else:
-                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == ("EN" if key == "check" else "KO"),
-                      f"{tag} 헤더 우측 언어 알약", str(m["ribbonLang"]))
-            check(m["footLang"] == 0, f"{tag} 푸터 언어 링크 0건", str(m["footLang"]))
+            exp_label = {"home": "다이렉트 1:1 레슨 문의", "check": "다이렉트 1:1 레슨 문의", "en": "Direct 1:1 Lesson"}[key]
+            exp_lang, exp_lhref = {"home": ("EN", "/check/en/"), "check": ("EN", "/check/en/"), "en": ("KO", "/check/")}[key]
+            check(len(m["ribbonLang"]) == 0, f"{tag} 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)", str(m["ribbonLang"]))
+            lt = m.get("lessonTop")
+            check(lt is not None and lt["text"] == exp_label and lt["href"] == "https://open.kakao.com/o/sTO6vx6e" and lt["target"] is None,
+                  f"{tag} 헤더 우측 '{exp_label}' 골드 버튼 하나만 (open.kakao.com · target 없음)", str(lt))
+            if lt and m.get("rb1"):
+                lr, lgr = lt["r"], m["rb1"]
+                check(lgr["right"] <= lr["x"] + 0.5 and lr["right"] <= 390 and abs((lgr["y"] + lgr["h"] / 2) - (lr["y"] + lr["h"] / 2)) <= 3.0,
+                      f"{tag} 로고·'{exp_label}' 겹침 0px · 한 줄", f"logo.right={lgr['right']} lesson={lr}")
+            check(m["ribbonScrollW"] is not None and m["ribbonScrollW"] <= m["ribbonClientW"],
+                  f"{tag} 헤더 가로 넘침 0", f"scrollW={m['ribbonScrollW']} clientW={m['ribbonClientW']}")
+            fl = m.get("footLangVis")
+            check(m["footLang"] == (1 if key == "home" else 3) and fl is not None and fl["t"] == exp_lang and fl["href"] == exp_lhref
+                  and fl["border"] == "rgba(212, 167, 44, 0.75)" and fl["bg"] == "rgba(255, 255, 255, 0.04)" and fl["right"] <= 390,
+                  f"{tag} 푸터에 {exp_lang} 언어 알약(투명 + 1.5px 골드 아웃라인) → {exp_lhref}", str(fl))
             if key in ("check", "en"):
-                check(all(k["r"]["y"] == m["ribbonLang"][0]["r"]["y"] and k["r"]["bottom"] == m["ribbonLang"][0]["r"]["bottom"] for k in m["ribbonLang"]) and m["ribbonLang"][0]["r"]["right"] <= 390,
-                      f"{tag} EN/KO 알약이 헤더 한 줄 안에 들어옴", str(m["ribbonLang"][0]["r"]))
-                check(m["ribbonScrollW"] is not None and m["ribbonScrollW"] <= m["ribbonClientW"],
-                      f"{tag} 헤더 가로 넘침 0", f"scrollW={m['ribbonScrollW']} clientW={m['ribbonClientW']}")
                 check(len(m["footLinks"]) == 3 and len(set(l["y"] for l in m["footLinks"])) == 1,
                       f"{tag} 푸터 링크 3개 한 줄 정렬", str(m["footLinks"]))
             check(m["kakaoBlank"] == 0, f"{tag} open.kakao target=_blank 0건", str(m["kakaoBlank"]))
@@ -1018,12 +1051,13 @@ def browser_checks(root: Path, base=None):
             tagp = f"[1440x900] {path}"
             check(m["scrollH"] == 900, f"{tagp} 0스크롤 scrollHeight === 900", str(m["scrollH"]))
             check(is_top_grad(m["afterBg"]) and is_footer_grad(m["footBg"]), f"{tagp} 헤더/푸터 2중 선 유지")
+            pc_label = ("다이렉트 1:1 레슨 문의" if key != "en" else "Direct 1:1 Lesson")
+            check(len(m["ribbonLang"]) == 0 and m.get("lessonTop") is not None and m["lessonTop"]["text"] == pc_label,
+                  f"{tagp} 헤더 = '{pc_label}' 골드 버튼 하나만(EN/KO 알약 0)", str((m["ribbonLang"], m.get("lessonTop"))))
+            check(m.get("footLangVis") is not None and m["footLangVis"]["t"] == ("EN" if key != "en" else "KO"),
+                  f"{tagp} 푸터 언어 알약 표시", str(m.get("footLangVis")))
             if key in ("check", "en"):
-                check(m["ribbonLang"] and m["ribbonLang"][0]["t"] == ("EN" if key == "check" else "KO"), f"{tagp} 언어 알약 유지")
                 check(len(m["footLinks"]) == 3, f"{tagp} 푸터 링크 3개", str(len(m["footLinks"])))
-            else:
-                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == "EN" and m.get("lessonTop") is not None,
-                      f"{tagp} 홈 헤더 EN 알약 + 1:1 레슨 버튼 유지", str(m["ribbonLang"]))
             c.close()
 
         def flow(pg, pattern="111112", path="/check/"):
@@ -1049,11 +1083,11 @@ def browser_checks(root: Path, base=None):
         pg.wait_for_timeout(1000)
         m375 = pg.evaluate(MEASURE_JS)
         lt375 = m375.get("lessonTop")
-        check(lt375 is not None and m375["ribbonLang"] and m375.get("rb1") and m375["rb1"]["right"] <= lt375["r"]["x"] + 0.5
-              and lt375["r"]["right"] <= m375["ribbonLang"][0]["r"]["x"] + 0.5 and m375["ribbonLang"][0]["r"]["right"] <= 375
-              and m375["ribbonScrollW"] <= m375["ribbonClientW"],
-              "[375] 홈 헤더 로고 · 1:1 레슨 문의 · EN 겹침 0 · 한 줄 · 넘침 0",
-              f"logo.right={m375.get('rb1', {}).get('right')} lesson={lt375 and lt375['r']} lang={m375['ribbonLang'] and m375['ribbonLang'][0]['r']}")
+        check(lt375 is not None and m375.get("rb1") and m375["rb1"]["right"] <= lt375["r"]["x"] + 0.5
+              and lt375["r"]["right"] <= 375 and m375["ribbonScrollW"] <= m375["ribbonClientW"] and len(m375["ribbonLang"]) == 0
+              and lt375["text"] == "다이렉트 1:1 레슨 문의",
+              "[375] 홈 헤더 로고 · 다이렉트 1:1 레슨 문의 겹침 0 · 한 줄 · 넘침 0 (EN 알약은 푸터)",
+              f"logo.right={m375.get('rb1', {}).get('right')} lesson={lt375 and lt375['r']} lang={m375['ribbonLang']}")
         ga = pg.evaluate("""() => {
           /* ?notrack=1 이라 실 GA 로 안 보내고, __8tEv 를 스텁해 발화 이름·매개변수만 캡처 */
           window.__gaCapture = [];
@@ -1674,6 +1708,55 @@ def browser_checks(root: Path, base=None):
               "[r20.4 홈 첫 방문] 저장된 결과 없음 → 최근 결과 바 숨김(display:none · 높이 0)", str((hf["hidden"], hf["disp"], hf["res"])))
         c.close()
 
+        # ---- r20.4.2: 홈 히어로 100dvh 피트 — 인앱 가시 높이 390×670(인스타)·390×700(카톡)·390×844(사파리)·320×660 · 재방문/첫 방문 모두 0스크롤 완결 + 레슨 블록 걸침 0 ----
+        HERO_FIT_JS = r"""() => {
+          const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return {top:+b.top.toFixed(1), bottom:+b.bottom.toFixed(1), h:+b.height.toFixed(1), w:+b.width.toFixed(1), x:+b.x.toFixed(1), right:+b.right.toFixed(1)}; };
+          const q = s => document.querySelector(s);
+          const hero = q('section.hero'), mast = q('.mast'), res = q('#resumeCheck'), h1 = q('.cover-h1'), card = q('.check-card'), intro = q('.intro'), img = q('.fig-shot img'), shot = q('.fig-shot');
+          const cs = (e) => e ? getComputedStyle(e) : null;
+          return { vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth, mast: r(mast), hero: r(hero), h1: r(h1), card: r(card), res: r(res),
+            resHidden: res ? res.hidden : null, intro: r(intro), heroDisp: cs(hero) ? cs(hero).display : null,
+            imgFit: cs(img) ? cs(img).objectFit : null, img: r(img), shot: r(shot), imgW: img ? img.naturalWidth : null, imgH: img ? img.naturalHeight : null,
+            introMt: cs(intro) ? cs(intro).marginTop : null, cardMt: cs(card) ? cs(card).marginTop : null, resMt: cs(res) ? cs(res).marginTop : null };
+        }"""
+        SAVED_INIT = "try { localStorage.setItem('8tg_last_result', JSON.stringify({ code: '222222', kind: 'pure-two', o: 0, t: 6, ts: Date.now() })); } catch(e) {}"
+        for w, h, label in ((390, 670, "인스타 인앱"), (390, 700, "카톡 인앱"), (390, 844, "일반 사파리"), (320, 660, "320 소형")):
+            for state in ("revisit", "first"):
+                c = ctx_new(UA_IPHONE, w, h, True, SAVED_INIT if state == "revisit" else None)
+                pg = c.new_page(); errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+                goto_check(pg, base + "/?notrack=1", None)
+                pg.wait_for_timeout(700)
+                f = pg.evaluate(HERO_FIT_JS)
+                tagf = f"[r20.4.2 홈 {w}x{h} {label} {'재방문' if state == 'revisit' else '첫 방문'}]"
+                check(f["heroDisp"] == "flex" and f["mast"] and f["hero"] and abs(f["hero"]["top"] - f["mast"]["bottom"]) <= 0.6
+                      and abs(f["hero"]["bottom"] - h) <= 0.6,
+                      f"{tagf} 히어로 = 헤더 바로 아래 ~ 뷰포트 바닥까지(min-height 100dvh - 62px) flex 수직 중앙",
+                      str((f["heroDisp"], f["mast"], f["hero"])))
+                check(f["docW"] <= w, f"{tagf} 가로 넘침 0", str(f["docW"]))
+                if state == "revisit":
+                    check(f["resHidden"] is False and f["res"] and abs(f["res"]["h"] - 42) <= 0.6 and f["res"]["bottom"] <= h - 6,
+                          f"{tagf} '최근 결과 이어보기' 바(42px) 완전 표시 · bottom ≤ vh-6 (잘림 0)",
+                          str((f["resHidden"], f["res"], h - 6)))
+                    check(f["card"] and f["res"] and f["card"]["bottom"] <= f["res"]["top"] + 0.5 and f["h1"] and f["h1"]["top"] >= f["mast"]["bottom"] - 0.5,
+                          f"{tagf} 순서 = 헤더 → 제목 → 카드 → 최근 결과 바(겹침 0)", str((f["h1"], f["card"], f["res"])))
+                else:
+                    check(f["resHidden"] is True and (f["res"] is None or f["res"]["h"] == 0),
+                          f"{tagf} 첫 방문자 = 최근 결과 바 숨김", str(f["res"]))
+                    check(f["card"] and f["card"]["bottom"] <= h - 6 and f["h1"] and f["h1"]["top"] >= f["mast"]["bottom"] + 8
+                          and (h - f["card"]["bottom"]) >= 16,
+                          f"{tagf} 첫 방문자 = 히어로 카드까지 완결 · 수직 중앙 균형(위·아래 여백 모두 확보)",
+                          str((f["h1"], f["card"], h)))
+                check(f["intro"] and f["intro"]["top"] >= h + 20 and f["introMt"] == "26px",
+                      f"{tagf} '프리미엄 레슨' 블록 = 첫 화면 밖(여백 26px → 걸침 0px)", str((f["intro"], f["introMt"], h)))
+                check(f["imgFit"] == "contain" and f["img"] and f["shot"] and f["img"]["top"] >= f["shot"]["top"] - 0.6
+                      and f["img"]["bottom"] <= f["shot"]["bottom"] + 0.6 and f["img"]["h"] >= 180
+                      and f["img"]["h"] <= f["img"]["w"] * (f["imgH"] / f["imgW"]) + 0.6,
+                      f"{tagf} 비교 사진 = 비율 유지·잘림 0(object-fit:contain · 머리/발/클럽 헤드 온전)",
+                      str((f["imgFit"], f["img"], f["shot"], f["imgW"], f["imgH"])))
+                check(len(errs) == 0, f"{tagf} 콘솔/페이지 에러 0", str(errs[:2]))
+                c.close()
+
         # ---- r20.4: 일시정지 = 선택 카드 '사진 영역'만 · 선택 버튼(.pick/.tap) = 일시정지 해제 + 즉시 다음 단계 (KO/EN) ----
         def r204_snap(pg):
             return pg.evaluate("""() => { const card=document.querySelector('#stepCards .card.chosen'); const st=card?card.querySelector('.r19-story'):null;
@@ -1761,15 +1844,23 @@ def browser_checks(root: Path, base=None):
             check(len(errs) == 0, f"{tag4}(설명 보기·터치해서 선택) 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-        # ---- r20.4.1: 헤더 '1:1 레슨 문의' 채움형 골드(#D4A72C/#0E1013/900) · EN/KO 아웃라인 유지 · 320/375/390 겹침 0 · 상단 safe-area 불투명 #14171A ----
+        # ---- r20.4.2: 헤더 = '다이렉트 1:1 레슨 문의' 골드 버튼 하나만(테두리 1.5px #F6DC88·입체감·눌림) · EN/KO는 푸터(.foot-lang) · 320/375/390 겹침 0 · 상단 safe-area 불투명 #14171A ----
         HDR_JS = r"""() => {
           const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), right:+b.right.toFixed(1), bottom:+b.bottom.toFixed(1), top:+b.top.toFixed(1), cy:+(b.y + b.height/2).toFixed(1)}; };
           const q = s => document.querySelector(s);
           const mast = q('.mast'), rib = q('.mast .ribbon') || q('.ribbon');
           const cs = (e) => e ? getComputedStyle(e) : null;
-          const wm = rib ? rib.querySelector('.rb1') : null, les = rib ? rib.querySelector('.rb-lesson') : null, lang = rib ? rib.querySelector('.ribbon-lang') : null;
+          const wm = rib ? rib.querySelector('.rb1') : null, les = rib ? rib.querySelector('.rb-lesson') : null;
           const dot = les ? les.querySelector('.lq-dot') : null;
           const kids = rib ? [...rib.children].filter(e => e.getBoundingClientRect().width > 0).map(e => r(e)) : [];
+          const foots = [...document.querySelectorAll('.foot, .site-foot')].filter(e => e.getBoundingClientRect().height > 0);
+          const fl = [...document.querySelectorAll('.foot-lang')].find(e => e.getBoundingClientRect().width > 0) || null;
+          const flc = cs(fl);
+          const inFoot = fl && foots.some(f => f.contains(fl));
+          let lesRule = null, flRule = null;
+          for (const ss of document.styleSheets) { try { for (const rule of ss.cssRules) { if (!rule.style || !rule.selectorText) continue;
+            if (rule.selectorText.indexOf('.rb-lesson') > -1 && (rule.style.border || '').indexOf('1.5px solid') > -1) lesRule = rule.style.border;
+            if (rule.selectorText.indexOf('.foot-lang') > -1 && (rule.style.border || '').indexOf('1.5px solid') > -1) flRule = rule.style.border; } } catch(e){} }
           const mastR0 = r(mast), rib0 = r(rib);
           mast.style.setProperty('padding-top', '47px', 'important');
           const mastR1 = r(mast), rib1 = r(rib);
@@ -1778,38 +1869,65 @@ def browser_checks(root: Path, base=None):
           const topBg = el20 ? getComputedStyle(el20).backgroundColor : null;
           mast.style.removeProperty('padding-top');
           return { vw: innerWidth, docW: document.documentElement.scrollWidth, ribScrollW: rib ? rib.scrollWidth : null, ribClientW: rib ? rib.clientWidth : null,
-            wm: r(wm), les: r(les), lang: r(lang), kids: kids,
+            wm: r(wm), les: r(les), kids: kids, hasRibbonLang: !!(rib && rib.querySelector('.ribbon-lang')),
             lesBg: cs(les) ? cs(les).backgroundColor : null, lesColor: cs(les) ? cs(les).color : null, lesWeight: cs(les) ? cs(les).fontWeight : null,
             lesText: les ? les.innerText.replace(/\s+/g, ' ').trim() : null, dot: dot ? cs(dot).display : null,
-            langBg: cs(lang) ? cs(lang).backgroundColor : null, langBorder: cs(lang) ? cs(lang).borderTopColor : null, langText: lang ? lang.innerText.trim() : null,
+            lesBorderColor: cs(les) ? cs(les).borderTopColor : null, lesShadow: cs(les) ? cs(les).boxShadow : null, lesRule: lesRule,
+            fl: r(fl), flText: fl ? fl.innerText.trim() : null, flHref: fl ? fl.getAttribute('href') : null, flInFoot: !!inFoot,
+            flBorder: flc ? flc.borderTopColor : null, flBg: flc ? flc.backgroundColor : null, flRadius: flc ? flc.borderTopLeftRadius : null, flShadow: flc ? flc.boxShadow : null, flRule: flRule,
             mastBg: cs(mast) ? cs(mast).backgroundColor : null, mastBgImg: cs(mast) ? cs(mast).backgroundImage : null,
             mastGrow: +(mastR1.h - mastR0.h).toFixed(1), ribShift: +(rib1.top - rib0.top).toFixed(1), topHit: topHit, topBg: topBg };
         }"""
-        for path, exp_lesson, exp_lang in (("/", "1:1 레슨 문의", "EN"), ("/check/", "1:1 레슨 문의", "EN"), ("/check/en/", "1:1 Lesson", "KO")):
+        for path, exp_lesson, exp_lang, exp_href in (("/", "다이렉트 1:1 레슨 문의", "EN", "/check/en/"), ("/check/", "다이렉트 1:1 레슨 문의", "EN", "/check/en/"), ("/check/en/", "Direct 1:1 Lesson", "KO", "/check/")):
             for w, h in ((320, 568), (375, 812), (390, 844)):
                 c = ctx_new(UA_IPHONE, w, h, True)
                 pg = c.new_page()
                 goto_check(pg, base + path + "?notrack=1", None)
                 pg.wait_for_timeout(350)
                 hd = pg.evaluate(HDR_JS)
-                tagh = f"[r20.4.1 {path} @{w}]"
+                tagh = f"[r20.4.2 {path} @{w}]"
+                check(hd["hasRibbonLang"] is False,
+                      f"{tagh} 헤더에 EN/KO 알약 없음(r20.4.2 푸터로 이동)", str(hd["hasRibbonLang"]))
                 check(hd["lesBg"] == "rgb(212, 167, 44)" and hd["lesColor"] == "rgb(14, 16, 19)" and hd["lesWeight"] == "900"
                       and hd["dot"] == "none" and hd["lesText"] == exp_lesson,
-                      f"{tagh} 1:1 레슨 문의 = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점 제거 · 문구 '{exp_lesson}'",
-                      str((hd["lesBg"], hd["lesColor"], hd["lesWeight"], hd["dot"], hd["lesText"])))
-                check(hd["langBg"] == "rgba(255, 255, 255, 0.04)" and hd["langBorder"] == "rgba(212, 167, 44, 0.85)" and hd["langText"] == exp_lang,
-                      f"{tagh} {exp_lang} 알약 = 기존 투명 + 얇은 골드 테두리 아웃라인 유지", str((hd["langBg"], hd["langBorder"], hd["langText"])))
+                      f"{tagh} '{exp_lesson}' = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점 제거", str((hd["lesBg"], hd["lesColor"], hd["lesWeight"], hd["dot"], hd["lesText"])))
+                sh = hd["lesShadow"] or ""
+                check(hd["lesBorderColor"] == "rgb(246, 220, 136)" and "1.5px solid rgb(246, 220, 136)" in (hd["lesRule"] or "")
+                      and "rgba(255, 255, 255, 0.45) 0px 1px 0px 0px inset" in sh and "rgb(142, 108, 20) 0px 2px 0px 0px" in sh
+                      and "rgba(0, 0, 0, 0.35) 0px 3px 10px 0px" in sh,
+                      f"{tagh} 골드 버튼 = 밝은 테두리 1.5px #F6DC88 + 입체감(inset 하이라이트 · #8E6C14 홈 · 그림자)",
+                      str((hd["lesBorderColor"], hd["lesRule"], sh)))
                 kd = hd["kids"]
                 noov = all(kd[i]["right"] <= kd[i + 1]["x"] + 0.5 for i in range(len(kd) - 1))
                 onerow = max(k["cy"] for k in kd) - min(k["cy"] for k in kd) <= 3.0
-                check(noov and onerow and kd[-1]["right"] <= w + 0.5 and kd[0]["x"] >= 0
+                check(len(kd) == 2 and noov and onerow and kd[-1]["right"] <= w + 0.5 and kd[0]["x"] >= 0
                       and hd["ribScrollW"] <= hd["ribClientW"] and hd["docW"] <= w,
-                      f"{tagh} 헤더 로고·1:1 레슨·{exp_lang} 겹침 0px · 한 줄 · 넘침 0",
+                      f"{tagh} 헤더 = 로고 + '{exp_lesson}' 2개뿐 · 겹침 0px · 한 줄 · 넘침 0",
                       str([(k["x"], k["right"], k["cy"]) for k in kd]))
+                fsh = hd["flShadow"] or ""
+                check(hd["flInFoot"] and hd["flText"] == exp_lang and hd["flHref"] == exp_href and hd["fl"]
+                      and hd["fl"]["right"] <= w and hd["fl"]["h"] >= 20
+                      and hd["flBorder"] == "rgba(212, 167, 44, 0.75)" and hd["flBg"] == "rgba(255, 255, 255, 0.04)"
+                      and hd["flRadius"] == "999px" and "1.5px solid rgba(212, 167, 44, 0.75)" in (hd["flRule"] or "")
+                      and "rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset" in fsh and "rgba(0, 0, 0, 0.6) 0px 2px 0px 0px" in fsh,
+                      f"{tagh} 푸터 {exp_lang} 알약 = 투명 다크 아웃라인 + 1.5px 골드 테두리 + 은은한 입체감 → {exp_href}",
+                      str((hd["fl"], hd["flText"], hd["flHref"], hd["flBorder"], hd["flBg"], hd["flRule"], fsh)))
                 check(hd["mastBg"] == "rgb(20, 23, 26)" and hd["mastBgImg"] == "none" and hd["mastGrow"] >= 46.5
                       and hd["ribShift"] >= 46.5 and hd["topHit"] is True and hd["topBg"] == "rgb(20, 23, 26)",
                       f"{tagh} 상단 safe-area(safe-area-inset-top)까지 .mast 불투명 #14171A 단색 덮음(그라디언트 0 · 노치 모의 47px → 헤더 위 47px 띠가 #14171A)",
                       str((hd["mastBg"], hd["mastBgImg"], hd["mastGrow"], hd["ribShift"], hd["topHit"], hd["topBg"])))
+                if w == 390:
+                    # 눌림(:active) = translateY(1px) + 홈 1px + 진한 골드
+                    box = hd["les"]
+                    pg.evaluate("() => { window.__r2042Prev = (e) => { if (e.target && e.target.closest && e.target.closest('.rb-lesson')) e.preventDefault(); }; document.addEventListener('click', window.__r2042Prev, true); }")
+                    pg.mouse.move(box["x"] + box["w"] / 2, box["y"] + box["h"] / 2)
+                    pg.mouse.down()
+                    pg.wait_for_timeout(140)
+                    act = pg.evaluate("() => { const e = document.querySelector('.mast .ribbon .rb-lesson'); const c = getComputedStyle(e); return {t: c.transform, s: c.boxShadow, bg: c.backgroundColor}; }")
+                    pg.mouse.up()
+                    pg.wait_for_timeout(60)
+                    check(act["t"] == "matrix(1, 0, 0, 1, 0, 1)" and act["s"] == "rgb(142, 108, 20) 0px 1px 0px 0px" and act["bg"] == "rgb(190, 143, 27)",
+                          f"{tagh} 골드 버튼 눌림(:active) = translateY(1px) + box-shadow 0 1px 0 #8E6C14 + #BE8F1B", str(act))
                 c.close()
 
         # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----

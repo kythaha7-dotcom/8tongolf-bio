@@ -778,6 +778,41 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 .mast .ribbon .rb-lesson:active{transform:scale(.97);background:#BE8F1B !important}
 @media (hover:hover){.mast .ribbon .rb-lesson:hover{background:#E0B438 !important}}
 </style>
+<style id="gold-btn-3d-r20-4-2-20261230">
+/* ══ r20.4.2 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제] ══
+   ① 헤더 우측 = '다이렉트 1:1 레슨 문의' 골드 채움 버튼 하나만
+      (#D4A72C 채움 · #0E1013 글씨 900 · 밝은 테두리 1.5px #F6DC88 · 입체감(inset 하이라이트·아래 홈 #8E6C14·그림자) · 누르면 translateY(1px))
+   ② EN/KO 언어 전환은 헤더에서 빼고 푸터(.foot-lang)로 — 투명 다크 아웃라인 + 얇은 골드 테두리 1.5px 알약 ══ */
+.mast .ribbon .rb-lesson{border:1.5px solid #F6DC88 !important;border-radius:999px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #8E6C14,0 3px 10px rgba(0,0,0,.35) !important}
+.mast .ribbon .rb-lesson:active{transform:translateY(1px) !important;box-shadow:0 1px 0 #8E6C14 !important;background:#BE8F1B !important}
+.foot .foot-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:30px;padding:0 14px;margin-left:10px;box-sizing:border-box;border:1.5px solid rgba(212,167,44,.75);border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.foot .foot-lang:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.6);background:rgba(212,167,44,.28)}
+@media (min-width:960px){
+  .foot{grid-template-columns:auto auto auto auto auto auto !important;grid-template-areas:"brand tag line meta legal lang" "brand copy copy copy copy copy" !important}
+  .foot .foot-lang{grid-area:lang;justify-self:end;margin:0 !important;min-height:26px;padding:0 12px}
+}
+</style>
+<style id="hero-fit-r20-4-2-20261230">
+/* ══ r20.4.2 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제] 홈 첫 화면(히어로) 100dvh 피트 ══
+   카톡(≈700)·인스타(≈670) 인앱에서 '최근 결과 이어보기' 바가 잘리지 않게:
+   ① 히어로(제목~최근 결과 바) = min-height:calc(100dvh - 62px) 수직 중앙 정렬(첫 방문자·재방문자 모두 균형)
+   ② 여백만 소폭 축소(사진 비율 유지 · 머리/발/클럽 헤드 잘림 0 · 낮은 높이에서만 사진 object-fit:contain 축소)
+   ③ 다음 '프리미엄 레슨' 블록은 여백 26px 뒤 → 첫 화면 하단에 걸침 0 ══ */
+@media (max-width:959.98px){
+  .hero{display:flex !important;flex-direction:column;justify-content:center;min-height:calc(100dvh - 62px);padding:4px 16px 16px !important;box-sizing:border-box}
+  .hero > *{flex:0 0 auto}
+  .cover-h1{margin-top:0}
+  .cover-deck{margin-top:2px;line-height:1.38}
+  .check-card{margin-top:4px}
+  .check-card .fig-tabs{height:34px}
+  .check-body{padding-top:4px}
+  .ccta{margin-top:4px;height:46px}
+  .cmeta{margin-top:0;padding:2px 12px 6px;line-height:1.35}
+  .resume-check{margin-top:6px}
+  .intro{margin-top:26px}
+  .check-card .fig-shot img{width:100%;height:auto;max-height:calc(100dvh - 384px);object-fit:contain}
+}
+</style>
 </head>
 <body>
 <main class="app">
@@ -787,8 +822,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     <div class="ribbon">
       <span class="rb1"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></span>
       <span class="rb2">원플레인 스윙 공식 프로필</span>
-      <a class="rb-lesson" id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>1:1 레슨 문의</a>
-      <a class="ribbon-lang" href="/check/en/" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
+      <a class="rb-lesson" id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a>
     </div>
     <div class="mast-sub"><span>SWING FUNDAMENTALS · VOL. 01</span><span class="ms-r">원플레인 스윙 교습 · 서울 논현</span></div>
   </header>
@@ -926,6 +960,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     <div class="foot-meta">SWING FUNDAMENTALS · <span class="d-vol">VOL. 01 · </span>OFFICIAL LINKS</div>
     <div class="foot-copy">© 2026 8TONGOLF · ALL RIGHTS RESERVED</div>
     <a class="foot-legal" href="./privacy.html">개인정보 처리방침</a>
+    <a class="foot-lang" href="/check/en/" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
   </footer>
 
 </main>
