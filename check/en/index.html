@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r203">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r204">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -1333,42 +1333,69 @@ body{letter-spacing:-.005em}
     var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
     if (typeof next === "function") next();
   }
-  /* r20.2 — short tap on the photo = pause/resume · hold = pause and STAY paused on release (resume only via 'Paused · tap to resume').
-     The pause button (.r19-story-pause) and bottom band (.r19-story-meta) toggle on pointerdown with preventDefault + stopPropagation,
-     so the tap never falls through to the card or fires a synthetic click (iOS touch included). */
+  /* r20.4 (2026-12-30) — pause/resume touch zone = ONLY the chosen card's photo area (.card.chosen .card-shot = photo · progress bar · bottom band · ⏸ icon).
+     · short tap on photo = pause ↔ resume · hold = stays paused after release (resume only via 'Paused · tap to resume')
+     · bottom select buttons (.tap 'Tap to choose →' / .pick 'Chosen') · 'Show notes' (.pts-toggle) · title (.card-top) · empty space · other card = NEVER pause */
+  var PAUSE_ZONE = ".card.chosen .card-shot"; /* [r20.4 invariant] pause touch zone = photo area only */
+  function storyPhotoZone(ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return null;
+    if (t.closest(".zoom-btn") || t.closest(".pts-toggle") || t.closest(".tap") || t.closest(".pick")) return null;
+    var shot = t.closest(".card-shot");
+    if (!shot) return null;
+    var card = shot.closest(".card");
+    return (card && card.classList.contains("chosen")) ? shot : null;
+  }
+  /* r20.4 — bottom select button (.tap/.pick): release pause + confirm the choice + go to the next step (or result) immediately.
+     Pressing the other card's 'Tap to choose →' while the story is running switches the choice to that card and confirms it. */
+  function storyCommitNow(cardEl) {
+    if (!story.active) return false;
+    var host = $("stepCards");
+    var plane = cardEl ? cardEl.getAttribute("data-plane") : null;
+    var chosen = host ? host.querySelector(".card.chosen") : null;
+    if (chosen && cardEl && chosen !== cardEl && (plane === "one" || plane === "two")) {
+      chosen.classList.remove("chosen");
+      var oldWrap = chosen.querySelector(".r19-story");
+      if (oldWrap) { oldWrap.hidden = true; oldWrap.classList.remove("is-paused"); oldWrap.removeAttribute("data-p"); }
+      state[cur] = plane;
+      try { saveState(); } catch (e) {}
+      cardEl.classList.add("chosen");
+      var nw = cardEl.querySelector(".r19-story");
+      if (nw) { nw.hidden = false; nw.classList.remove("is-paused"); nw.setAttribute("data-plane", plane === "two" ? "two" : "one"); }
+      try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
+    }
+    story.userPaused = false; story.holding = false; story.ctlHandled = true;
+    story.pauseAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    storyStopClock();
+    storyFinish();
+    return true;
+  }
   (function () {
     var host = $("stepCards");
     if (!host) return;
     var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0, wasPaused = false;
-    var PAUSE_CTL = ".r19-story-pause, .r19-story-meta";
     function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
-    function pauseCtl(ev) { return ev.target && ev.target.closest ? ev.target.closest(PAUSE_CTL) : null; }
-    /* r20.2 iOS touch: block the compatibility click / double-tap zoom on the control so one tap toggles once */
+    function pauseZone(ev) { return storyPhotoZone(ev); }
+    /* r20.4 iOS touch: block the compatibility click / double-tap zoom on the photo area so one tap toggles once */
     host.addEventListener("touchstart", function (ev) {
-      if (!story.active || !pauseCtl(ev)) return;
+      if (!story.active || !pauseZone(ev)) return;
       if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
     }, { passive: false });
-    /* r20.2 iOS fallback: if pointerdown never reached the control, toggle once on touchend */
+    /* r20.4 iOS fallback: if pointerdown never reached the photo area, toggle once on touchend */
     host.addEventListener("touchend", function (ev) {
-      if (!story.active || story.ctlHandled || !pauseCtl(ev)) return;
+      if (!story.active || story.ctlHandled || !pauseZone(ev)) return;
       if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       story.ctlHandled = true;
+      story.pauseAt = nowMs();
       storyTogglePaused();
     }, { passive: false });
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
       story.ctlHandled = false;
-      if (pauseCtl(ev)) { /* r20.2: small pause button (.r19-story-pause) + bottom band (.r19-story-meta) = pause/resume */
-        ev.preventDefault(); ev.stopPropagation();
-        story.pauseAt = nowMs();
-        story.ctlHandled = true;
-        downValid = false;
-        storyTogglePaused();
-        return;
-      }
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      if (!pauseZone(ev)) { downValid = false; return; } /* r20.4: outside the photo area (title · notes · select button · empty space · other card) = no pause */
+      ev.stopPropagation();
       downValid = true; moved = false; wasPaused = story.userPaused;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
       downAt = nowMs();
@@ -1384,6 +1411,7 @@ body{letter-spacing:-.005em}
       downValid = false;
       var dur = nowMs() - downAt;
       story.holding = false;
+      story.ctlHandled = true; story.pauseAt = nowMs();
       if (ev && ev.type === "pointercancel") story.userPaused = wasPaused; /* cancelled (scroll/gesture) = keep the previous state */
       else if (moved) story.userPaused = wasPaused; /* dragged more than 12px = scroll, not a tap */
       else if (dur < 280) story.userPaused = !story.userPaused; /* short tap = pause/resume toggle */
@@ -1399,17 +1427,6 @@ body{letter-spacing:-.005em}
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
-    /* r20.2: pause button (.r19-story-pause) + bottom band (.r19-story-meta) = pause/resume toggle.
-       A click belonging to the pointerdown toggle is ignored (no double toggle); even if iOS retargets click to the card, pointerdown already handled it. */
-    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause, .r19-story-meta") : null;
-    if (pb) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (story.active && !story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
-      story.ctlHandled = false;
-      return;
-    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -1430,6 +1447,25 @@ body{letter-spacing:-.005em}
         tg.setAttribute("aria-expanded", open ? "true" : "false");
         tg.textContent = open ? "Hide notes ▴" : "Show notes ▾";
       }
+      return;
+    }
+    /* r20.4: bottom select button (.tap 'Tap to choose →' / .pick 'Chosen') = NEVER pause.
+       While the story runs: release pause + confirm the choice + go to the next step (or result) immediately */
+    var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap, .pick") : null;
+    if (selBtn && story.active) {
+      ev.preventDefault(); ev.stopPropagation();
+      var sc = selBtn.closest(".card");
+      if (sc) storyCommitNow(sc);
+      return;
+    }
+    /* r20.4: photo area (chosen card .card-shot = photo · progress bar · bottom band · ⏸) click = pause/resume only.
+       A click belonging to the pointerdown/up toggle is ignored (no double toggle); keyboard/programmatic click toggles once. */
+    if (story.active && storyPhotoZone(ev)) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
     var btn = ev.target && ev.target.closest ? ev.target.closest(".card") : null;

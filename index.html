@@ -548,19 +548,20 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 }
 </style>
 <style id="hub-resume-banner-20261226">
-/* 최근 진단 결과 이어보기 — small banner on 8tongolf.com hub (reads check localStorage, same origin) */
-.resume-check{display:flex;align-items:center;gap:10px;margin:10px 16px 0;padding:10px 13px;border:1px solid #14171A;border-left:4px solid #D4A72C;border-radius:9px;background:#14171A;color:#FEFDE1;text-decoration:none;box-shadow:0 4px 14px rgba(20,23,26,.14);word-break:keep-all}
+/* 최근 결과 이어보기 — r20.4 (2026-12-30): 빨간 CTA(지금 눌러서 8초 자가진단) 바로 밑 컴팩트 한 줄 바 (reads check localStorage, same origin) */
+.resume-check{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;margin:8px 0 0;padding:0 12px;border:1px solid #0E1013;border-left:3px solid #D4A72C;border-radius:8px;background:#1C2026;color:#FEFDE1;text-decoration:none;box-shadow:0 2px 8px rgba(14,16,19,.12);word-break:keep-all;box-sizing:border-box;max-width:100%;overflow:hidden}
 .resume-check[hidden]{display:none !important}
 .resume-check:active{transform:scale(.99)}
-.resume-check .rc-k{flex:0 0 auto;font-family:var(--disp,'Playfair Display',serif);font-style:italic;font-weight:700;font-size:10px;letter-spacing:.1em;color:#D4A72C;line-height:1}
-.resume-check .rc-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
-.resume-check strong{font-size:13px;font-weight:900;letter-spacing:-.02em;color:#FFFFFF}
-.resume-check .rc-v{font-size:11.5px;font-weight:700;color:#E3D9C2}
-.resume-check .rc-go{flex:0 0 auto;font-size:17px;line-height:1;color:#D4A72C}
+.resume-check .rc-t{flex:0 1 auto;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;line-height:1}
+.resume-check strong{flex:0 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:#FEFDE1;line-height:1;overflow:hidden;text-overflow:ellipsis}
+.resume-check .rc-sep{flex:0 0 auto;font-size:12px;font-weight:700;color:#D4A72C;line-height:1;opacity:.9}
+.resume-check .rc-v{flex:0 1 auto;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.01em;color:#FEFDE1;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume-check .rc-go{flex:0 0 auto;font-size:13px;font-weight:800;line-height:1;color:#D4A72C}
 @media (min-width:960px){
-  .resume-check{margin:0 0 clamp(8px,calc(var(--u) * .6),12px);padding:11px 16px}
-  .resume-check strong{font-size:clamp(13px,1vw,18px)}
-  .resume-check .rc-v{font-size:clamp(11.5px,.9vw,16px)}
+  .resume-check{height:40px;margin-top:8px;padding:0 14px}
+  .resume-check strong{font-size:13.5px}
+  .resume-check .rc-sep,.resume-check .rc-v{font-size:13px}
+  .resume-check .rc-go{font-size:14px}
 }
 </style>
 <style id="footer-slim-20261226">
@@ -690,21 +691,12 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 .biz-tile .btn{white-space:nowrap !important}
 .biz-tile .biz-note{margin-bottom:10px !important}
 .biz-tile .btn-ink{margin-top:auto !important}
-/* ③ MY CHECK 있을 때 PC 1440×900 0스크롤 복원 — 배너를 히어로 위 여백 안으로 압축 */
+/* ③ r20.4 — 배너가 CTA 밑으로 이동: 기존 '상단 배너 있을 때 히어로 압축' 규칙 제거 (PC 첫 화면 기본값 그대로) */
 @media (min-width:960px){
-  .dcol-l:has(.resume-check:not([hidden])) .hero-top{display:none}
-  .dcol-l:has(.resume-check:not([hidden])) .resume-check{margin:0 0 4px !important;padding:2px 14px !important;min-height:0 !important;box-shadow:none !important}
-  .dcol-l:has(.resume-check:not([hidden])) .resume-check strong{font-size:clamp(12px,.92vw,16px) !important}
-  .dcol-l:has(.resume-check:not([hidden])) .resume-check .rc-v{font-size:clamp(10.5px,.8vw,14px) !important}
-  .dcol-l:has(.resume-check:not([hidden])) .hero{padding-top:0 !important}
-  .dcol-l:has(.resume-check:not([hidden])) .cover-h1{font-size:clamp(24px,2.45vw,46px) !important}
-  .dcol-l:has(.resume-check:not([hidden])) .cover-deck{margin-top:4px !important}
-  .dcol-l:has(.resume-check:not([hidden])) .check-card{margin-top:6px !important}
+  .dcol-l:has(.resume-check:not([hidden])) .resume-check{margin-top:6px !important}
 }
 /* ④ 영문 텍스트 글씨체 통일 — 본문 폰트 Pretendard 하나로 (PlayfairDisplay는 숫자 오디널만) */
-.quick-link .q-k,.resume-check .rc-k{font-family:var(--sans) !important;font-style:normal !important}
-.quick-link .q-k{letter-spacing:.02em !important}
-.resume-check .rc-k{letter-spacing:.12em !important}
+.quick-link .q-k{font-family:var(--sans) !important;font-style:normal !important;letter-spacing:.02em !important}
 </style>
 <style id="top-rule-r15-20261229">
 /* ══ r15 (2026-12-29) — [불변 고정값 · scripts/verify_invariants.py 가 강제] ══
@@ -791,11 +783,6 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 
   <!-- 01 self check (flipped to top, CTA inside first 390x844) -->
   <div class="dcol dcol-l">
-  <a class="resume-check" id="resumeCheck" href="/check/" hidden aria-label="최근 진단 결과 이어보기">
-    <span class="rc-k">MY CHECK</span>
-    <span class="rc-t"><strong>최근 진단 결과 이어보기</strong><span class="rc-v" id="resumeCheckVal"></span></span>
-    <span class="rc-go" aria-hidden="true">→</span>
-  </a>
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-top">
       <span class="hero-k"><i class="h-no">01</i><span class="h-lab">SELF CHECK</span></span>
@@ -822,6 +809,11 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
       </div>
       <div class="ccta"><span>지금 눌러서 8초 자가진단</span><span class="cgo" aria-hidden="true">→</span></div>
       <div class="cmeta">가입 없이 8초 · 4쪽 화보형 PDF 저장 포함</div>
+    </a>
+    <!-- r20.4 — 최근 결과 이어보기: 빨간 CTA 바로 밑 컴팩트 한 줄 바 (저장된 결과 있을 때만 표시) -->
+    <a class="resume-check" id="resumeCheck" href="/check/" hidden aria-label="최근 결과 이어보기">
+      <span class="rc-t"><strong>최근 결과 이어보기</strong><span class="rc-sep" aria-hidden="true">·</span><span class="rc-v" id="resumeCheckVal"></span></span>
+      <span class="rc-go" aria-hidden="true">→</span>
     </a>
   </section>
   </div>

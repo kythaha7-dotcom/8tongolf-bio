@@ -582,42 +582,69 @@
     var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
     if (typeof next === "function") next();
   }
-  /* 선택 후 4.5초 정지 중: 사진(카드) 짧게 탭 = 일시정지 ↔ 계속 · 길게 누르면 즉시 정지(손을 떼도 정지 유지 — '다시 눌러 계속'으로만 재개)
-     r20.2 — 일시정지 버튼(.r19-story-pause)·하단 띠(.r19-story-meta)는 pointerdown 에서 바로 토글하고
-     preventDefault + stopPropagation 으로 카드 선택·합성 click·버블링을 차단한다(iOS 터치 포함). */
+  /* r20.4 (2026-12-30) — 일시정지/재개 터치 영역 = '선택한 카드의 사진 영역'(.card.chosen .card-shot = 사진·진행 바·하단 띠·⏸ 아이콘)만.
+     · 사진 짧은 탭 = 일시정지 ↔ 계속 · 길게 누름(hold) = 손을 뗀 뒤에도 정지 유지('다시 눌러 계속'으로만 재개)
+     · 하단 선택 버튼(.tap '터치해서 선택 →' / .pick '이쪽 선택됨')·'설명 보기'(.pts-toggle)·제목(.card-top)·여백·반대 카드 = 일시정지 토글 0 */
+  var PAUSE_ZONE = ".card.chosen .card-shot"; /* [r20.4 불변] 일시정지 터치 영역 = 사진 영역 한정 */
+  function storyPhotoZone(ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return null;
+    if (t.closest(".zoom-btn") || t.closest(".pts-toggle") || t.closest(".tap") || t.closest(".pick")) return null;
+    var shot = t.closest(".card-shot");
+    if (!shot) return null;
+    var card = shot.closest(".card");
+    return (card && card.classList.contains("chosen")) ? shot : null;
+  }
+  /* r20.4 — 하단 선택 버튼(.tap/.pick): 일시정지 해제 + 즉시 선택 확정 + 다음 단계(또는 결과)로 이동.
+     진행 중 반대쪽 카드의 '터치해서 선택 →' 를 누르면 그 카드로 선택을 바꿔 확정한다. */
+  function storyCommitNow(cardEl) {
+    if (!story.active) return false;
+    var host = $("stepCards");
+    var plane = cardEl ? cardEl.getAttribute("data-plane") : null;
+    var chosen = host ? host.querySelector(".card.chosen") : null;
+    if (chosen && cardEl && chosen !== cardEl && (plane === "one" || plane === "two")) {
+      chosen.classList.remove("chosen");
+      var oldWrap = chosen.querySelector(".r19-story");
+      if (oldWrap) { oldWrap.hidden = true; oldWrap.classList.remove("is-paused"); oldWrap.removeAttribute("data-p"); }
+      state[cur] = plane;
+      try { saveState(); } catch (e) {}
+      cardEl.classList.add("chosen");
+      var nw = cardEl.querySelector(".r19-story");
+      if (nw) { nw.hidden = false; nw.classList.remove("is-paused"); nw.setAttribute("data-plane", plane === "two" ? "two" : "one"); }
+      try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
+    }
+    story.userPaused = false; story.holding = false; story.ctlHandled = true;
+    story.pauseAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    storyStopClock();
+    storyFinish();
+    return true;
+  }
   (function () {
     var host = $("stepCards");
     if (!host) return;
     var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0, wasPaused = false;
-    var PAUSE_CTL = ".r19-story-pause, .r19-story-meta";
     function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
-    function pauseCtl(ev) { return ev.target && ev.target.closest ? ev.target.closest(PAUSE_CTL) : null; }
-    /* r20.2 iOS 터치: 버튼·띠 위 touchstart 기본동작(합성 click · 더블탭 확대) 차단 → 같은 탭이 두 번 토글되지 않는다 */
+    function pauseZone(ev) { return storyPhotoZone(ev); }
+    /* r20.4 iOS 터치: 사진 영역 위 touchstart 기본동작(합성 click · 더블탭 확대) 차단 → 같은 탭이 두 번 토글되지 않는다 */
     host.addEventListener("touchstart", function (ev) {
-      if (!story.active || !pauseCtl(ev)) return;
+      if (!story.active || !pauseZone(ev)) return;
       if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
     }, { passive: false });
-    /* r20.2 iOS 폴백: pointerdown 이 컨트롤에 닿지 못한 경우에도 touchend 에서 한 번만 토글 */
+    /* r20.4 iOS 폴백: pointerdown 이 사진 영역에 닿지 못한 경우에도 touchend 에서 한 번만 토글 */
     host.addEventListener("touchend", function (ev) {
-      if (!story.active || story.ctlHandled || !pauseCtl(ev)) return;
+      if (!story.active || story.ctlHandled || !pauseZone(ev)) return;
       if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       story.ctlHandled = true;
+      story.pauseAt = nowMs();
       storyTogglePaused();
     }, { passive: false });
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
       story.ctlHandled = false;
-      if (pauseCtl(ev)) { /* r20.2: 작은 일시정지 버튼(.r19-story-pause) + 하단 띠(.r19-story-meta) = 일시정지/계속 */
-        ev.preventDefault(); ev.stopPropagation();
-        story.pauseAt = nowMs();
-        story.ctlHandled = true;
-        downValid = false;
-        storyTogglePaused();
-        return;
-      }
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      if (!pauseZone(ev)) { downValid = false; return; } /* r20.4: 사진 영역 밖(제목·설명·선택 버튼·여백·반대 카드) = 일시정지 토글 0 */
+      ev.stopPropagation();
       downValid = true; moved = false; wasPaused = story.userPaused;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
       downAt = nowMs();
@@ -633,6 +660,7 @@
       downValid = false;
       var dur = nowMs() - downAt;
       story.holding = false;
+      story.ctlHandled = true; story.pauseAt = nowMs();
       if (ev && ev.type === "pointercancel") story.userPaused = wasPaused; /* 취소(스크롤·제스처) = 누르기 전 상태 유지 */
       else if (moved) story.userPaused = wasPaused; /* 12px 이상 끄는 스크롤 = 탭 아님 */
       else if (dur < 280) story.userPaused = !story.userPaused; /* 짧게 탭 = 일시정지 ↔ 계속 토글 */
@@ -648,17 +676,6 @@
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
-    /* r20.2: 일시정지 버튼(.r19-story-pause)·하단 띠(.r19-story-meta) = 일시정지/계속 토글.
-       pointerdown 에서 이미 토글한 같은 탭의 click 은 무시(중복 토글 0) · iOS 가 click 타깃을 카드로 돌려도 pointerdown 이 먼저 받는다. */
-    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause, .r19-story-meta") : null;
-    if (pb) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (story.active && !story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
-      story.ctlHandled = false;
-      return;
-    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -679,6 +696,25 @@
         tg.setAttribute("aria-expanded", open ? "true" : "false");
         tg.textContent = open ? "설명 접기 ▴" : "설명 보기 ▾";
       }
+      return;
+    }
+    /* r20.4: 하단 선택 버튼(.tap '터치해서 선택 →' / .pick '이쪽 선택됨') = 일시정지 토글 절대 금지.
+       진행 중이면 일시정지 해제 + 즉시 선택 확정 + 다음 단계(또는 결과)로 이동 */
+    var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap, .pick") : null;
+    if (selBtn && story.active) {
+      ev.preventDefault(); ev.stopPropagation();
+      var sc = selBtn.closest(".card");
+      if (sc) storyCommitNow(sc);
+      return;
+    }
+    /* r20.4: 사진 영역(선택 카드 .card-shot = 사진·진행 바·하단 띠·⏸) 클릭 = 일시정지/계속 전용.
+       pointerdown/up 에서 이미 토글한 같은 탭의 click 은 무시(중복 토글 0) · 키보드/프로그램 click 만 단독 토글 */
+    if (story.active && storyPhotoZone(ev)) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
     var btn = ev.target && ev.target.closest ? ev.target.closest(".card") : null;
