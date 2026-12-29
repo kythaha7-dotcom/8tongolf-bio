@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261229r15">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261229r17">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -418,11 +418,26 @@ body{letter-spacing:-.005em}
 
       
 
-      <!-- r9 · r11 EN SYNC — 완료 화면 상단 1탭 CTA 2버튼 -->
-      <div class="r9-cta" id="r9TopCta">
-        <a class="r9-btn r9-pdf" id="r9PdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4page_guide.pdf" data-loc="result_top" aria-label="Free 4-page PDF + save result photos">
-          <span class="r9-k">Free 4-Page Guide + Save Result Photos</span>
-        </a>
+      <!-- r17 (2026-12-29) EN SYNC — 저장 영역: 결과 사진 미리보기 2장 + 📸 Save Result Photos(사진함 전용) / 📄 Save 4-Page PDF(PDF 전용) 분리 + 1:1 오픈채팅 상담 -->
+      <div class="r9-cta r17-savebox" id="r9TopCta">
+        <div class="r17-save" id="r17SaveArea" aria-label="Save results">
+          <div class="r17-previews" id="r17Previews" aria-label="Result photo previews">
+            <figure class="r17-pv">
+              <span class="r17-pv-ph" id="r17ThumbPh1">Summary card<br>building…</span>
+              <img class="r17-pv-img" id="r17Thumb1" alt="Summary card preview (Card 01)" width="1080" height="1350" decoding="async" hidden>
+              <figcaption class="r17-pv-cap"><b>01</b> Summary photo</figcaption>
+            </figure>
+            <figure class="r17-pv">
+              <span class="r17-pv-ph" id="r17ThumbPh2">Fix guide<br>building…</span>
+              <img class="r17-pv-img" id="r17Thumb2" alt="Fix guide preview (Card 02)" width="1080" height="1350" decoding="async" hidden>
+              <figcaption class="r17-pv-cap"><b>02</b> Fix guide</figcaption>
+            </figure>
+          </div>
+          <div class="r17-btns">
+            <button type="button" class="r17-btn r17-photo" id="r17SavePhotosBtn" aria-label="Save 2 result photos to Photos"><span class="r17-k">📸 Save Result Photos</span></button>
+            <a class="r17-btn r17-pdf" id="r17SavePdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4page_guide.pdf" data-loc="result_top" aria-label="Save 4-Page PDF"><span class="r17-k">📄 Save 4-Page PDF</span></a>
+          </div>
+        </div>
         <a class="r9-btn r9-chat" id="r9ChatBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="1:1 lesson inquiry — KakaoTalk Open Chat">
           <svg class="r9-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" stroke="#DFB454" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="12.5" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="16.4" cy="11.5" r="1.05" fill="#DFB454"/></svg>
           <span class="r9-k">1:1 Lesson Inquiry (KakaoTalk)</span>
@@ -748,7 +763,7 @@ body{letter-spacing:-.005em}
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>Take the 8-sec check →</button>
 <div id="uxmImpact" class="uxm-impact" aria-hidden="true"></div>
 <div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="Save 2 result photos">
-  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="Save 2 result photos (Summary · Fix)"><span class="utc-ico" aria-hidden="true">⬇</span>Save 2 Result Photos <span class="utc-sub">(Summary · Fix)</span></button>
+  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="Save 2 result photos (Summary · Fix) to Photos"><span class="utc-ico" aria-hidden="true">📸</span>Save 2 Result Photos <span class="utc-sub">(Summary · Fix)</span></button>
 </div>
 
 <script>
@@ -4150,6 +4165,18 @@ body{letter-spacing:-.005em}
       im2.hidden = false;
       if (col2) col2.classList.remove("is-loading");
     }
+    /* r17 — top save area (#r17SaveArea) result photo preview thumbnails */
+    var pv1 = $("r17Thumb1"), pv2 = $("r17Thumb2");
+    if (pv1 && resultPhotoDataUrl) {
+      if (pv1.getAttribute("src") !== resultPhotoDataUrl) pv1.src = resultPhotoDataUrl;
+      pv1.hidden = false;
+      var ph1 = $("r17ThumbPh1"); if (ph1) ph1.hidden = true;
+    }
+    if (pv2 && resultPhoto2DataUrl) {
+      if (pv2.getAttribute("src") !== resultPhoto2DataUrl) pv2.src = resultPhoto2DataUrl;
+      pv2.hidden = false;
+      var ph2 = $("r17ThumbPh2"); if (ph2) ph2.hidden = true;
+    }
     var one = $("resultPhotoMarkOne"), two = $("resultPhotoMarkTwo");
     var showOne = d.kind === "pure-one" || d.kind === "mixed";
     var showTwo = d.kind === "pure-two" || d.kind === "mixed";
@@ -4220,6 +4247,10 @@ body{letter-spacing:-.005em}
     if ($("resultPhotoThumb2")) $("resultPhotoThumb2").hidden = true;
     if ($("resultPhotoThumbPh")) { $("resultPhotoThumbPh").hidden = false; $("resultPhotoThumbPh").textContent = "Building card…"; }
     if ($("resultPhotoThumbPh2")) { $("resultPhotoThumbPh2").hidden = false; $("resultPhotoThumbPh2").textContent = "Building card…"; }
+    if ($("r17Thumb1")) $("r17Thumb1").hidden = true;
+    if ($("r17Thumb2")) $("r17Thumb2").hidden = true;
+    if ($("r17ThumbPh1")) $("r17ThumbPh1").hidden = false;
+    if ($("r17ThumbPh2")) $("r17ThumbPh2").hidden = false;
     var run = function () {
       resultPhotoTimer = 0;
       buildResultPhotoCards(d, function (r) {
@@ -4270,8 +4301,9 @@ body{letter-spacing:-.005em}
     try {
       var p = navigator.share({ files: files, title: title || "8TONGOLF result card" });
       if (p && p.then) {
+        /* r17 — cancel (AbortError) and failure both call onFail → clean preview modal inside the result screen instead of the Files app */
         p.then(function () { try { if (onDone) onDone(); } catch (e1) {} },
-               function (err) { try { if (err && err.name === "AbortError") return; if (onFail) onFail(err); } catch (e2) {} });
+               function (err) { try { if (onFail) onFail(err); } catch (e2) {} });
       } else { try { if (onDone) onDone(); } catch (e3) {} }
       return true;
     } catch (e) { return false; }
@@ -4316,7 +4348,7 @@ body{letter-spacing:-.005em}
 
   /* Save preview modal — r11: in-app shows only [original photo + ‘press and hold to save’ + ‘open the 4-page PDF’],
      normal browsers get the save buttons + guide. */
-  function openResultPhotoModal(dataUrl, d, which, dataUrl2) {
+  function openResultPhotoModal(dataUrl, d, which, dataUrl2, opts) {
     var modal = $("resultPhotoModal");
     if (!modal) return;
     var items = [];
@@ -4341,12 +4373,14 @@ body{letter-spacing:-.005em}
     if (pair) pair.hidden = items.length < 2;
     if ($("rpSaveBtn")) $("rpSaveBtn").textContent = items.length > 1 ? "📥 Save 2 photos" : "📥 Save photo";
     var saveBtn = $("rpSaveBtn"), lpNote = $("rpLongPressNote"), guide = $("rpGuide"), pdfOpen = $("rpPdfOpen");
-    if (IN_APP) {
-      /* r11 — clean fallback: original photo + one line + one PDF button (no warning box, no link copy) */
+    /* r17 — in-app + iOS/Android share-sheet cancel/failure/unsupported fall back to the same clean preview modal (2 photos + one line + 4-page PDF button) */
+    var CLEAN = IN_APP || !!(opts && opts.clean);
+    if (CLEAN) {
+      /* clean fallback: original photos + one line ‘Long-press a photo to save it to Photos’ + one PDF button */
       if (saveBtn) { saveBtn.hidden = true; saveBtn.style.display = "none"; }
       if (pair) { pair.hidden = true; pair.style.display = "none"; }
       if (guide) { guide.hidden = true; guide.style.display = "none"; }
-      if (lpNote) { lpNote.hidden = false; lpNote.textContent = "👆 Press and hold the photo to save"; }
+      if (lpNote) { lpNote.hidden = false; lpNote.textContent = "👆 Long-press a photo to save it to Photos"; }
       if (pdfOpen) { pdfOpen.setAttribute("href", "https://8tongolf.com/pdf.html"); pdfOpen.hidden = false; pdfOpen.style.display = ""; }
       modal.classList.add("r11-clean");
       modal.classList.toggle("r11-single", items.length < 2);
@@ -4435,13 +4469,14 @@ body{letter-spacing:-.005em}
     var w = which === 2 ? 2 : 1;
     var fname = w === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME;
     if (!dataUrl || dataUrl.indexOf("data:image") !== 0) { toast("Could not build the card. Tap again."); return; }
-    if (IN_APP) {
+    /* r17 — in-app + iOS/Android: share sheet only (PNG 1 photo → Save Image → Photos). Never <a download> to the Files app */
+    if (IN_APP || IS_MOBILE_SHARE) {
       var fOne = null;
       try { fOne = dataUrlToPngFile(dataUrl, fname); } catch (e0) { fOne = null; }
       if (fOne && shareFilesNow([fOne], "8TONGOLF result card",
           function () { try { gaEv("result_image_share", { which: w }); } catch (e1) {} flashSaved(lastSaveBtn); },
-          function () { openResultPhotoModal(dataUrl, d, w); })) return;
-      openResultPhotoModal(dataUrl, d, w);
+          function () { openResultPhotoModal(dataUrl, d, w, null, { clean: true }); })) return;
+      openResultPhotoModal(dataUrl, d, w, null, { clean: true });
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
@@ -4478,13 +4513,15 @@ body{letter-spacing:-.005em}
   /* Two photos — r11 */
   function deliverResultPhotoPair(url1, url2, d) {
     if (!url1 || !url2) { toast("Could not build the card. Tap again."); return; }
-    if (IN_APP) {
+    /* r17 — in-app + iOS/Android: only the 2 PNG photos via navigator.share({ files }) → iOS share sheet ‘Save 2 Images’ → Photos.
+       Never <a download> to the Files/Preview app. Cancel/failure/unsupported → clean preview modal inside the result screen. Desktop only: <a download>. */
+    if (IN_APP || IS_MOBILE_SHARE) {
       var f1 = null, f2 = null;
       try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f1 = null; f2 = null; }
       if (f1 && f2 && shareFilesNow([f1, f2], "8TONGOLF swing check result cards",
-          function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(lastSaveBtn); },
-          function () { openResultPhotoModal(url1, d, "both", url2); })) return;
-      openResultPhotoModal(url1, d, "both", url2);
+          function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(lastSaveBtn); toast("Tap ‘Save Image’ in the share sheet to store them in Photos"); },
+          function () { openResultPhotoModal(url1, d, "both", url2, { clean: true }); })) return;
+      openResultPhotoModal(url1, d, "both", url2, { clean: true });
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }
@@ -4529,13 +4566,13 @@ body{letter-spacing:-.005em}
     });
   }
 
-  /* ═════════ r11 (2026-12-29) — ‘Save’ feedback · ‘Free 4-Page Guide + Save Result Photos’ one tap = PDF + 2 photos ═════════ */
+  /* ═════════ r11 (2026-12-29) · r17 — ‘Saved’ feedback · photo save (share sheet / download) and PDF save (4-Page PDF) are fully split ═════════ */
   var lastSaveBtn = null;
   (function () {
     try {
       document.addEventListener("click", function (ev) {
         try {
-          var t = ev.target && ev.target.closest ? ev.target.closest("#r9PdfBtn,#resMainSaveBtn,#uxmCtaSave,#resAfterSbsSaveBtn,#resultPhotoSaveBothBtn,#resultPhotoSaveBtn,#resultPhotoSaveBtn2,#resultPhotoThumbBtn,#resultPhotoThumbBtn2,#resPdfBtn,#resultSaveJump") : null;
+          var t = ev.target && ev.target.closest ? ev.target.closest("#r17SavePhotosBtn,#r17SavePdfBtn,#resMainSaveBtn,#uxmCtaSave,#resAfterSbsSaveBtn,#resultPhotoSaveBothBtn,#resultPhotoSaveBtn,#resultPhotoSaveBtn2,#resultPhotoThumbBtn,#resultPhotoThumbBtn2,#resPdfBtn,#resultSaveJump") : null;
           /* remember only what the user really tapped (programmatic click() is isTrusted=false → do not overwrite) */
           if (t && ev.isTrusted) lastSaveBtn = t;
         } catch (e) {}
@@ -4560,7 +4597,7 @@ body{letter-spacing:-.005em}
   }
   var pdfShareFile = null, pdfShareLoading = null;
   function pdfAssetUrl() {
-    var a = document.getElementById("resPdfBtn") || document.getElementById("r9PdfBtn");
+    var a = document.getElementById("resPdfBtn") || document.getElementById("r17SavePdfBtn");
     return (a && a.getAttribute("href")) || "../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
   }
   /* pre-fetch the PDF so the in-app share sheet can hand it over synchronously on tap */
@@ -4589,97 +4626,31 @@ body{letter-spacing:-.005em}
       return true;
     } catch (e) { return false; }
   }
-  /* PDF only — in-app: share sheet (file) → else /go/pdf, desktop: <a download> */
+  /* r17 — PDF only: iOS/Android · in-app open the 4-page guide page (pdf.html) in the same tab / desktop downloads the PDF directly */
   function savePdfOnly(btn) {
     var b = btn || lastSaveBtn || document.getElementById("resPdfBtn");
-    if (IN_APP) {
-      /* r15 (2026-12-29) — in-app browsers block direct PDF open/share: open the 4-page HTML guide (pdf.html) in the same tab */
-      try { gaEv("pdf_download", { page: "en", loc: "result" }); } catch (e1) {}
+    var loc = (b && b.getAttribute && b.getAttribute("data-loc")) || "result";
+    if (IN_APP || IS_MOBILE_SHARE) {
+      try { gaEv("pdf_download", { page: "en", loc: loc }); } catch (e1) {}
       try { location.href = "https://8tongolf.com/pdf.html"; } catch (e) { toast("Could not open the 4-page PDF"); }
       flashSaved(b);
       return;
     }
-    if (triggerPdfDownload((b && b.getAttribute && b.getAttribute("data-loc")) || "result")) flashSaved(b);
+    if (triggerPdfDownload(loc)) flashSaved(b);
     else toast("Could not save the 4-page PDF");
   }
-  /* ‘Free 4-Page Guide + Save Result Photos’ one tap — PDF + 2 result photos */
-  function savePdfAndPhotos(btn) {
-    var b = btn || document.getElementById("r9PdfBtn");
-    if (!allAnswered()) return;
-    var d = diagnose();
-    var codeAt = codeOf();
-    try { gaEv("result_save_all_click", { page: "en", type: resultTypeKey(d), in_app: IN_APP ? 1 : 0 }); } catch (e) {}
-    var cached1 = resultPhotoDataUrl, cached2 = resultPhoto2DataUrl;
-    if (cached1 && cached2 && resultPhotoForCode === codeAt && resultPhotoOk) { deliverPdfAndPhotos(cached1, cached2, d, b); return; }
-    buildResultPhotoCards(d, function (r) {
-      if (codeOf() !== codeAt) return;
-      if (r.url1) resultPhotoDataUrl = r.url1;
-      if (r.url2) resultPhoto2DataUrl = r.url2;
-      resultPhotoForCode = codeAt;
-      resultPhotoOk = !!r.photoOk;
-      paintResultPhotoThumb(d);
-      deliverPdfAndPhotos(r.url1 || resultPhotoDataUrl, r.url2 || resultPhoto2DataUrl, d, b);
-    });
-  }
-  function deliverPdfAndPhotos(url1, url2, d, btn) {
-    if (IN_APP) {
-      /* r15 (2026-12-29) — in-app (Instagram etc.) breaks on a 3-file share, so share the 2 photos only (PDF removed from the bundle).
-         If the share sheet is unsupported / fails / is dismissed, always show the clean modal (photos + 1 line + ‘View the 4-page PDF’ → https://8tongolf.com/pdf.html, same tab). */
-      var pngs = [];
-      try {
-        if (url1) pngs.push(dataUrlToPngFile(url1, RESULT_PHOTO_NAME));
-        if (url2) pngs.push(dataUrlToPngFile(url2, RESULT_PHOTO_NAME2));
-      } catch (e) { pngs = []; }
-      function showCleanModal() {
-        if (url1 && url2) openResultPhotoModal(url1, d, "both", url2);
-        else if (url1 || url2) openResultPhotoModal(url1 || url2, d, url1 ? 1 : 2);
-        else toast("Could not build the photos · tap ‘4-page PDF’ to view the guide");
-      }
-      if (pngs.length && canShareFiles(pngs)) {
-        try {
-          var p15 = navigator.share({ files: pngs, title: "8TONGOLF swing check result cards" });
-          if (p15 && p15.then) {
-            p15.then(function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(btn); toast("2 photos shared · tap ‘4-page PDF’ to view the guide"); },
-                    function () { showCleanModal(); });
-          } else { showCleanModal(); }
-          return;
-        } catch (e0) { /* fall through to the modal */ }
-      }
-      showCleanModal();
-      return;
-    }
-    /* Normal browsers (Safari · Chrome · PC): PDF + 2 PNGs in sequence + ‘Saved’ feedback */
-    var okPdf = triggerPdfDownload("result_top");
-    try { gaEv("result_card_save_both", { page: "en", type: resultTypeKey(d), in_app: 0 }); } catch (e3) {}
-    if (!url1 || !url2) {
-      if (okPdf) { flashSaved(btn); toast("4-page PDF saved"); }
-      else toast("No result photos could be saved");
-      return;
-    }
-    toast("Saving the 4-page PDF + 2 photos…");
-    var ok1 = triggerDownload(url1, RESULT_PHOTO_NAME);
-    setTimeout(function () {
-      var ok2 = triggerDownload(url2, RESULT_PHOTO_NAME2);
-      setTimeout(function () {
-        if (ok1 && ok2) {
-          flashSaved(btn);
-          toast(okPdf ? "4-page PDF + 2 photos saved!" : "2 photos saved · if the PDF was skipped, tap ‘4-page PDF’");
-        } else if (okPdf || ok1 || ok2) {
-          flashSaved(btn);
-          toast("Saved · if a photo is missing, press and hold in ‘More save options’ to save");
-        } else {
-          toast("Saving was blocked · press and hold the photo to save");
-          openResultPhotoModal(url1, d, "both", url2);
-        }
-      }, 600);
-    }, SAVE_PAIR_GAP_MS);
-    try { gaEv("result_image_download", { page: "en", type: resultTypeKey(d), variant: "4x5_both" }); } catch (e4) {}
-  }
-  window.__8tSavePdfAndPhotos = function (btn) { try { savePdfAndPhotos(btn || document.getElementById("r9PdfBtn")); } catch (e) {} };
   window.__8tSavePdfOnly = function (btn) { try { savePdfOnly(btn || document.getElementById("resPdfBtn")); } catch (e) {} };
+  window.__8tSavePhotosAll = function (btn) { try { saveBothResultPhotoCards(); } catch (e) {} };
   window.__8tFlashSaved = flashSaved;
 
   function bindResultPhotoCard() {
+    /* r17 — top save area: 📸 Save Result Photos (Photos only) / 📄 Save 4-Page PDF (PDF only) */
+    if ($("r17SavePhotosBtn")) $("r17SavePhotosBtn").addEventListener("click", function () { saveBothResultPhotoCards(); });
+    if ($("r17SavePdfBtn")) $("r17SavePdfBtn").addEventListener("click", function (ev) {
+      try { ev.preventDefault(); } catch (e) {}
+      try { ev.stopPropagation(); } catch (e0) {}
+      savePdfOnly(this);
+    });
     if ($("resultPhotoSaveBtn")) $("resultPhotoSaveBtn").addEventListener("click", function () { saveResultPhotoCard(1); });
     if ($("resultPhotoThumbBtn")) $("resultPhotoThumbBtn").addEventListener("click", function () { saveResultPhotoCard(1); });
     if ($("resultPhotoSaveBtn2")) $("resultPhotoSaveBtn2").addEventListener("click", function () { saveResultPhotoCard(2); });
@@ -6551,6 +6522,7 @@ body{letter-spacing:-.005em}
     var stamps = document.querySelectorAll("#screen-result .score-strip .sc");
     for (var s = 0; s < stamps.length; s++) { stamps[s].classList.remove("pack-stamp"); stamps[s].style.removeProperty("--pack-delay"); }
     var btn = $("resultPhotoSaveBtn"); if (btn) btn.classList.remove("fx-cta-sheen");
+    var btn17 = $("r17SavePhotosBtn"); if (btn17) btn17.classList.remove("fx-cta-sheen");
     var rt = $("resTitle"); if (rt) rt.classList.remove("fx-pop");
   }
 
@@ -6902,7 +6874,7 @@ body{letter-spacing:-.005em}
   }
 
   function ctaSheen() {
-    var b = $("resultPhotoSaveBtn"); if (!b) return;
+    var b = $("r17SavePhotosBtn") || $("resultPhotoSaveBtn"); if (!b) return;
     b.classList.remove("fx-cta-sheen");
     void b.offsetWidth;
     b.classList.add("fx-cta-sheen");
@@ -6936,7 +6908,7 @@ body{letter-spacing:-.005em}
     }
      
     if (kind === "mixed") {
-      if (sr) { sr.classList.remove("fx-mix", "fx-shake"); void sr.offsetWidth; sr.classList.add("fx-mix", "fx-shake"); }
+      if (sr) { sr.classList.remove("fx-mix", "fx-shake"); void sr.offsetWidth; sr.classList.add("fx-mix"); if (!reduced()) sr.classList.add("fx-shake"); }
       playMixed();
       addTimer(function () { if (sr) sr.classList.remove("fx-mix", "fx-shake"); }, 2700);
     }
@@ -6953,12 +6925,7 @@ body{letter-spacing:-.005em}
     var tier = meta.tier || (kind === "mixed" ? "danger" : "top");
     try { clearAll(); } catch (e) {}
     try { void document.body.offsetWidth; } catch (e) {}
-    if (reduced()) {
-       
-      if (kind === "pure-one" || kind === "pure-two") { try { setCrest(kind); } catch (e) {} }
-      if (meta.sound !== false) playSound(kind, tier);
-      return;
-    }
+    /* r17 — under prefers-reduced-motion the core visuals (stamps · lightning · confetti) still play; only shake is skipped in climax */
     var stamps = document.querySelectorAll("#screen-result .score-strip .sc");
     for (var i = 0; i < stamps.length; i++) {
       stamps[i].style.setProperty("--pack-delay", (i * STAMP_GAP) + "ms");
@@ -7370,6 +7337,8 @@ body{letter-spacing:-.005em}
 
   /* [1] Save my swing cards → the 2-card save handler — r4: top save · bottom fixed bar · save under STEP BY STEP all use this path */
   function triggerSaveBothCards() {
+    /* r17 — bottom fixed bar · ‘Save my swing cards’ call the same safe handler as 📸 Save Result Photos (share sheet first) */
+    try { saveBothResultPhotoCards(); return; } catch (e) {}
     var b = document.getElementById("resultPhotoSaveBothBtn");
     if (b) b.click();
   }
@@ -7750,22 +7719,188 @@ body{letter-spacing:-.005em}
 })();
 </script>
 
-<!-- ══ r11 (2026-12-29) EN SYNC — ‘Free 4-Page Guide + Save Result Photos’ one tap = PDF + 2 result photos · ‘4-page PDF’ in-app fallback ══ -->
-<script>
-(function(){
-  var btn = document.getElementById('r9PdfBtn');
-  var pdfBtn = document.getElementById('resPdfBtn');
-  var FRIEND = function(){ return document.body.classList.contains('viewing-friend'); };
-  if (btn) {
-    btn.addEventListener('click', function(ev){
-      try { ev.preventDefault(); } catch (e) {}
-      try { ev.stopPropagation(); } catch (e0) {}
+<!-- ══ r17 (2026-12-29) EN SYNC — ↻ Replay · Sound toggle · wax seal stamp (Pure 6/6) · core effects stay alive under prefers-reduced-motion ══ -->
+<script id="en-tail-r17-20261229">
+(function () {
+  "use strict";
+  var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var SOUND_KEY = "uxm_sound";
+  var soundOn = false;
+  try { soundOn = localStorage.getItem(SOUND_KEY) === "1"; } catch (e) {}
+  var host = document.getElementById("uxmImpact");
+  var timers = [];
+  var lastKind = null, lastMeta = null, seqStart = 0;
+  function clearTimers() { for (var i = 0; i < timers.length; i++) { clearTimeout(timers[i]); clearInterval(timers[i]); } timers = []; }
+  function T(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function vib(ms) { try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(ms); } catch (e) {} }
+  window.__uxmVib = vib;
+
+  /* WebAudio tee-shot impact — 0.4s · no external mp3 */
+  var ac = null;
+  function playTeeShot() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ac) ac = new AC();
+      if (ac.state === "suspended" && ac.resume) { try { ac.resume(); } catch (e) {} }
+      var t0 = ac.currentTime + 0.01;
+      var dur = 0.08, sr = ac.sampleRate, n = Math.floor(sr * dur);
+      var buf = ac.createBuffer(1, n, sr), data = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(2400, t0); bp.Q.setValueAtTime(0.9, t0);
+      var ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.exponentialRampToValueAtTime(0.45, t0 + 0.006);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp); bp.connect(ng); ng.connect(ac.destination); src.start(t0); src.stop(t0 + dur + 0.02);
+      var o = ac.createOscillator(), og = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + 0.2);
+      og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.30, t0 + 0.01); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      o.connect(og); og.connect(ac.destination); o.start(t0); o.stop(t0 + 0.32);
+      var enc = [1244, 1661];
+      for (var k = 0; k < 2; k++) {
+        var o2 = ac.createOscillator(), g2 = ac.createGain();
+        o2.type = "triangle"; o2.frequency.setValueAtTime(enc[k], t0 + 0.02);
+        g2.gain.setValueAtTime(0.0001, t0 + 0.02);
+        g2.gain.exponentialRampToValueAtTime(k ? 0.045 : 0.07, t0 + 0.03);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38 + k * 0.02);
+        o2.connect(g2); g2.connect(ac.destination); o2.start(t0 + 0.02); o2.stop(t0 + 0.42);
+      }
+      window.__uxmSoundPlayed = Date.now();
+    } catch (e) {}
+  }
+
+  function readKind() {
+    var els = document.querySelectorAll("#resStamps .score-strip .sc");
+    if (!els || els.length < 6) return "mixed";
+    var o = 0;
+    for (var i = 0; i < 6; i++) if (els[i].classList.contains("one")) o++;
+    return o === 6 ? "pure-one" : (o === 0 ? "pure-two" : "mixed");
+  }
+
+  /* wax seal stamp (pure 6/6 only) — in-place + thin gold ring wave */
+  function playSealStamp(kind) {
+    var col = document.getElementById("resHeroSeal");
+    var hero = document.getElementById("resHero");
+    if (!col || col.hidden) return false;
+    var img = col.querySelector(".seal-img");
+    if (!img) return false;
+    var ring = col.querySelector(".uxm-seal-ring");
+    if (!ring) { ring = document.createElement("span"); ring.className = "uxm-seal-ring"; ring.setAttribute("aria-hidden", "true"); col.appendChild(ring); }
+    var glow = col.querySelector(".uxm-seal-glow");
+    if (!glow) { glow = document.createElement("span"); glow.className = "uxm-seal-glow"; glow.setAttribute("aria-hidden", "true"); col.appendChild(glow); }
+    try {
+      var cr = col.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      if (cr.width && ir.width) {
+        var cx = (ir.left + ir.width / 2 - cr.left) + "px", cy = (ir.top + ir.height / 2 - cr.top) + "px";
+        ring.style.left = cx; ring.style.top = cy; glow.style.left = cx; glow.style.top = cy;
+        var sz = Math.round(ir.width * 1.08);
+        ring.style.width = sz + "px"; ring.style.height = sz + "px"; ring.style.margin = (-sz / 2) + "px 0 0 " + (-sz / 2) + "px";
+        var gz = Math.round(ir.width * 1.5);
+        glow.style.width = gz + "px"; glow.style.height = gz + "px"; glow.style.margin = (-gz / 2) + "px 0 0 " + (-gz / 2) + "px";
+      }
+    } catch (e) {}
+    col.classList.remove("uxm-seal-stamp");
+    if (hero) hero.classList.remove("uxm-seal-hit");
+    void col.offsetWidth;
+    col.classList.add("uxm-seal-stamp");
+    if (hero && !RM) hero.classList.add("uxm-seal-hit");
+    T(function () { col.classList.remove("uxm-seal-stamp"); }, 1500);
+    T(function () { if (hero) hero.classList.remove("uxm-seal-hit"); }, 900);
+    return true;
+  }
+  window.__uxmSealStamp = playSealStamp;
+
+  function stopImpact() {
+    clearTimers();
+    if (host) { host.innerHTML = ""; host.className = "uxm-impact"; }
+    var hero = document.getElementById("resHero");
+    if (hero) hero.classList.remove("uxm-shake", "uxm-seal-hit");
+    var col = document.getElementById("resHeroSeal");
+    if (col) col.classList.remove("uxm-seal-stamp");
+  }
+
+  function runImpact(kind, meta) {
+    if (!host) return;
+    /* r17 — core effects (seal stamp · lightning · confetti) still play under prefers-reduced-motion; only vibration variation is skipped */
+    kind = kind || lastKind || readKind();
+    lastKind = kind;
+    stopImpact();
+    seqStart = Date.now();
+    window.__uxmImpactSeq = { kind: kind, t0: seqStart, peakAt: 460, endAt: 1400, reduced: RM };
+    var stamped = false;
+    if (kind === "pure-one" || kind === "pure-two") stamped = playSealStamp(kind);
+    if (stamped) {
+      if (!RM) { vib(12); T(function () { vib(24); }, 380); }
+      if (soundOn) T(playTeeShot, 380);
+    } else {
+      if (soundOn) T(playTeeShot, 90);
+    }
+    window.__uxmImpactSeq.stamped = stamped;
+    T(function () { window.__uxmImpactSeq = null; }, 1400);
+  }
+  window.__uxmRunImpact = runImpact;
+  window.__uxmStopImpact = stopImpact;
+
+  /* controls: [↻ Replay] [🔇 Sound] on the result eyebrow row — zero extra row height */
+  function ensureCtl() {
+    var eyebrow = document.querySelector("#screen-result .res-eyebrow");
+    if (!eyebrow || document.getElementById("uxmReplayBtn")) return;
+    var box = document.createElement("div");
+    box.className = "uxm-ctl";
+    box.innerHTML = '<button type="button" id="uxmReplayBtn" class="uxm-mini-btn" aria-label="Replay the result effects">↻ Replay</button>'
+      + '<button type="button" id="uxmSoundBtn" class="uxm-mini-btn" aria-pressed="' + (soundOn ? "true" : "false") + '" aria-label="Toggle result effect sound">' + (soundOn ? "🔊 Sound On" : "🔇 Sound Off") + '</button>';
+    eyebrow.appendChild(box);
+    var rb = document.getElementById("uxmReplayBtn");
+    var sb = document.getElementById("uxmSoundBtn");
+    rb.addEventListener("click", function () {
+      /* r17 — replay = re-run the whole result sequence (6 stamps · lightning/confetti · shake · seal · sound) */
+      var k = lastKind || readKind();
+      var m = (lastMeta && typeof lastMeta === "object") ? lastMeta : null;
+      var tier = (m && m.tier) || (k === "mixed" ? "danger" : "top");
+      try { window.__8tReplayCount = (window.__8tReplayCount || 0) + 1; } catch (e0) {}
       try {
-        if (FRIEND()) { if (window.__8tSavePdfOnly) window.__8tSavePdfOnly(pdfBtn || btn); return; }
-        if (window.__8tSavePdfAndPhotos) window.__8tSavePdfAndPhotos(btn);
-      } catch (e2) {}
+        if (typeof window.__fxResult === "function") { window.__fxResult(k, { tier: tier, sound: true, replay: true }); return; }
+      } catch (e1) {}
+      runImpact(k, { manual: true });
+    });
+    sb.addEventListener("click", function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0"); } catch (e) {}
+      sb.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      sb.textContent = soundOn ? "🔊 Sound On" : "🔇 Sound Off";
+      if (soundOn) playTeeShot();
     });
   }
+
+  /* hook — wrap the result-fx window.__fxResult */
+  try {
+    var origFx = window.__fxResult;
+    if (typeof origFx === "function") {
+      window.__fxResult = function (kind, meta) {
+        try { lastKind = kind || readKind(); lastMeta = meta || null; } catch (e0) {}
+        try { origFx(kind, meta); } catch (e) {}
+        try { runImpact(lastKind, meta || {}); } catch (e) {}
+      };
+    }
+  } catch (e) {}
+
+  var resEl = document.getElementById("screen-result");
+  if (resEl && window.MutationObserver) {
+    try {
+      new MutationObserver(function () {
+        if (!resEl.hidden) { ensureCtl(); if (!lastKind) lastKind = readKind(); }
+      }).observe(resEl, { attributes: true, attributeFilter: ["hidden"] });
+    } catch (e) {}
+  }
+  ensureCtl();
+})();
+</script>
+
+<!-- ══ r11 · r17 (2026-12-29) — ‘4-page PDF’ button (#resPdfBtn) in-app/mobile → pdf.html same tab / desktop download ══ -->
+<script>
+(function(){
+  var pdfBtn = document.getElementById('resPdfBtn');
   if (pdfBtn) {
     pdfBtn.addEventListener('click', function(ev){
       try { ev.preventDefault(); } catch (e) {}

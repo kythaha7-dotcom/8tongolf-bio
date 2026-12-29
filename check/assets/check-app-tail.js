@@ -23,6 +23,7 @@
   var host = document.getElementById("uxmImpact");
   var timers = [];
   var lastKind = null;
+  var lastMeta = null;
   var seqStart = 0;
 
   function clearTimers() { for (var i = 0; i < timers.length; i++) { clearTimeout(timers[i]); clearInterval(timers[i]); } timers = []; }
@@ -128,8 +129,8 @@
     col.classList.remove("uxm-seal-stamp");
     if (hero) hero.classList.remove("uxm-seal-hit");
     void col.offsetWidth;
-    col.classList.add("uxm-seal-stamp");
-    if (hero) hero.classList.add("uxm-seal-hit");
+    col.classList.add("uxm-seal-stamp");                 /* r17 — reduced-motion 에서도 도장 찍힘은 유지 */
+    if (hero && !RM) hero.classList.add("uxm-seal-hit"); /* 미세 히트 흔들림은 모션 감소 설정에서 생략 */
     T(function () { col.classList.remove("uxm-seal-stamp"); }, 1500);
     T(function () { if (hero) hero.classList.remove("uxm-seal-hit"); }, 900);
     return true;
@@ -147,17 +148,17 @@
 
   function runImpact(kind, meta) {
     if (!host) return;
-    if (RM) return;                      /* prefers-reduced-motion: 연출 자체를 실행하지 않음 */
+    /* r17 — prefers-reduced-motion 에서도 핵심 연출(씰 도장·번개·축하)은 재생. 진동·플래시 변주만 생략 */
     kind = kind || lastKind || readKind();
     lastKind = kind;
     stopImpact();
     seqStart = Date.now();
-    window.__uxmImpactSeq = { kind: kind, t0: seqStart, peakAt: 460, endAt: 1400 };
-    /* 오버레이 없음 — 순수형 왁스 씰 자리 도장 찍힘 모션만 (혼합형은 티어 등장만) */
+    window.__uxmImpactSeq = { kind: kind, t0: seqStart, peakAt: 460, endAt: 1400, reduced: RM };
+    /* 오버레이 없음 — 순수형 왁스 씰 자리 도장 찍힘 모션만 (혼합형은 티어 등장 + 번개) */
     var stamped = false;
     if (kind === "pure-one" || kind === "pure-two") stamped = playSealStamp(kind);
     if (stamped) {
-      vib(12); T(function () { vib(24); }, 380);
+      if (!RM) { vib(12); T(function () { vib(24); }, 380); }
       if (soundOn) T(playTeeShot, 380);
     } else {
       if (soundOn) T(playTeeShot, 90);
@@ -179,10 +180,16 @@
     eyebrow.appendChild(box);
     var rb = document.getElementById("uxmReplayBtn");
     var sb = document.getElementById("uxmSoundBtn");
-    if (LITE) { rb.style.opacity = ".5"; rb.setAttribute("aria-disabled", "true"); }
     rb.addEventListener("click", function () {
-      if (RM) return;
-      runImpact(lastKind || readKind(), { manual: true });
+      /* r17 — 다시 재생 = 결과 연출 전체 재발동(도장 6개 · 번개/축하 · 흔들림 · 씰 · 소리) */
+      var k = lastKind || readKind();
+      var m = (lastMeta && typeof lastMeta === "object") ? lastMeta : null;
+      var tier = (m && m.tier) || (k === "mixed" ? "danger" : "top");
+      try { window.__8tReplayCount = (window.__8tReplayCount || 0) + 1; } catch (e0) {}
+      try {
+        if (typeof window.__fxResult === "function") { window.__fxResult(k, { tier: tier, sound: true, replay: true }); return; }
+      } catch (e1) {}
+      runImpact(k, { manual: true });
     });
     sb.addEventListener("click", function () {
       soundOn = !soundOn;
@@ -198,8 +205,9 @@
     var origFx = window.__fxResult;
     if (typeof origFx === "function") {
       window.__fxResult = function (kind, meta) {
+        try { lastKind = kind || readKind(); lastMeta = meta || null; } catch (e0) {}
         try { origFx(kind, meta); } catch (e) {}
-        try { lastKind = kind || readKind(); runImpact(lastKind, meta || {}); } catch (e) {}
+        try { runImpact(lastKind, meta || {}); } catch (e) {}
       };
     }
   } catch (e) {}

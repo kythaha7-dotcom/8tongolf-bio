@@ -2552,9 +2552,8 @@ html.dark #resStamps .score-strip .sc .sc-v{color:#F1EEE6 !important}
   #screen-step.uxm-back > .s-q, #screen-step.uxm-back > .s-cards, #screen-step.uxm-back > .s-rest,
   #screen-step.uxm-fwd #stepCards .card, #screen-step.uxm-back #stepCards .card,
   .flow-hint.fh-updated,
-  #screen-result.fx-shake, #screen-result.fx-pack-shake, #screen-result.fx-mix, #resTitle.fx-pop,
-  .fx-crest, .tier-banner.pack-reveal, #screen-result .score-strip .sc.pack-stamp{animation:none !important;}
-  .flow-hint .fh-bar i{transition:none !important;}
+  #screen-result.fx-shake, #screen-result.fx-pack-shake{animation:none !important;}
+  /* r17 — prefers-reduced-motion 에서도 핵심 연출(도장 pack-stamp · 축하 크레스트 · 타이틀 팝 · 씰 도장)은 유지, 화면 떨림만 끈다 */  .flow-hint .fh-bar i{transition:none !important;}
   #stepCards .card{transition:none !important;}
   #stepCards .card:active:not(.chosen),
   #stepCards .card.is-pressing:not(.chosen){transform:none !important;}
@@ -3122,3 +3121,56 @@ html.dark .r9-cta .r9-chat{background:#0E1114;border-color:#44505C;color:#F1EEE6
 }
 /* r15 — EN/KO 알약은 1:1 레슨 버튼 바로 오른쪽 끝에 붙인다(둘 다 margin-left:auto 면 레슨 버튼이 가운데로 밀림) */
 .mast .ribbon .ribbon-lang{margin-left:0 !important}
+
+/* ══ r17 (2026-12-29) — [불변 고정값 · scripts/verify_invariants.py 가 강제] ══
+   ① 저장 영역 분리: 결과 사진 미리보기 썸네일 2장(요약·교정법) + 📸 결과 사진 저장(사진함 전용) / 📄 4쪽 PDF 저장(PDF 전용)
+      · 기존 단일 ‘무료 4쪽 PDF + 결과 사진 저장’ 버튼 제거 (모바일 상단 #r9TopCta 전용 · PC 0-scroll 배치 불변) */
+@media (max-width:959.98px){
+  .r9-cta .r17-save{display:block}
+  .r9-cta .r17-previews{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 9px}
+  .r9-cta .r17-pv{position:relative;margin:0;min-width:0}
+  .r9-cta .r17-pv-img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border:1px solid #D4A72C;border-radius:8px;background:#F1EEE6;box-shadow:0 1px 6px rgba(20,23,26,.10)}
+  .r9-cta .r17-pv-img[hidden]{display:none !important}
+  .r9-cta .r17-pv-ph{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;box-sizing:border-box;border:1px dashed #C9C1B0;border-radius:8px;background:#FAF8F4;color:#6A7078;font-size:11px;font-weight:800;line-height:1.35;text-align:center}
+  .r9-cta .r17-pv-ph[hidden]{display:none !important}
+  .r9-cta .r17-pv-cap{margin-top:4px;font-size:11px;font-weight:900;letter-spacing:-.01em;color:#14171A;text-align:center;line-height:1.2}
+  .r9-cta .r17-pv-cap b{font-family:var(--disp);font-style:italic;font-weight:900;color:#8F1216;margin-right:3px}
+  .r9-cta .r17-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .r9-cta .r17-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:8px 5px;border-radius:10px;font-family:var(--sans);font-size:clamp(12.5px,3.6vw,15px);font-weight:900;letter-spacing:-.03em;line-height:1.2;text-decoration:none;text-align:center;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .r9-cta .r17-btn:active{transform:scale(.985)}
+  .r9-cta .r17-btn.r17-photo{background:linear-gradient(180deg,#A0161B 0%,#8F1216 52%,#7A0E12 100%);border:1px solid #6E0B0F;color:#FFFFFF;box-shadow:0 3px 0 #56070A,0 8px 18px rgba(143,18,22,.22)}
+  .r9-cta .r17-btn.r17-photo:active{transform:translateY(2px)}
+  .r9-cta .r17-btn.r17-pdf{background:#14171A;border:1px solid #14171A;color:#FEFDE1;box-shadow:0 2px 9px rgba(20,23,26,.16)}
+  .r9-cta .r17-k{display:inline-block;white-space:nowrap}
+  .r9-cta .r17-save + .r9-chat{margin-top:8px}
+  html[lang="en"] .r9-cta .r17-btn{font-size:clamp(11.5px,3.25vw,14px);letter-spacing:-.035em}
+  #r17SavePhotosBtn.fx-cta-sheen{animation:ctaGoldGlow 1.15s ease-out both}
+  #r17SavePhotosBtn.fx-cta-sheen::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 8%,rgba(255,239,170,.6) 36%,rgba(255,255,255,.95) 50%,rgba(255,239,170,.6) 64%,rgba(255,255,255,0) 92%);animation:ctaGoldSweep 1.02s cubic-bezier(.22,.55,.28,1) both}
+}
+html.dark .r9-cta .r17-pv-ph{background:#12171C;border-color:#44505C;color:#B9C0C7}
+html.dark .r9-cta .r17-pv-cap{color:#F1EEE6}
+html.dark .r9-cta .r17-btn.r17-pdf{background:#0E1114;border-color:#44505C;color:#F1EEE6}
+
+/* ② prefers-reduced-motion 에서도 핵심 연출 유지 — 번개(#mixFxOverlay·fx-mix) · 축하(#celebCanvas·#packConfettiCanvas·fxCrest·fx-pure) · 도장(pack-stamp·uxm-seal-stamp)
+      (전역 *:not(...) 킬 규칙과 reduced 킬 규칙보다 뒤에 · ID 선택자 + !important 로 우선) */
+@media (prefers-reduced-motion: reduce){
+  #screen-result .score-strip .sc.pack-stamp{animation:packStampPop .34s cubic-bezier(.18,1.5,.36,1) both !important;animation-delay:var(--pack-delay,0ms) !important}
+  #screen-result .tier-banner.pack-reveal{animation:tierRevealPop .5s cubic-bezier(.2,1.35,.35,1) both !important}
+  #screen-result #resTitle.fx-pop{animation:fxPopSettle .56s cubic-bezier(.22,1.2,.36,1) both !important}
+  #screen-result .fx-crest{animation:fxCrestIn .5s cubic-bezier(.3,1.6,.5,1) both !important}
+  #screen-result.fx-pure::before{animation:fxHalo 2.6s cubic-bezier(.2,.7,.25,1) both !important}
+  #screen-result.fx-pure::after{animation:fxSweep 1.05s cubic-bezier(.25,.6,.3,1) .12s both !important}
+  #resHeroSeal.uxm-seal-stamp .seal-img{animation:uxmSealDrop .82s cubic-bezier(.2,.86,.28,1) both !important}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:uxmSealRing .95s cubic-bezier(.2,.7,.3,1) .44s both !important}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-glow{animation:uxmSealGlow .9s ease-out .44s both !important}
+  #resHero.uxm-seal-hit{animation:uxmSealHit .26s ease-out .4s both !important}
+  #r17SavePhotosBtn.fx-cta-sheen, #resultPhotoSaveBtn.fx-cta-sheen{animation:ctaGoldGlow 1.15s ease-out both !important}
+  #screen-result .tier-badge.fx-badge-sheen::after{animation:badgeSheenSweep .9s cubic-bezier(.3,.6,.3,1) both !important}
+  #screen-result .fx-crest::after{animation:fxCrestShine .9s ease-out .35s both !important}
+  #screen-result.fx-pack-warn .score-strip .sc.mix-step::after{animation:amberRingPulse 1.25s ease-in-out 2 both !important}
+  #screen-result.fx-pack-warn .tier-badge{animation:warnNudge .55s ease-in-out both !important}
+  #screen-result.fx-pack-danger .score-strip .sc.mix-step .sc-bang{animation:bangPulse 1.05s ease-in-out 3 both !important}
+  #screen-result.fx-pack-danger .spot-seam{animation:seamPulse 1.15s ease-in-out 3 both !important}
+  #screen-result .spot-fig.fx-breathe.is-one .spot-half.left::before,
+  #screen-result .spot-fig.fx-breathe.is-two .spot-half.right::before{animation:spotBreathe 1.7s ease-in-out 2 both !important}
+}

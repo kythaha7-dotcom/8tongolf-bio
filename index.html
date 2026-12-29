@@ -713,6 +713,26 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 .mast{position:relative !important;padding-bottom:6px !important;background-image:none !important}
 .mast::after{content:"";display:block !important;position:absolute !important;left:0;right:0;bottom:0;height:6px !important;background-image:linear-gradient(to bottom,#D4A72C 0 2px,#8F1216 2px 6px) !important;background-repeat:no-repeat !important;background-size:100% 6px !important;background-position:top !important;pointer-events:none !important;z-index:6}
 </style>
+<style id="home-header-r17-20261229">
+/* ══ r17 (2026-12-29) — [불변 고정값] 홈 헤더 우측 복구: • 1:1 레슨 문의(오픈채팅 · target=_blank 금지) + EN(→ /check/en/) ══
+   /check/ 헤더(IMG_7155)와 동일 스타일(골드 외곽선 알약 + 하늘색 #89CADC 포인트) · 375~390px 한 줄 · 로고와 겹침 0 */
+.mast .ribbon .rb-lesson{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;box-sizing:border-box;border:1px solid rgba(212,167,44,.85);border-bottom:2px solid #89CADC !important;border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap}
+.mast .ribbon .rb-lesson .lq-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#89CADC;margin-right:5px;flex:0 0 auto}
+.mast .ribbon .rb-lesson:active{transform:scale(.97);background:rgba(137,202,220,.22)}
+.mast .ribbon .ribbon-lang{margin-left:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:34px;padding:0 14px;box-sizing:border-box;border:1px solid rgba(212,167,44,.85);border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;text-decoration:none;white-space:nowrap}
+.mast .ribbon .ribbon-lang:active{transform:scale(.97);background:rgba(212,167,44,.28)}
+@media (min-width:960px){
+  .mast .ribbon .rb-lesson{min-height:38px;padding:0 16px;font-size:clamp(12px,.95vw,15px)}
+  .mast .ribbon .ribbon-lang{min-width:56px;min-height:38px;padding:0 18px;font-size:13px}
+}
+@media (max-width:420px){
+  .mast .ribbon{gap:4px !important;padding:0 10px !important}
+  .mast .ribbon .rb-wm{height:15px !important}
+  .mast .ribbon .rb-lesson{min-height:28px;padding:0 7px;font-size:10.5px !important}
+  .mast .ribbon .rb-lesson .lq-dot{width:4px;height:4px;margin-right:3px}
+  .mast .ribbon .ribbon-lang{min-width:34px;min-height:28px;padding:0 8px;font-size:10.5px;letter-spacing:.06em}
+}
+</style>
 </head>
 <body>
 <main class="app">
@@ -722,6 +742,8 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     <div class="ribbon">
       <span class="rb1"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></span>
       <span class="rb2">원플레인 스윙 공식 프로필</span>
+      <a class="rb-lesson" id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>1:1 레슨 문의</a>
+      <a class="ribbon-lang" href="/check/en/" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
     </div>
     <div class="mast-sub"><span>SWING FUNDAMENTALS · VOL. 01</span><span class="ms-r">원플레인 스윙 교습 · 서울 논현</span></div>
   </header>
@@ -990,7 +1012,7 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     }
     var href = el.getAttribute('href') || '';
     if(!href) return;
-    var loc = el.classList.contains('soc') ? 'social_grid' : 'main_card';
+    var loc = el.classList.contains('soc') ? 'social_grid' : ((el.id === 'lessonTopBtn' || el.classList.contains('ribbon-lang')) ? 'header' : 'main_card');
     if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'bio', loc: loc });
     else if(href.indexOf('8tongolf-check') > -1 || href.indexOf('8tongolf.com/check') > -1 || href.indexOf('/check/') === 0) ev('self_check', { page: 'bio', loc: loc === 'main_card' && el.id === 'resumeCheck' ? 'resume_banner' : loc });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'bio', loc: loc });

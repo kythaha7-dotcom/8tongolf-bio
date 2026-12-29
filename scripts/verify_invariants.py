@@ -191,8 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261229r16" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261229r16")
+    check("check-app.js?v=20261229r17" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261229r17")
+    check("check-app.css?v=20261229r17" in ko and "check-app.css?v=20261229r17" in en,
+          "check-app.css 캐시 버스터 = ?v=20261229r17 (ko/en)")
+    check("check-app-tail.js?v=20261229r17" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261229r17")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -260,6 +264,104 @@ def static_checks(root: Path):
           "인앱 ‘4쪽 PDF’ 버튼 → pdf.html 같은 탭")
 
 
+    # 9) r17 — 홈 헤더 복구: • 1:1 레슨 문의(오픈채팅 · target=_blank 금지) + EN(/check/en/)
+    tail_txt = tail_js.read_text(encoding="utf-8") if tail_js.exists() else ""
+    hm = re.search(r'<header class="mast">(.*?)</header>', home, re.S)
+    mast_html = hm.group(1) if hm else ""
+    les_tag = re.search(r'<a[^>]*id="lessonTopBtn"[^>]*>', mast_html)
+    check(les_tag is not None and "rb-lesson" in les_tag.group(0) and 'href="https://open.kakao.com/o/sTO6vx6e"' in les_tag.group(0),
+          "홈 헤더 • 1:1 레슨 문의 버튼 존재 (open.kakao.com · rb-lesson)", (les_tag.group(0)[:120] if les_tag else "없음"))
+    check(les_tag is not None and "target" not in les_tag.group(0).lower(),
+          "홈 헤더 1:1 레슨 문의 target 없음(target=_blank 금지)")
+    check("1:1 레슨 문의" in mast_html and "lq-dot" in mast_html,
+          "홈 헤더 1:1 레슨 문의 문구 + 하늘색 lq-dot")
+    lang_tag = re.search(r'<a[^>]*class="ribbon-lang"[^>]*>EN</a>', mast_html)
+    check(lang_tag is not None and 'href="/check/en/"' in lang_tag.group(0),
+          "홈 헤더 우측 EN 알약 → /check/en/", (lang_tag.group(0)[:120] if lang_tag else "없음"))
+    check("home-header-r17-20261229" in home and ".mast .ribbon .rb-lesson" in home and ".mast .ribbon .ribbon-lang" in home,
+          "홈 헤더 r17 스타일 존재 (/check/ 헤더와 동일 알약 스타일)")
+    check("el.id === 'lessonTopBtn'" in home and "'header'" in home,
+          "홈 GA lesson_kakao loc='header' 태깅 (헤더 버튼)")
+
+    # 10) r17 — 저장 영역 분리 (결과 사진 미리보기 썸네일 2장 + 📸 결과 사진 저장 / 📄 4쪽 PDF 저장) · 통합 버튼 완전 제거
+    for name, html, photo_lab, pdf_lab, combined in (
+        ("/check/", ko, "📸 결과 사진 저장", "📄 4쪽 PDF 저장", "무료 4쪽 PDF"),
+        ("/check/en/", en, "📸 Save Result Photos", "📄 Save 4-Page PDF", "Free 4-Page Guide"),
+    ):
+        check('id="r17SaveArea"' in html and 'id="r17SavePhotosBtn"' in html and photo_lab in html,
+              f"{name} 결과 사진 저장 버튼 = '{photo_lab}' (#r17SavePhotosBtn)")
+        check('id="r17SavePdfBtn"' in html and pdf_lab in html,
+              f"{name} 4쪽 PDF 저장 버튼 = '{pdf_lab}' (#r17SavePdfBtn)")
+        check('id="r17Thumb1"' in html and 'id="r17Thumb2"' in html and 'id="r17Previews"' in html,
+              f"{name} 저장 영역 결과 사진 미리보기 썸네일 2장 (#r17Thumb1 · #r17Thumb2)")
+        check('id="r9PdfBtn"' not in html and combined not in html,
+              f"{name} 기존 통합 버튼(#r9PdfBtn · '{combined}') 완전 제거")
+        check('id="uxmCtaSave"' in html and "📸" in html,
+              f"{name} 하단 고정 바 = 📸 결과 사진 저장 아이콘 · #uxmCtaSave")
+    check("무료 4쪽 PDF" not in js_ko and "savePdfAndPhotos" not in js_ko and "deliverPdfAndPhotos" not in js_ko,
+          "check-app.js 통합 저장 함수(savePdfAndPhotos/deliverPdfAndPhotos) 완전 제거")
+    check("Free 4-Page Guide" not in en and "savePdfAndPhotos" not in en and "deliverPdfAndPhotos" not in en,
+          "/check/en/ 인라인 JS 통합 저장 함수 완전 제거")
+    check("r17SavePhotosBtn" in js_ko and "r17SavePdfBtn" in js_ko and "r17Thumb1" in js_ko and "r17Thumb2" in js_ko,
+          "check-app.js r17 저장 버튼·썸네일 바인딩/동기화 존재")
+    check("r17SavePhotosBtn" in en and "r17SavePdfBtn" in en and "r17Thumb1" in en and "r17Thumb2" in en,
+          "/check/en/ 인라인 JS r17 저장 버튼·썸네일 바인딩/동기화 존재")
+    # 10-1) iOS/모바일 안전 저장: 공유 시트(사진 PNG) 전용 · <a download> 는 데스크톱만 · 실패/취소/미지원은 깔끔한 미리보기 모달
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("IN_APP || IS_MOBILE_SHARE" in js and "openResultPhotoModal(url1, d, \"both\", url2, { clean: true })" in js,
+              f"{name} 모바일·인앱 사진 저장 → 공유 시트 전용 + 실패·취소·미지원 시 깔끔한 미리보기 모달")
+        check("dataUrlToPngFile(url1, RESULT_PHOTO_NAME)" in js and "dataUrlToPngFile(url2, RESULT_PHOTO_NAME2)" in js and "shareFilesNow([f1, f2]" in js,
+              f"{name} 공유 시트에 사진 PNG 2장만 전달 (summary + guide)")
+        check('location.href = "https://8tongolf.com/pdf.html"' in js and "IN_APP || IS_MOBILE_SHARE" in js,
+              f"{name} 4쪽 PDF 저장 → 모바일·인앱은 pdf.html 같은 탭 (데스크톱만 다운로드)")
+    check("👆 사진을 꾹 눌러 사진함에 저장" in js_ko and "👆 Long-press a photo to save it to Photos" in en,
+          "미리보기 모달 1줄 안내 = '👆 사진을 꾹 눌러 사진함에 저장' (ko/en)")
+    css_txt = site_css.read_text(encoding="utf-8")
+    check(".r17-btn.r17-photo" in css_txt and ".r17-btn.r17-pdf" in css_txt and ".r17-pv-img" in css_txt,
+          "check-app.css r17 저장 영역 스타일(.r17-pv-img · .r17-btn.r17-photo/.r17-pdf) 존재")
+
+    # 11) r17 — 결과 이펙트(혼합 번개 · 순수 축하 · 도장) 복원/유지 (ko/en 둘 다) + 다시 재생 + 사운드/진동
+    def _js_nocomment(t):
+        t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+        return re.sub(r"(?m)^\s*//.*$", "", t)
+
+    def _fn_body(nc_t, header, endpat):
+        i = nc_t.find(header)
+        if i < 0:
+            return ""
+        j = nc_t.find(endpat, i + len(header))
+        return nc_t[i:j + len(endpat)] if j > i else ""
+
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        nc = _js_nocomment(js)
+        check("function playMixed(" in nc and "function playPure(" in nc and "function playTopConfetti(" in nc and "function setCrest(" in nc,
+              f"{name} 이펙트 함수 존재 (playMixed · playPure · playTopConfetti · setCrest)")
+        cl = _fn_body(nc, "function climax(kind, tier, meta) {", "\n  }\n")
+        check("playMixed();" in cl and "playPure(kind);" in cl and "playTopConfetti(kind);" in cl and "setCrest(kind);" in cl,
+              f"{name} climax 안에서 이펙트 호출 복원 (혼합 playMixed / 순수 playPure·playTopConfetti·setCrest)")
+        check("mixFxOverlay" in nc and "fx-bolt" in nc and "fx-mspark" in nc and "fx-flash" in nc,
+              f"{name} 혼합 번개 DOM (#mixFxOverlay · .fx-bolt · .fx-mspark · .fx-flash)")
+        check("celebCanvas" in nc and "packConfettiCanvas" in nc and "fx-pure" in nc,
+              f"{name} 순수 축하 DOM (#celebCanvas · #packConfettiCanvas · fx-pure)")
+        fxr = _fn_body(nc, "window.__fxResult = function (kind, meta) {", "\n  };\n")
+        check(len(fxr) > 100 and "reduced()" not in fxr and "climax(kind, tier, meta)" in fxr,
+              f"{name} __fxResult 에 reduced-motion 조기 return 없음 (핵심 연출 유지)", f"len={len(fxr)}")
+    check("uxmReplayBtn" in tail_txt and "playSealStamp" in tail_txt and "AudioContext" in tail_txt and "navigator.vibrate" in tail_txt and "__uxmRunImpact" in tail_txt,
+          "check-app-tail.js 다시 재생 · 씰 도장 · AudioContext · vibrate · 훅 존재")
+    check("if (RM) return;" not in tail_txt,
+          "check-app-tail.js reduced-motion 에서 연출 통째로 끄지 않음 (if (RM) return; 0건)")
+    check('id="en-tail-r17-20261229"' in en and "uxmReplayBtn" in en and "playSealStamp" in en and "__uxmRunImpact" in en
+          and "AudioContext" in en and "navigator.vibrate" in en,
+          "/check/en/ 다시 재생 · 소리 토글 · 씰 도장 · AudioContext · vibrate (EN tail r17) 존재")
+    check("window.__fxResult(k, { tier: tier, sound: true, replay: true })" in tail_txt and "window.__fxResult(k, { tier: tier, sound: true, replay: true })" in en,
+          "다시 재생 버튼 = 결과 연출 전체(__fxResult) 재발동 (ko/en)")
+    check("prefers-reduced-motion: reduce" in css_txt and "#screen-result .score-strip .sc.pack-stamp{animation:packStampPop" in css_txt
+          and "#resHeroSeal.uxm-seal-stamp .seal-img{animation:uxmSealDrop" in css_txt and "#screen-result .fx-crest{animation:fxCrestIn" in css_txt,
+          "check-app.css reduced-motion 에서도 도장(pack-stamp)·크레스트·씰 도장·fx-pure 유지(덮어쓰기 !important)")
+    check("#mixFxOverlay{position:fixed;inset:0;z-index:118" in css_txt and "#celebCanvas" in css_txt and "#packConfettiCanvas" in css_txt,
+          "이펙트 z-index: #mixFxOverlay 118(하단바 92 위) · #celebCanvas/#packConfettiCanvas 존재")
+
+
 # ────────────────────────────── browser checks ──────────────────────────────
 UA_IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1")
@@ -290,6 +392,8 @@ MEASURE_JS = r"""() => {
     footLinks: foot ? [...foot.querySelectorAll('.foot-links a')].map(a => ({t:(a.innerText||'').trim(), y: Math.round(a.getBoundingClientRect().y)})) : [],
     footLang: document.querySelectorAll('.foot-lang').length,
     ribbonLang: ribbon ? [...ribbon.querySelectorAll('.ribbon-lang')].map(a => ({t:(a.innerText||'').trim(), href:a.getAttribute('href'), target:a.getAttribute('target'), r:rect(a)})) : [],
+    lessonTop: (() => { const a = document.getElementById('lessonTopBtn'); if (!a) return null; return {text:(a.innerText||'').trim(), href:a.getAttribute('href'), target:a.getAttribute('target'), r:rect(a)}; })(),
+    rb1: ribbon && ribbon.querySelector('.rb1') ? rect(ribbon.querySelector('.rb1')) : null,
     kakaoBlank: [...document.querySelectorAll('a[href*="open.kakao.com"]')].filter(a => (a.getAttribute('target')||'').toLowerCase()==='_blank').length,
     inappTip: document.querySelectorAll('#inappTip, .inapp-tip, #rpInappBox, #cardInappBox').length,
     badWords: ((document.body.innerText||'').match(/틀렸다|잘못됐다/g) || []).length,
@@ -337,6 +441,31 @@ SHARE_STUB_REJECT = """
   };
 })();
 """
+
+
+FX_WATCH_JS = r"""() => {
+  window.__fxlog = [];
+  const t0 = performance.now();
+  const qa = s => document.querySelectorAll(s).length;
+  const tick = () => {
+    const bolts = [...document.querySelectorAll('#mixFxOverlay .fx-bolt')];
+    const maxOp = bolts.reduce((m, b) => Math.max(m, parseFloat(b.style.opacity || '0')), 0);
+    const fl = document.querySelector('#mixFxOverlay .fx-flash');
+    window.__fxlog.push({ t: Math.round(performance.now() - t0), bolts: bolts.length, boltOp: maxOp,
+      flash: fl ? parseFloat(fl.style.opacity || '0') : 0, mspark: qa('#mixFxOverlay canvas.fx-mspark'),
+      celeb: qa('#celebCanvas'), pack: qa('#packConfettiCanvas'), crest: qa('#fxCrest'),
+      stamps: qa('#screen-result .score-strip .sc.pack-stamp'),
+      seal: (document.querySelector('#resHeroSeal') && document.querySelector('#resHeroSeal').classList.contains('uxm-seal-stamp')) ? 1 : 0 });
+    if (performance.now() - t0 < 3200) setTimeout(tick, 40);
+  };
+  tick();
+  return true;
+}"""
+
+FX_SUM_JS = r"""() => { const L = window.__fxlog || []; const mx = k => L.reduce((m, o) => Math.max(m, o[k] || 0), 0);
+  return { everBolts: mx('bolts'), maxBoltOp: mx('boltOp'), maxFlash: mx('flash'), everMspark: mx('mspark') > 0,
+           everCeleb: L.some(o => o.celeb), everPack: L.some(o => o.pack), everCrest: L.some(o => o.crest),
+           maxStamps: mx('stamps'), everSeal: L.some(o => o.seal) }; }"""
 
 
 def browser_checks(root: Path, base=None):
@@ -406,8 +535,23 @@ def browser_checks(root: Path, base=None):
             # line sits below the black bar, not covered by ribbon
             check(m["ribbonRect"] and m["mastRect"] and m["ribbonRect"]["bottom"] <= m["mastRect"]["bottom"] - 6 + 0.6,
                   f"{tag} 2중 선이 리본(검은 바) 아래 6px 띠에 노출", f"ribbon.bottom={m['ribbonRect']['bottom']:.1f} mast.bottom={m['mastRect']['bottom']:.1f}")
-            check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == ("EN" if key == "check" else "KO" if key == "en" else None) if key != "home" else len(m["ribbonLang"]) == 0,
-                  f"{tag} 헤더 우측 언어 알약", str(m["ribbonLang"]))
+            if key == "home":
+                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == "EN" and m["ribbonLang"][0]["href"] == "/check/en/" and m["ribbonLang"][0]["target"] is None,
+                      f"{tag} 헤더 우측 EN 알약 → /check/en/", str(m["ribbonLang"]))
+                lt = m.get("lessonTop")
+                check(lt is not None and lt["text"] == "1:1 레슨 문의" and lt["href"] == "https://open.kakao.com/o/sTO6vx6e" and lt["target"] is None,
+                      f"{tag} 헤더 우측 • 1:1 레슨 문의 (open.kakao.com · target 없음)", str(lt))
+                if lt and m["ribbonLang"] and m.get("rb1"):
+                    lr, gr, lgr = lt["r"], m["ribbonLang"][0]["r"], m["rb1"]
+                    check(lgr["right"] <= lr["x"] + 0.5 and lr["right"] <= gr["x"] + 0.5 and lr["y"] == gr["y"] and gr["right"] <= 390,
+                          f"{tag} 로고·1:1 레슨·EN 겹침 0px · 한 줄", f"logo.right={lgr['right']} lesson={lr} lang={gr}")
+                    check(lgr["y"] < lr["y"] + lr["h"] and lr["y"] < lgr["y"] + lgr["h"],
+                          f"{tag} 로고와 버튼 같은 헤더 줄(세로 겹침)", f"logo.y={lgr['y']} lesson.y={lr['y']}")
+                check(m["ribbonScrollW"] is not None and m["ribbonScrollW"] <= m["ribbonClientW"],
+                      f"{tag} 헤더 가로 넘침 0", f"scrollW={m['ribbonScrollW']} clientW={m['ribbonClientW']}")
+            else:
+                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == ("EN" if key == "check" else "KO"),
+                      f"{tag} 헤더 우측 언어 알약", str(m["ribbonLang"]))
             check(m["footLang"] == 0, f"{tag} 푸터 언어 링크 0건", str(m["footLang"]))
             if key in ("check", "en"):
                 check(all(k["r"]["y"] == m["ribbonLang"][0]["r"]["y"] and k["r"]["bottom"] == m["ribbonLang"][0]["r"]["bottom"] for k in m["ribbonLang"]) and m["ribbonLang"][0]["r"]["right"] <= 390,
@@ -437,9 +581,11 @@ def browser_checks(root: Path, base=None):
             if key in ("check", "en"):
                 check(m["ribbonLang"] and m["ribbonLang"][0]["t"] == ("EN" if key == "check" else "KO"), f"{tagp} 언어 알약 유지")
                 check(len(m["footLinks"]) == 3, f"{tagp} 푸터 링크 3개", str(len(m["footLinks"])))
+            else:
+                check(len(m["ribbonLang"]) == 1 and m["ribbonLang"][0]["t"] == "EN" and m.get("lessonTop") is not None,
+                      f"{tagp} 홈 헤더 EN 알약 + 1:1 레슨 버튼 유지", str(m["ribbonLang"]))
             c.close()
 
-        # ---- mixed result: STAMP 01~06 → STEP BY STEP (mobile 390, local /check/) + IN_APP save flow ----
         def flow(pg, pattern="111112", path="/check/"):
             pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
             pg.wait_for_timeout(1200)
@@ -455,6 +601,121 @@ def browser_checks(root: Path, base=None):
             pg.wait_for_function("() => document.getElementById('screen-result') && !document.getElementById('screen-result').hidden", timeout=20000)
             pg.wait_for_timeout(2500)
 
+        # ---- r17: 홈 375px 헤더 겹침 0 + GA lesson_kakao(header) ----
+        c = ctx_new(UA_IPHONE, 375, 812, True)
+        pg = c.new_page()
+        pg.goto(base + "/", wait_until="load", timeout=60000)
+        pg.wait_for_timeout(1000)
+        m375 = pg.evaluate(MEASURE_JS)
+        lt375 = m375.get("lessonTop")
+        check(lt375 is not None and m375["ribbonLang"] and m375.get("rb1") and m375["rb1"]["right"] <= lt375["r"]["x"] + 0.5
+              and lt375["r"]["right"] <= m375["ribbonLang"][0]["r"]["x"] + 0.5 and m375["ribbonLang"][0]["r"]["right"] <= 375
+              and m375["ribbonScrollW"] <= m375["ribbonClientW"],
+              "[375] 홈 헤더 로고 · 1:1 레슨 문의 · EN 겹침 0 · 한 줄 · 넘침 0",
+              f"logo.right={m375.get('rb1', {}).get('right')} lesson={lt375 and lt375['r']} lang={m375['ribbonLang'] and m375['ribbonLang'][0]['r']}")
+        ga = pg.evaluate("""() => {
+          const a = document.getElementById('lessonTopBtn');
+          if (a) { a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); }
+          const dl = window.dataLayer || [];
+          const hits = [];
+          for (let i = 0; i < dl.length; i++) { const it = dl[i]; if (it && it[0] === 'event' && it[1] === 'lesson_kakao') hits.push(it[2] || {}); }
+          return { n: hits.length, loc: hits.length ? hits[hits.length - 1].loc : null, page: hits.length ? hits[hits.length - 1].page : null };
+        }""")
+        check(ga["n"] >= 1 and ga["loc"] == "header" and ga["page"] == "bio",
+              "[홈] 헤더 1:1 레슨 문의 클릭 → GA4 lesson_kakao (loc=header) 발화", str(ga))
+        c.close()
+
+        # ---- r17: 결과 이펙트 실측 (혼합 번개 · 순수 축하/도장 · 다시 재생 · reduced-motion) ----
+        def effect_flow(pg, pattern, path, reduced=False):
+            pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+            pg.wait_for_timeout(1000)
+            pg.click("#startBtn", timeout=15000)
+            pg.wait_for_timeout(500)
+            for i in range(6):
+                plane = "one" if pattern[i] == "1" else "two"
+                sel = f'#stepCards .card[data-plane="{plane}"]'
+                pg.wait_for_selector(sel, timeout=20000)
+                pg.wait_for_timeout(260)
+                pg.click(sel)
+                pg.wait_for_timeout(360)
+            pg.wait_for_function("() => { const r=document.getElementById('screen-result'); return r && !r.hidden; }", timeout=25000)
+            pg.evaluate(FX_WATCH_JS)
+            pg.wait_for_timeout(3300)
+            return pg.evaluate(FX_SUM_JS)
+
+        for key, path, rbtn in (("ko", "/check/", "↻ 다시 재생"), ("en", "/check/en/", "↻ Replay")):
+            # mixed (원1 투5) → 번개
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            if key == "en":
+                c.add_init_script("try{Object.defineProperty(Navigator.prototype,'language',{get:function(){return 'en-US';}});}catch(e){}")
+            pg = c.new_page()
+            fx = effect_flow(pg, "111112", path)
+            check(fx["everBolts"] >= 3 and fx["maxBoltOp"] >= 0.5 and fx["maxFlash"] > 0 and fx["everMspark"],
+                  f"[{key} 혼합 5:1] 번개 이펙트 실제 재생 (#mixFxOverlay .fx-bolt 3 · opacity≥0.5 · .fx-flash · .fx-mspark)", str(fx))
+            check(fx["maxStamps"] == 6, f"[{key} 혼합] STAMP 01~06 도장 6개 pop 애니메이션(pack-stamp)", str(fx["maxStamps"]))
+            rb = pg.evaluate("() => { const b=document.getElementById('uxmReplayBtn'); return b ? b.innerText.trim() : null; }")
+            check(rb == rbtn, f"[{key}] 결과 다시 재생 버튼 존재 ('{rbtn}')", str(rb))
+            pg.evaluate(FX_WATCH_JS)
+            pg.click("#uxmReplayBtn")
+            pg.wait_for_timeout(3300)
+            f2 = pg.evaluate(FX_SUM_JS)
+            check(f2["everBolts"] >= 3 and f2["maxBoltOp"] >= 0.5 and f2["maxStamps"] == 6,
+                  f"[{key} 혼합] 다시 재생 버튼 → 번개·도장 재발동", str(f2))
+            # 저장 영역 분리 실측 (혼합 결과 화면)
+            sv = pg.evaluate(r"""() => { const q=s=>document.querySelector(s);
+              const b1=q('#r17SavePhotosBtn'), b2=q('#r17SavePdfBtn'), t1=q('#r17Thumb1'), t2=q('#r17Thumb2');
+              const r=e=>{ if(!e) return null; const b=e.getBoundingClientRect(); return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),right:Math.round(b.right),bottom:Math.round(b.bottom)}; };
+              const txt = document.body.innerText || '';
+              return { p1: b1?b1.innerText.trim():null, p2: b2?b2.innerText.trim():null, r1:r(b1), r2:r(b2),
+                       t1: t1 ? {hidden:t1.hidden, w:t1.naturalWidth, h:t1.naturalHeight, r:r(t1)} : null,
+                       t2: t2 ? {hidden:t2.hidden, w:t2.naturalWidth, h:t2.naturalHeight, r:r(t2)} : null,
+                       old: !!q('#r9PdfBtn'), combined: (txt.match(/무료 4쪽 PDF|Free 4-Page Guide \+ Save/g) || []).length }; }""")
+            lab1 = "📸 결과 사진 저장" if key == "ko" else "📸 Save Result Photos"
+            lab2 = "📄 4쪽 PDF 저장" if key == "ko" else "📄 Save 4-Page PDF"
+            check(sv["p1"] == lab1 and sv["p2"] == lab2 and sv["r1"] and sv["r2"] and sv["r1"]["right"] <= sv["r2"]["x"] + 0.5 and sv["r2"]["right"] <= 390,
+                  f"[{key}] 저장 영역 분리 버튼 2개 나란히 ('{lab1}' | '{lab2}')", str(sv))
+            check(sv["t1"] and sv["t2"] and not sv["t1"]["hidden"] and not sv["t2"]["hidden"] and sv["t1"]["w"] == 1080 and sv["t2"]["w"] == 1080
+                  and sv["t1"]["h"] == 1350 and sv["t2"]["h"] == 1350,
+                  f"[{key}] 저장 영역 결과 사진 미리보기 썸네일 2장 실제 이미지(1080×1350) 표시", str((sv["t1"], sv["t2"])))
+            check(not sv["old"] and sv["combined"] == 0, f"[{key}] 결과 화면에 기존 통합 버튼/문구 0건", str(sv["combined"]))
+            c.close()
+
+            # pure (투6) → 축하 컨페티 + 크레스트 + 씰 도장
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            if key == "en":
+                c.add_init_script("try{Object.defineProperty(Navigator.prototype,'language',{get:function(){return 'en-US';}});}catch(e){}")
+            pg = c.new_page()
+            fx = effect_flow(pg, "222222", path)
+            check(fx["everCeleb"] and fx["everPack"] and fx["everCrest"] and fx["everSeal"],
+                  f"[{key} 순수 투6] 축하 이펙트 재생 (#celebCanvas · #packConfettiCanvas · #fxCrest · 씰 도장)", str(fx))
+            check(fx["maxStamps"] == 6, f"[{key} 순수] STAMP 01~06 도장 6개 pop", str(fx["maxStamps"]))
+            pg.evaluate(FX_WATCH_JS)
+            pg.click("#uxmReplayBtn")
+            pg.wait_for_timeout(3300)
+            f2 = pg.evaluate(FX_SUM_JS)
+            check(f2["everCeleb"] and f2["everPack"] and f2["everCrest"] and f2["maxStamps"] == 6,
+                  f"[{key} 순수] 다시 재생 버튼 → 컨페티·크레스트·도장 재발동", str(f2))
+            c.close()
+
+            # reduced-motion: 핵심 연출(번개 · 축하 · 도장 · 씰)이 안 죽는지
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=("ko-KR" if key == "ko" else "en-US"),
+                               user_agent=UA_IPHONE, is_mobile=True, has_touch=True, reduced_motion="reduce")
+            c.add_init_script(INIT)
+            pg = c.new_page()
+            fxm = effect_flow(pg, "111112", path)
+            check(fxm["everBolts"] >= 3 and fxm["maxBoltOp"] >= 0.5 and fxm["everMspark"] and fxm["maxStamps"] == 6,
+                  f"[{key} reduced-motion] 혼합 번개 + 도장 유지", str(fxm))
+            c.close()
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=("ko-KR" if key == "ko" else "en-US"),
+                               user_agent=UA_IPHONE, is_mobile=True, has_touch=True, reduced_motion="reduce")
+            c.add_init_script(INIT)
+            pg = c.new_page()
+            fxp = effect_flow(pg, "222222", path)
+            check(fxp["everCeleb"] and fxp["everPack"] and fxp["everCrest"] and fxp["everSeal"] and fxp["maxStamps"] == 6,
+                  f"[{key} reduced-motion] 순수 축하 + 크레스트 + 씰 도장 + 도장 유지", str(fxp))
+            c.close()
+
+        # ---- mixed result: STAMP 01~06 → STEP BY STEP (mobile 390, local /check/) + 저장 플로우 ----
         c = ctx_new(UA_IPHONE, 390, 844, True)
         pg = c.new_page()
         flow(pg)
@@ -481,11 +742,69 @@ def browser_checks(root: Path, base=None):
               "[EN mixed 결과] 결과 화면 본문 'YouTube Membership' 0건 + 추천/드릴 버튼 'on YouTube'", str(rc_en))
         c.close()
 
+        # r17 — iPhone Safari + 공유 시트 지원: 📸 결과 사진 저장 → 사진 PNG 2장만 공유(파일앱 <a download> 0)
+        c = ctx_new(UA_IPHONE, 390, 844, True, SHARE_STUB_OK)
+        pg = c.new_page()
+        dl = []
+        pg.on("download", lambda d: dl.append(d.suggested_filename))
+        flow(pg)
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(900)
+        calls = pg.evaluate("() => window.__shareCalls")
+        check(len(calls) == 1 and calls[0]["n"] == 2 and all(t == "image/png" for t in calls[0]["types"]) and len(dl) == 0,
+              "[iPhone Safari·공유 지원] 📸 결과 사진 저장 → PNG 2장만 navigator.share · <a download> 0건(파일앱 안 뜸)", f"calls={calls} dl={dl}")
+        c.close()
+
+        # r17 — iPhone Safari + 공유 취소(AbortError): 파일앱 대신 깔끔한 미리보기 모달
+        c = ctx_new(UA_IPHONE, 390, 844, True, SHARE_STUB_REJECT)
+        pg = c.new_page()
+        dl = []
+        pg.on("download", lambda d: dl.append(d.suggested_filename))
+        flow(pg)
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(800)
+        stm = pg.evaluate("""() => { const m = document.getElementById('resultPhotoModal'); const a = document.getElementById('rpPdfOpen'); const lp = document.getElementById('rpLongPressNote');
+          return {modalOpen: !!(m && !m.hidden), clean: m ? m.classList.contains('r11-clean') : null,
+                  imgs: [...document.querySelectorAll('#resultPhotoModal img')].filter(i => !i.hidden && i.getBoundingClientRect().height > 0).length,
+                  lpHidden: lp ? lp.hidden : null, lpText: lp ? lp.innerText.trim() : null,
+                  pdfVisible: !!(a && !a.hidden && a.getBoundingClientRect().height > 0), pdfHref: a ? a.getAttribute('href') : null,
+                  saveHidden: (document.getElementById('rpSaveBtn') || {}).hidden}; }""")
+        check(stm["modalOpen"] and stm["clean"] and stm["imgs"] == 2 and stm["lpHidden"] is False and "사진함" in (stm["lpText"] or "")
+              and stm["pdfVisible"] and stm["pdfHref"] == "https://8tongolf.com/pdf.html" and stm["saveHidden"] is True and len(dl) == 0,
+              "[iPhone Safari·공유 취소] 파일앱 대신 깔끔한 미리보기 모달(사진 2장 + 꾹 눌러 사진함에 저장 + 4쪽 PDF 바로 보기)", str(stm))
+        c.close()
+
+        # r17 — iPhone Safari + 공유 미지원(share 없음): 다운로드 금지 · 깔끔한 미리보기 모달
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        pg = c.new_page()
+        dl = []
+        pg.on("download", lambda d: dl.append(d.suggested_filename))
+        flow(pg)
+        pg.evaluate("() => { try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); } catch (e) {} }")
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(700)
+        stn = pg.evaluate("""() => { const m = document.getElementById('resultPhotoModal'); const lp = document.getElementById('rpLongPressNote');
+          return {modalOpen: !!(m && !m.hidden), clean: m ? m.classList.contains('r11-clean') : null,
+                  imgs: [...document.querySelectorAll('#resultPhotoModal img')].filter(i => !i.hidden && i.getBoundingClientRect().height > 0).length,
+                  lpText: lp ? lp.innerText.trim() : null}; }""")
+        check(stn["modalOpen"] and stn["clean"] and stn["imgs"] == 2 and "사진함" in (stn["lpText"] or "") and len(dl) == 0,
+              "[iPhone Safari·공유 미지원] <a download> 0건 + 깔끔한 미리보기 모달", str(stn))
+        c.close()
+
+        # r17 — 모바일 📄 4쪽 PDF 저장 → https://8tongolf.com/pdf.html 같은 탭
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        pg = c.new_page()
+        pdf_reqs = []
+        pg.on("request", lambda r: pdf_reqs.append(r.url) if "pdf.html" in r.url else None)
+        pg.route("**/pdf.html", lambda r: r.fulfill(status=200, content_type="text/html", body="<html><body>pdf.html stub</body></html>"))
+        flow(pg)
+        pg.click("#r17SavePdfBtn"); pg.wait_for_timeout(1200)
+        check(any(u.endswith("/pdf.html") for u in pdf_reqs) and pg.url.endswith("/pdf.html"),
+              "[iPhone Safari] 📄 4쪽 PDF 저장 → https://8tongolf.com/pdf.html 같은 탭 열기", f"url={pg.url} reqs={pdf_reqs[:2]}")
+        c.close()
+
         # IN_APP (Instagram UA) + share resolves → 2 files only (no PDF)
         c = ctx_new(UA_IG, 390, 844, True, SHARE_STUB_OK)
         pg = c.new_page()
         flow(pg)
-        pg.click("#r9PdfBtn"); pg.wait_for_timeout(900)
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(900)
         calls = pg.evaluate("() => window.__shareCalls")
         check(len(calls) == 1 and calls[0]["n"] == 2 and all("pdf" not in (t or "").lower() for t in calls[0]["types"]),
               "[IN_APP] 저장 1탭 → 사진 2장만 공유(PDF 제외)", str(calls))
@@ -495,7 +814,7 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(UA_IG, 390, 844, True, SHARE_STUB_REJECT)
         pg = c.new_page()
         flow(pg)
-        pg.click("#r9PdfBtn"); pg.wait_for_timeout(900)
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(900)
         st = pg.evaluate("""() => { const m = document.getElementById('resultPhotoModal'); const a = document.getElementById('rpPdfOpen');
           return {modalOpen: !!(m && !m.hidden), pdfHidden: a ? a.hidden : null, href: a ? a.getAttribute('href') : null,
                   target: a ? a.getAttribute('target') : null, text: a ? a.innerText.trim() : null,
@@ -512,22 +831,23 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(UA_IG, 390, 844, True)
         pg = c.new_page()
         flow(pg)
-        pg.click("#r9PdfBtn"); pg.wait_for_timeout(700)
+        pg.click("#r17SavePhotosBtn"); pg.wait_for_timeout(700)
         st2 = pg.evaluate("""() => { const m = document.getElementById('resultPhotoModal'); const a = document.getElementById('rpPdfOpen');
           return {modalOpen: !!(m && !m.hidden), href: a ? a.getAttribute('href') : null, visible: !!(a && !a.hidden && a.getBoundingClientRect().height > 0)}; }""")
         check(st2["modalOpen"] and st2["visible"] and st2["href"] == "https://8tongolf.com/pdf.html",
               "[IN_APP·share 미지원] 모달 바로 뜨고 PDF 버튼 노출", str(st2))
         c.close()
 
-        # Normal browser (iPhone Safari + share supported) → PDF + 2 photos downloads (unchanged)
-        c = ctx_new(UA_IPHONE, 390, 844, True)
-        c.set_default_timeout(15000)
+        # Desktop (1440×900) — 데스크톱만 <a download>: 사진 2장 + PDF 직접 다운로드
+        c = ctx_new(None, 1440, 900, False)
         pg = c.new_page()
         dl = []
         pg.on("download", lambda d: dl.append(d.suggested_filename))
         flow(pg)
-        pg.click("#r9PdfBtn"); pg.wait_for_timeout(2600)
-        check(len(dl) == 3 and any(n.lower().endswith(".pdf") for n in dl), "[일반 브라우저] 1탭 = PDF + 사진 2장 다운로드 유지", str(dl))
+        pg.click("#resMainSaveBtn"); pg.wait_for_timeout(2600)
+        pg.click("#resPdfBtn"); pg.wait_for_timeout(900)
+        check(len(dl) >= 3 and sum(1 for n in dl if n.lower().endswith(".png")) == 2 and any(n.lower().endswith(".pdf") for n in dl),
+              "[데스크톱 1440] 사진 2장 PNG 다운로드 + 4쪽 PDF 직접 다운로드 유지", str(dl))
         c.close()
 
         br.close()

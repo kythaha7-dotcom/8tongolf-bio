@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261229r15">
+<link rel="stylesheet" href="assets/check-app.css?v=20261229r17">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -349,11 +349,26 @@
         <div class="res-hero-r" id="resHeroFig"></div>
       </div>
 
-      <!-- r9 (2026-12-28) — 진단 완료 화면 1탭 CTA 버튼 2개: 무료 4쪽 PDF + 결과 사진 저장 · 1:1 오픈채팅 상담 (모바일 상단 · PC 0-scroll 배치 유지) -->
-      <div class="r9-cta" id="r9TopCta">
-        <a class="r9-btn r9-pdf" id="r9PdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4쪽가이드.pdf" data-loc="result_top" aria-label="무료 4쪽 PDF + 결과 사진 저장">
-          <span class="r9-k">무료 4쪽 PDF + 결과 사진 저장</span>
-        </a>
+      <!-- r17 (2026-12-29) — 저장 영역: 결과 사진 미리보기 2장 + 📸 결과 사진 저장(사진함 전용 · iOS 공유시트) / 📄 4쪽 PDF 저장(PDF 전용) 분리 + 1:1 오픈채팅 상담 -->
+      <div class="r9-cta r17-savebox" id="r9TopCta">
+        <div class="r17-save" id="r17SaveArea" aria-label="결과 저장">
+          <div class="r17-previews" id="r17Previews" aria-label="결과 사진 미리보기">
+            <figure class="r17-pv">
+              <span class="r17-pv-ph" id="r17ThumbPh1">요약 카드<br>만드는 중…</span>
+              <img class="r17-pv-img" id="r17Thumb1" alt="요약 카드 미리보기 (카드 01)" width="1080" height="1350" decoding="async" hidden>
+              <figcaption class="r17-pv-cap"><b>01</b> 요약 사진</figcaption>
+            </figure>
+            <figure class="r17-pv">
+              <span class="r17-pv-ph" id="r17ThumbPh2">교정 방법<br>만드는 중…</span>
+              <img class="r17-pv-img" id="r17Thumb2" alt="교정 방법 미리보기 (카드 02)" width="1080" height="1350" decoding="async" hidden>
+              <figcaption class="r17-pv-cap"><b>02</b> 교정 방법</figcaption>
+            </figure>
+          </div>
+          <div class="r17-btns">
+            <button type="button" class="r17-btn r17-photo" id="r17SavePhotosBtn" aria-label="결과 사진 2장을 사진함에 저장"><span class="r17-k">📸 결과 사진 저장</span></button>
+            <a class="r17-btn r17-pdf" id="r17SavePdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4쪽가이드.pdf" data-loc="result_top" aria-label="4쪽 PDF 저장"><span class="r17-k">📄 4쪽 PDF 저장</span></a>
+          </div>
+        </div>
         <a class="r9-btn r9-chat" id="r9ChatBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="1:1 레슨 상담 카카오톡 오픈채팅">
           <svg class="r9-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" stroke="#DFB454" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="12.5" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="16.4" cy="11.5" r="1.05" fill="#DFB454"/></svg>
           <span class="r9-k">1:1 레슨 상담 (오픈채팅)</span>
@@ -678,7 +693,7 @@
 <div class="mstep-bar" id="mobileStepBar" role="group" aria-label="STEP 진행도"></div>
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>나도 8초 확인 →</button>
 
-<script src="assets/check-app.js?v=20261229r16"></script>
+<script src="assets/check-app.js?v=20261229r17"></script>
 
 
 
@@ -708,14 +723,14 @@
 
 <div id="uxmImpact" class="uxm-impact" aria-hidden="true"></div>
 <div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="결과 사진 2장 저장">
-  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="결과 사진 2장 저장 (요약 · 교정법)"><span class="utc-ico" aria-hidden="true">⬇</span>결과 사진 2장 저장 <span class="utc-sub">(요약 · 교정법)</span></button>
+  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="결과 사진 2장 저장 (요약 · 교정법) — 사진함에 저장"><span class="utc-ico" aria-hidden="true">📸</span>결과 사진 2장 저장 <span class="utc-sub">(요약 · 교정법)</span></button>
 </div>
 
 
 
 
 
-<script src="assets/check-app-tail.js?v=20261228r7"></script>
+<script src="assets/check-app-tail.js?v=20261229r17"></script>
 
 
 
