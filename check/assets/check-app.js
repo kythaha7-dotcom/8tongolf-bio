@@ -280,7 +280,8 @@
       document.body.classList.toggle("on-step", name === "step");
       document.body.classList.toggle("on-result", name === "result");
     } catch (e) {}
-    if (name === "intro") { try { showResumeBanner(); } catch (e) {} }
+    if (name === "intro") { try { showResumeBanner(); } catch (e) {} try { updateProgressBar(); } catch (e) {} }
+    else { try { var _prb = $("progressResumeBar"); if (_prb) _prb.hidden = true; } catch (e) {} }
     try { if (name === "result") startResultDwell(); else clearResultDwell(); } catch (e) {}
     try { saveState(); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -468,6 +469,7 @@
     if (cur === 0) setTimeout(preloadStepImages, 250);
     try { if (window.__uxmStepShown) window.__uxmStepShown(cur, state, testMode, fromResult); } catch (e) {}
     saveResume();
+    saveProgress();
     applyLang();
   }
 
@@ -818,6 +820,7 @@
       friendCode = null;
       clearResume();
       clearSavedState();
+      clearProgress();
       state = [null, null, null, null, null, null];
       confidence = [null, null, null, null, null, null];
       cur = 0;
@@ -831,6 +834,7 @@
   $("startBtn").addEventListener("click", function () {
     clearResume();
     clearSavedState();
+    clearProgress();
     var rb = $("resumeBanner"); if (rb) rb.hidden = true;
     state = [null, null, null, null, null, null];
     confidence = [null, null, null, null, null, null];
@@ -840,6 +844,7 @@
     setUrlCode("");
     renderStep();
     show("step");
+    gaEv("diag_start", { page: "check", from: "start_btn" });
   });
 
   /* ── 혼합형 핵심 1가지 문구 (원인 단계 우선 · 3:3 동률은 03 탑 높이 1순위 / 06 피니시 2순위) ── */
@@ -1492,8 +1497,10 @@
     viewingFriend = false;
     newShuffle();
     setUrlCode("");
+    clearProgress();
     renderStep();
     show("step");
+    gaEv("diag_start", { page: "check", from: "friend_compare" });
   }
   if ($("resTopExtra")) $("resTopExtra").addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#compareStartBtn") : null;
@@ -1548,7 +1555,9 @@
     renderResult(d, { prev: prev, friendView: !!viewingFriend });
     fromResult = false;
     show("result");
+    if (isOwn && !sessionRecorded) gaEv("diag_complete", { page: "check", type: d.kind, one: d.o, two: d.t });
     if (isOwn) recordOwnResult(d);
+    if (isOwn) clearProgress();
     if (!viewingFriend) gaEv("swing_result_" + d.kind.replace(/-/g, "_"), { code: lastCode, one: d.o, two: d.t });
     try {
       var tierMeta = { tier: resultTier(d).key, minority: (d.minority || []).slice(), sound: !viewingFriend, o: d.o, t: d.t };
@@ -1646,6 +1655,7 @@
   $("againBtn").addEventListener("click", function () {
     clearResume();
     clearSavedState();
+    clearProgress();
     var rb2 = $("resumeBanner"); if (rb2) rb2.hidden = true;
     state = [null, null, null, null, null, null];
     confidence = [null, null, null, null, null, null];
@@ -4437,6 +4447,7 @@
     var loc = (b && b.getAttribute && b.getAttribute("data-loc")) || "result";
     if (IN_APP || IS_MOBILE_SHARE) {
       try { gaEv("pdf_download", { page: "check", loc: loc }); } catch (e1) {}
+      try { gaEv("pdf_save", { page: "check", loc: loc }); } catch (e1) {} /* r21 (#20) */
       try { location.href = "https://8tongolf.com/pdf.html"; } catch (e) { toast("4쪽 PDF를 열 수 없습니다"); }
       flashSaved(b);
       return;
@@ -6150,7 +6161,7 @@
     var fq = paramOf("f");
     if (fq && /^[12]{6}$/.test(fq)) friendCode = fq;
     if (paramOf("reset") === "1") {
-      clearSavedState(); clearResume();
+      clearSavedState(); clearResume(); clearProgress();
       try {
         var rp = new URLSearchParams(window.location.search || "");
         rp.delete("reset");
@@ -6163,6 +6174,21 @@
     if (!saved && window.__gaTtlExpired) {
       try { gaEv("ttl_expired_reset", { screen: window.__gaTtlExpired.screen, step: window.__gaTtlExpired.step }); } catch (e) {}
       window.__gaTtlExpired = null;
+    }
+    /* r21 (#1) — /check/?start=1 : 중복 인트로를 건너뛰고 바로 STEP 01 시작 (공유 결과 ?r= 가 있으면 그쪽 우선) */
+    if (!m && paramOf("start") === "1") {
+      clearResume(); clearSavedState(); clearProgress();
+      state = [null, null, null, null, null, null];
+      confidence = [null, null, null, null, null, null];
+      cur = 0; fromResult = false; lock = false; sessionRecorded = false;
+      viewingFriend = false;
+      newShuffle();
+      setUrlCode("");
+      renderStep();
+      show("step");
+      gaEv("diag_start", { page: "check", from: "start1" });
+      window.__bootDone = true;
+      return;
     }
     if (saved && saved.screen === "result") {
       var ownCode = savedCodeOf(saved);
@@ -6224,6 +6250,61 @@
   }
   window.addEventListener("pagehide", sendStepDropoff);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") sendStepDropoff(); });
+
+  /* ══════════════════════════════════════════════════════════════════
+     r21.0 (2026-12-30)
+     #6 미완료 1~5단계 초슬림 이어하기 바 (선택 진행 상태 localStorage 8tg_progress_v1 · 30일)
+     #2 결과 화면 카톡 상담 버튼 → 인사 문장 자동 클립보드 복사 + 토스트 + 오픈채팅 이동
+     ══════════════════════════════════════════════════════════════════ */
+  var PROGRESS_KEY = "8tg_progress_v1", PROGRESS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  function progressFilled(st) { var f = 0; for (var i = 0; i < 6; i++) { if (st[i] === "one" || st[i] === "two") f++; } return f; }
+  function saveProgress() {
+    try {
+      if (viewingFriend) return;
+      var f = progressFilled(state);
+      if (f < 1 || f > 5) { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} return; }
+      var nx = 0; for (var j = 0; j < 6; j++) { if (state[j] !== "one" && state[j] !== "two") { nx = j; break; } }
+      lsSet(PROGRESS_KEY, JSON.stringify({ v: 1, state: state.slice(), confidence: confidence.slice(), cur: nx, testMode: testMode, ts: Date.now() }));
+    } catch (e) {}
+  }
+  function loadProgress() {
+    try {
+      var o = JSON.parse(lsGet(PROGRESS_KEY, "null"));
+      if (!o || o.v !== 1 || !o.state || o.state.length !== 6) return null;
+      if (typeof o.ts !== "number" || (Date.now() - o.ts) > PROGRESS_TTL_MS) return null;
+      var f = progressFilled(o.state);
+      if (f < 1 || f > 5) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} }
+  function progressNext(o) { for (var j = 0; j < 6; j++) { if (o.state[j] !== "one" && o.state[j] !== "two") return j; } return 0; }
+  function updateProgressBar() {
+    var bar = $("progressResumeBar"); if (!bar) return;
+    var o = loadProgress();
+    if (!o || !scrIntro || scrIntro.hidden) { bar.hidden = true; return; }
+    var nx = progressNext(o) + 1;
+    var tx = $("progressResumeText");
+    if (tx) tx.textContent = T(nx + "/6부터 이어하기", "Resume from " + nx + "/6");
+    bar.setAttribute("aria-label", T(nx + "/6부터 이어하기 · 이어서 진단 계속하기", "Resume from step " + nx + " of 6"));
+    bar.hidden = false;
+    var rb = $("resumeBanner"); if (rb) rb.hidden = true; /* r21 — 초슬림 바가 이어하기를 대신한다 */
+  }
+  function resumeFromProgress() {
+    var o = loadProgress(); if (!o) return;
+    state = o.state.slice();
+    confidence = (o.confidence && o.confidence.length === 6) ? o.confidence.slice() : [null, null, null, null, null, null];
+    if (o.testMode === "blind" || o.testMode === "photo" || o.testMode === "study") { testMode = o.testMode; try { updateModeUI(); } catch (e) {} }
+    var nx = progressNext(o);
+    cur = nx; fromResult = false; lock = false; sessionRecorded = false; viewingFriend = false;
+    var bn = $("resumeBanner"); if (bn) bn.hidden = true;
+    setUrlCode("");
+    renderStep();
+    show("step");
+    gaEv("diag_start", { page: "check", from: "progress_bar", step: nx + 1 });
+  }
+  if ($("progressResumeBar")) $("progressResumeBar").addEventListener("click", resumeFromProgress);
+
   boot();
 })();
 
@@ -6838,6 +6919,9 @@
     else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'check', loc: el.id || el.getAttribute('data-loc') || (el.classList.contains('sb-kakao') ? 'banner' : el.classList.contains('cta-btn') ? 'cta' : 'inline') });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'check' });
     else if(href.indexOf('instagram.com') > -1) ev('social_instagram', { page: 'check' });
+    /* r21 (#20) UTM 유입별 전환 추적 — kakao_cta_click · pdf_save (utm_source 는 __8tEv 가 자동 병합) */
+    if(href.indexOf('open.kakao.com') > -1) ev('kakao_cta_click', { page: 'check', loc: el.id || el.getAttribute('data-loc') || (el.classList.contains('sb-kakao') ? 'banner' : el.classList.contains('cta-btn') ? 'cta' : 'inline') });
+    if(href.indexOf('.pdf') > -1 || href.indexOf('pdf.html') > -1) ev('pdf_save', { page: 'check', loc: el.getAttribute('data-loc') || el.id || 'top' });
   }, {passive:true});
   var resEl = document.getElementById('screen-result');
   if(resEl && window.MutationObserver){
@@ -6955,11 +7039,10 @@
             runs.push((i===j ? (i+1)+'번' : (((j-i+1)===2) ? (i+1)+'·'+(j+1)+'번' : (i+1)+'~'+(j+1)+'번')) + (code.charAt(i)==='1' ? ' 원플' : ' 투플')); i=j+1; }
           pat = (runs.length===1 && /^[12]{6}$/.test(code)) ? ('6단계 모두 ' + (code.charAt(0)==='1' ? '원플' : '투플')) : runs.join(', ');
         })(rs.code);
-        kaMsg = '안녕하십니까! 8초 자가진단 결과 [' + label + '] 확인했습니다.\n' + pat +
-                  (conf.length ? '\n특히 헷갈리는 단계: ' + conf.join(', ') : '') +
-                  '\n확인 한 줄 부탁드립니다.';
-        var kpage = /^1{6}$/.test(rs.code) ? 'r/pure-one.html' : (/^2{6}$/.test(rs.code) ? 'r/pure-two.html' : 'r/mixed.html');
-        kaMsg += '\n결과지 보기: https://8tongolf.com/check/' + kpage + '?r=' + rs.code;
+        var oCnt = (rs.code.match(/1/g) || []).length, tCnt = 6 - oCnt;
+        var tName = oCnt === 6 ? '순수 원플레인' : (oCnt === 0 ? '순수 투플레인' : '혼합형');
+        /* r21 (#2) 결과 화면 카톡 상담 버튼 → [타입 · 원플 X/투플 Y] 인사 문장 자동 복사 */
+        kaMsg = '안녕하세요, 방금 8초 진단에서 [' + tName + ' · 원플 ' + oCnt + '/투플 ' + tCnt + '] 나왔어요!';
       } catch(err){}
       try { e.preventDefault(); } catch (errP) {}
       if (kaMsg) {
@@ -6976,7 +7059,7 @@
         try {
           var kt = document.getElementById('toast');
           if (kt) {
-            kt.textContent = '진단 결과 요약을 복사했습니다 · 채팅창에 붙여넣기';
+            kt.textContent = '결과 문장 복사됨 · 카톡에 붙여넣기!';
             kt.classList.add('show');
             clearTimeout(window.__kaToastTimer);
             window.__kaToastTimer = setTimeout(function () { kt.classList.remove('show'); }, 2800);
@@ -6992,7 +7075,7 @@
           }
           window.location.href = ka.href;
         } catch (errG) { try { window.location.href = ka.href; } catch (errH) {} }
-      }, 180);
+      }, 600); /* r21 #2 — 복사 토스트가 보이도록 600ms 뒤 오픈채팅 이동 */
       return;
     }
     var sb = e.target && e.target.closest && e.target.closest('#partnerShareBtn');
@@ -7635,4 +7718,14 @@
       try { if (window.__8tSavePdfOnly) window.__8tSavePdfOnly(pdfBtn); } catch (e2) {}
     });
   }
+})();
+
+/* r21 (#10) — 해외(영어권) 브라우저에서만 맨 아래 얇은 'English version? →' 토스트 1줄 (한국어 폰 0px) */
+(function(){
+  try {
+    var lt = document.getElementById("langToast"); if (!lt) return;
+    var lang = navigator.language || "";
+    if (/^ko/i.test(lang) || !/^en/i.test(lang)) return;
+    lt.hidden = false;
+  } catch (e) {}
 })();

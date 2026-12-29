@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261230r2042">
+<link rel="stylesheet" href="assets/check-app.css?v=20261230r210">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -76,6 +76,23 @@
     : "other";
   /* 5) 공통 매개변수 — 모든 이벤트에 자동 병합 (build_tag 는 check 가 window.__8tBuildTag 설정 시) */
   var SHARED = { is_returning: visitCount > 1, visit_count: visitCount, in_app_browser_type: BROWSER };
+  /* r21 (#20) — UTM 유입별 전환 추적: utm_source/medium/campaign 을 sessionStorage·localStorage 에 보존 */
+  var UTM = (function(){
+    try {
+      var UKEY = "8tg_utm";
+      var q = new URLSearchParams(window.location.search || "");
+      var u = { source: q.get("utm_source") || "", medium: q.get("utm_medium") || "", campaign: q.get("utm_campaign") || "" };
+      if (u.source || u.medium || u.campaign) {
+        var rec = JSON.stringify({ source: u.source, medium: u.medium, campaign: u.campaign, ts: Date.now() });
+        localStorage.setItem(UKEY, rec); sessionStorage.setItem(UKEY, rec);
+      }
+      var raw = sessionStorage.getItem(UKEY) || localStorage.getItem(UKEY);
+      if (raw) { var o = JSON.parse(raw); return { source: o.source || "", medium: o.medium || "", campaign: o.campaign || "" }; }
+    } catch (e) {}
+    return { source: "", medium: "", campaign: "" };
+  })();
+  window.__8tUtm = UTM;
+  function isUtmEvent(n){ return n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save"; }
   window.__8tGa = { page: PAGE, blocked: BLOCKED, visit_count: visitCount, is_returning: visitCount > 1, in_app_browser_type: BROWSER, shared: SHARED };
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(){ if (!BLOCKED) window.dataLayer.push(arguments); };
@@ -85,6 +102,11 @@
     if (params && typeof params === "object") { for (var k in params) p[k] = params[k]; }
     for (var s in SHARED) { if (!(s in p)) p[s] = SHARED[s]; }
     if (window.__8tBuildTag && !("build_tag" in p)) p.build_tag = window.__8tBuildTag;
+    if (UTM.source && isUtmEvent(name)) {
+      if (!("utm_source" in p)) p.utm_source = UTM.source;
+      if (UTM.medium && !("utm_medium" in p)) p.utm_medium = UTM.medium;
+      if (UTM.campaign && !("utm_campaign" in p)) p.utm_campaign = UTM.campaign;
+    }
     try { window.gtag("event", name, p); } catch (e) {}
   };
   if (BLOCKED) return;
@@ -146,6 +168,8 @@
 
     <!-- ══════════ INTRO ══════════ -->
     <section class="screen" id="screen-intro" aria-labelledby="coverH1">
+      <!-- r21 (#6) — 미완료 1~5단계 초슬림 이어하기 바 (localStorage 8tg_progress_v1 · 진행 있을 때만) -->
+      <button type="button" class="progress-resume-bar" id="progressResumeBar" hidden><span class="prb-t" id="progressResumeText"></span><span class="prb-arr" aria-hidden="true">→</span></button>
       <div class="dwrap i-ltop">
       <div class="kicker"><span class="chip">ONE PLANE vs. TWO PLANE</span><span class="kline"></span><span class="kright" data-en="6-STEP SELF CHECK">6단계 자가 진단</span></div>
       <div id="studioBanner" class="studio-banner" hidden>
@@ -697,7 +721,9 @@
 <div class="mstep-bar" id="mobileStepBar" role="group" aria-label="STEP 진행도"></div>
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>나도 8초 확인 →</button>
 
-<script src="assets/check-app.js?v=20261230r2042"></script>
+<!-- r21 (#10) — 해외(영어권) 브라우저에서만 노출 · 한국어 폰은 hidden 0px -->
+<a class="lang-toast" id="langToast" href="/check/en/" hreflang="en" lang="en" hidden>English version? <span aria-hidden="true">→</span></a>
+<script src="assets/check-app.js?v=20261230r210"></script>
 
 
 
@@ -732,7 +758,7 @@
 
 
 
-<script src="assets/check-app-tail.js?v=20261230r2042"></script>
+<script src="assets/check-app-tail.js?v=20261230r210"></script>
 
 
 

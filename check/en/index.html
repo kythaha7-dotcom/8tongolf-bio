@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2042">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r210">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -162,6 +162,23 @@ body{letter-spacing:-.005em}
     : "other";
    
   var SHARED = { is_returning: visitCount > 1, visit_count: visitCount, in_app_browser_type: BROWSER };
+  /* r21 (#20) — UTM 유입별 전환 추적: utm_source/medium/campaign 을 sessionStorage·localStorage 에 보존 */
+  var UTM = (function(){
+    try {
+      var UKEY = "8tg_utm";
+      var q = new URLSearchParams(window.location.search || "");
+      var u = { source: q.get("utm_source") || "", medium: q.get("utm_medium") || "", campaign: q.get("utm_campaign") || "" };
+      if (u.source || u.medium || u.campaign) {
+        var rec = JSON.stringify({ source: u.source, medium: u.medium, campaign: u.campaign, ts: Date.now() });
+        localStorage.setItem(UKEY, rec); sessionStorage.setItem(UKEY, rec);
+      }
+      var raw = sessionStorage.getItem(UKEY) || localStorage.getItem(UKEY);
+      if (raw) { var o = JSON.parse(raw); return { source: o.source || "", medium: o.medium || "", campaign: o.campaign || "" }; }
+    } catch (e) {}
+    return { source: "", medium: "", campaign: "" };
+  })();
+  window.__8tUtm = UTM;
+  function isUtmEvent(n){ return n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save"; }
   window.__8tGa = { page: PAGE, blocked: BLOCKED, visit_count: visitCount, is_returning: visitCount > 1, in_app_browser_type: BROWSER, shared: SHARED };
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(){ if (!BLOCKED) window.dataLayer.push(arguments); };
@@ -171,6 +188,11 @@ body{letter-spacing:-.005em}
     if (params && typeof params === "object") { for (var k in params) p[k] = params[k]; }
     for (var s in SHARED) { if (!(s in p)) p[s] = SHARED[s]; }
     if (window.__8tBuildTag && !("build_tag" in p)) p.build_tag = window.__8tBuildTag;
+    if (UTM.source && isUtmEvent(name)) {
+      if (!("utm_source" in p)) p.utm_source = UTM.source;
+      if (UTM.medium && !("utm_medium" in p)) p.utm_medium = UTM.medium;
+      if (UTM.campaign && !("utm_campaign" in p)) p.utm_campaign = UTM.campaign;
+    }
     try { window.gtag("event", name, p); } catch (e) {}
   };
   if (BLOCKED) return;
@@ -214,6 +236,7 @@ body{letter-spacing:-.005em}
 
     <!-- ══════════ INTRO ══════════ -->
     <section class="screen" id="screen-intro" aria-labelledby="coverH1">
+      <button type="button" class="progress-resume-bar" id="progressResumeBar" hidden><span class="prb-t" id="progressResumeText"></span><span class="prb-arr" aria-hidden="true">→</span></button>
       <div class="dwrap i-ltop">
       <div class="kicker"><span class="chip">ONE PLANE vs. TWO PLANE</span><span class="kline"></span><span class="kright">6-STEP SELF CHECK</span></div>
       <div id="studioBanner" class="studio-banner" hidden>
@@ -1011,7 +1034,8 @@ body{letter-spacing:-.005em}
       document.body.classList.toggle("on-step", name === "step");
       document.body.classList.toggle("on-result", name === "result");
     } catch (e) {}
-    if (name === "intro") { try { showResumeBanner(); } catch (e) {} }
+    if (name === "intro") { try { showResumeBanner(); } catch (e) {} try { updateProgressBar(); } catch (e) {} }
+    else { try { var _prb = $("progressResumeBar"); if (_prb) _prb.hidden = true; } catch (e) {} }
     try { if (name === "result") startResultDwell(); else clearResultDwell(); } catch (e) {}
     try { saveState(); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1223,6 +1247,7 @@ body{letter-spacing:-.005em}
     if (cur === 0) setTimeout(preloadStepImages, 250);
     try { if (window.__uxmStepShown) window.__uxmStepShown(cur, state, testMode, fromResult); } catch (e) {}
     saveResume();
+    saveProgress();
     applyLang();
   }
 
@@ -1573,6 +1598,7 @@ body{letter-spacing:-.005em}
       friendCode = null;
       clearResume();
       clearSavedState();
+      clearProgress();
       state = [null, null, null, null, null, null];
       confidence = [null, null, null, null, null, null];
       cur = 0;
@@ -1586,6 +1612,7 @@ body{letter-spacing:-.005em}
   $("startBtn").addEventListener("click", function () {
     clearResume();
     clearSavedState();
+    clearProgress();
     var rb = $("resumeBanner"); if (rb) rb.hidden = true;
     state = [null, null, null, null, null, null];
     confidence = [null, null, null, null, null, null];
@@ -1595,6 +1622,7 @@ body{letter-spacing:-.005em}
     setUrlCode("");
     renderStep();
     show("step");
+    gaEv("diag_start", { page: "en", from: "start_btn" });
   });
 
    
@@ -2226,8 +2254,10 @@ body{letter-spacing:-.005em}
     viewingFriend = false;
     newShuffle();
     setUrlCode("");
+    clearProgress();
     renderStep();
     show("step");
+    gaEv("diag_start", { page: "en", from: "friend_compare" });
   }
   if ($("resTopExtra")) $("resTopExtra").addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#compareStartBtn") : null;
@@ -2282,7 +2312,9 @@ body{letter-spacing:-.005em}
     renderResult(d, { prev: prev, friendView: !!viewingFriend });
     fromResult = false;
     show("result");
+    if (isOwn && !sessionRecorded) gaEv("diag_complete", { page: "en", type: d.kind, one: d.o, two: d.t });
     if (isOwn) recordOwnResult(d);
+    if (isOwn) clearProgress();
     if (!viewingFriend) gaEv("swing_result_" + d.kind.replace(/-/g, "_"), { code: lastCode, one: d.o, two: d.t });
     try {
       var tierMeta = { tier: resultTier(d).key, minority: (d.minority || []).slice(), sound: !viewingFriend, o: d.o, t: d.t };
@@ -2380,6 +2412,7 @@ body{letter-spacing:-.005em}
   $("againBtn").addEventListener("click", function () {
     clearResume();
     clearSavedState();
+    clearProgress();
     var rb2 = $("resumeBanner"); if (rb2) rb2.hidden = true;
     state = [null, null, null, null, null, null];
     confidence = [null, null, null, null, null, null];
@@ -5040,6 +5073,7 @@ body{letter-spacing:-.005em}
     var loc = (b && b.getAttribute && b.getAttribute("data-loc")) || "result";
     if (IN_APP || IS_MOBILE_SHARE) {
       try { gaEv("pdf_download", { page: "en", loc: loc }); } catch (e1) {}
+      try { gaEv("pdf_save", { page: "en", loc: loc }); } catch (e1) {} /* r21 (#20) */
       try { location.href = "https://8tongolf.com/pdf.html"; } catch (e) { toast("Could not open the 4-page PDF"); }
       flashSaved(b);
       return;
@@ -6699,7 +6733,7 @@ body{letter-spacing:-.005em}
     var fq = paramOf("f");
     if (fq && /^[12]{6}$/.test(fq)) friendCode = fq;
     if (paramOf("reset") === "1") {
-      clearSavedState(); clearResume();
+      clearSavedState(); clearResume(); clearProgress();
       try {
         var rp = new URLSearchParams(window.location.search || "");
         rp.delete("reset");
@@ -6712,6 +6746,21 @@ body{letter-spacing:-.005em}
     if (!saved && window.__gaTtlExpired) {
       try { gaEv("ttl_expired_reset", { screen: window.__gaTtlExpired.screen, step: window.__gaTtlExpired.step }); } catch (e) {}
       window.__gaTtlExpired = null;
+    }
+    /* r21 (#1) — ?start=1 : skip intro, go straight to STEP 01 (shared ?r= wins) */
+    if (!m && paramOf("start") === "1") {
+      clearResume(); clearSavedState(); clearProgress();
+      state = [null, null, null, null, null, null];
+      confidence = [null, null, null, null, null, null];
+      cur = 0; fromResult = false; lock = false; sessionRecorded = false;
+      viewingFriend = false;
+      newShuffle();
+      setUrlCode("");
+      renderStep();
+      show("step");
+      gaEv("diag_start", { page: "en", from: "start1" });
+      window.__bootDone = true;
+      return;
     }
     if (saved && saved.screen === "result") {
       var ownCode = savedCodeOf(saved);
@@ -6772,6 +6821,57 @@ body{letter-spacing:-.005em}
   }
   window.addEventListener("pagehide", sendStepDropoff);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") sendStepDropoff(); });
+
+  /* ══ r21.0 (2026-12-30) #6 이어하기 바 · #2 카톡 문장 자동 복사 · #20 kakao_cta_click/pdf_save ══ */
+  var PROGRESS_KEY = "8tg_progress_v1", PROGRESS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  function progressFilled(st) { var f = 0; for (var i = 0; i < 6; i++) { if (st[i] === "one" || st[i] === "two") f++; } return f; }
+  function saveProgress() {
+    try {
+      if (viewingFriend) return;
+      var f = progressFilled(state);
+      if (f < 1 || f > 5) { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} return; }
+      var nx = 0; for (var j = 0; j < 6; j++) { if (state[j] !== "one" && state[j] !== "two") { nx = j; break; } }
+      lsSet(PROGRESS_KEY, JSON.stringify({ v: 1, state: state.slice(), confidence: confidence.slice(), cur: nx, testMode: testMode, ts: Date.now() }));
+    } catch (e) {}
+  }
+  function loadProgress() {
+    try {
+      var o = JSON.parse(lsGet(PROGRESS_KEY, "null"));
+      if (!o || o.v !== 1 || !o.state || o.state.length !== 6) return null;
+      if (typeof o.ts !== "number" || (Date.now() - o.ts) > PROGRESS_TTL_MS) return null;
+      var f = progressFilled(o.state);
+      if (f < 1 || f > 5) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} }
+  function progressNext(o) { for (var j = 0; j < 6; j++) { if (o.state[j] !== "one" && o.state[j] !== "two") return j; } return 0; }
+  function updateProgressBar() {
+    var bar = $("progressResumeBar"); if (!bar) return;
+    var o = loadProgress();
+    if (!o || !scrIntro || scrIntro.hidden) { bar.hidden = true; return; }
+    var nx = progressNext(o) + 1;
+    var tx = $("progressResumeText");
+    if (tx) tx.textContent = "Resume from " + nx + "/6";
+    bar.setAttribute("aria-label", "Resume from step " + nx + " of 6");
+    bar.hidden = false;
+    var rb = $("resumeBanner"); if (rb) rb.hidden = true;
+  }
+  function resumeFromProgress() {
+    var o = loadProgress(); if (!o) return;
+    state = o.state.slice();
+    confidence = (o.confidence && o.confidence.length === 6) ? o.confidence.slice() : [null, null, null, null, null, null];
+    if (o.testMode === "blind" || o.testMode === "photo" || o.testMode === "study") { testMode = o.testMode; try { updateModeUI(); } catch (e) {} }
+    var nx = progressNext(o);
+    cur = nx; fromResult = false; lock = false; sessionRecorded = false; viewingFriend = false;
+    var bn = $("resumeBanner"); if (bn) bn.hidden = true;
+    setUrlCode("");
+    renderStep();
+    show("step");
+    gaEv("diag_start", { page: "en", from: "progress_bar", step: nx + 1 });
+  }
+  if ($("progressResumeBar")) $("progressResumeBar").addEventListener("click", resumeFromProgress);
+
   boot();
 })();
 </script>
@@ -7374,6 +7474,9 @@ body{letter-spacing:-.005em}
     else if(href.indexOf('open.kakao.com') > -1) ev('lesson_kakao', { page: 'en', loc: el.id || el.getAttribute('data-loc') || (el.classList.contains('sb-kakao') ? 'banner' : el.classList.contains('cta-btn') ? 'cta' : 'inline') });
     else if(href.indexOf('youtube.com') > -1) ev('youtube', { page: 'en' });
     else if(href.indexOf('instagram.com') > -1) ev('social_instagram', { page: 'en' });
+    /* r21 (#20) kakao_cta_click · pdf_save (utm_source 는 __8tEv 가 자동 병합) */
+    if(href.indexOf('open.kakao.com') > -1) ev('kakao_cta_click', { page: 'en', loc: el.id || el.getAttribute('data-loc') || (el.classList.contains('sb-kakao') ? 'banner' : el.classList.contains('cta-btn') ? 'cta' : 'inline') });
+    if(href.indexOf('.pdf') > -1 || href.indexOf('pdf.html') > -1) ev('pdf_save', { page: 'en', loc: el.getAttribute('data-loc') || el.id || 'top' });
   }, {passive:true});
   var resEl = document.getElementById('screen-result');
   if(resEl && window.MutationObserver){
@@ -7493,11 +7596,10 @@ body{letter-spacing:-.005em}
             runs.push((i===j ? 'Step ' + (i+1) : 'Steps ' + (i+1) + '\u2013' + (j+1)) + (code.charAt(i)==='1' ? ' One plane' : ' Two plane')); i=j+1; }
           pat = (runs.length===1 && /^[12]{6}$/.test(code)) ? ('All 6 steps ' + (code.charAt(0)==='1' ? 'One plane' : 'Two plane')) : runs.join(', ');
         })(rs.code);
-        kaMsg = 'Hello! My 8-second self-check result [' + label + '] confirmed.\n' + pat +
-                  (conf.length ? '\nSteps I am unsure about: ' + conf.join(', ') : '') +
-                  '\nCould I get a one-line check?';
-        var kpage = /^1{6}$/.test(rs.code) ? 'r/pure-one.html' : (/^2{6}$/.test(rs.code) ? 'r/pure-two.html' : 'r/mixed.html');
-        kaMsg += '\nView result: https://8tongolf.com/check/' + kpage + '?r=' + rs.code;
+        var oCnt = (rs.code.match(/1/g) || []).length, tCnt = 6 - oCnt;
+        var tName = oCnt === 6 ? 'Pure One plane' : (oCnt === 0 ? 'Pure Two plane' : 'Mixed');
+        /* r21 (#2) result-screen Kakao CTA → auto-copy greeting with [type · One X/Two Y] */
+        kaMsg = 'Hi, I just got [' + tName + ' · One ' + oCnt + '/Two ' + tCnt + '] from the 8-second check!';
       } catch(err){}
       try { e.preventDefault(); } catch (errP) {}
       if (kaMsg) {
@@ -7514,7 +7616,7 @@ body{letter-spacing:-.005em}
         try {
           var kt = document.getElementById('toast');
           if (kt) {
-            kt.textContent = 'Result summary copied · paste it in the chat box';
+            kt.textContent = 'Result copied · paste it in KakaoTalk!';
             kt.classList.add('show');
             clearTimeout(window.__kaToastTimer);
             window.__kaToastTimer = setTimeout(function () { kt.classList.remove('show'); }, 2800);
@@ -7530,7 +7632,7 @@ body{letter-spacing:-.005em}
           }
           window.location.href = ka.href;
         } catch (errG) { try { window.location.href = ka.href; } catch (errH) {} }
-      }, 180);
+      }, 600); /* r21 #2 — let the copied toast show, then open chat */
       return;
     }
     var sb = e.target && e.target.closest && e.target.closest('#partnerShareBtn');

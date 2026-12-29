@@ -3452,3 +3452,31 @@ html.dark #screen-intro .fig-cap,html.dark #screen-intro .fig-shot{background:#1
 .site-foot .foot-links a.foot-lang{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:24px !important;padding:0 10px;opacity:1;border:1.5px solid rgba(212,167,44,.75);border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;font-size:10.5px;font-weight:800;letter-spacing:.06em;line-height:1;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .site-foot .foot-links a.foot-lang:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.6);background:rgba(212,167,44,.28)}
 @media (min-width:960px){.site-foot .foot-links a.foot-lang{font-size:10.5px;min-height:22px !important;padding:0 11px;line-height:1}}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.0 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제]
+   ① 헤더 '다이렉트 1:1 레슨 문의'(EN 'Direct 1:1 Lesson') = B안 · 옵시디언 + 골드 림
+      linear-gradient(180deg,#21252B 0%,#14171B 100%) · 1px rgba(212,167,44,.75) · 글씨 #F1D682 · 5px 골드 점 #D4A72C
+      (홈 / · /check/ · /check/en/ 공통 · 프로님 최종 승인 compare_bottomsheet_3states-2.jpg)
+   ② EN/KO 언어 전환은 푸터(.foot-lang)에만 — 헤더 0
+   ③ #6 미완료 1~5단계 초슬림 이어하기 바 (.progress-resume-bar)
+   ④ #10 해외(영어권) 브라우저 자동 언어 토스트 (.lang-toast · 한국어 폰 0px)
+   ══════════════════════════════════════════════════════════════════ */
+.mast .ribbon .rb-lesson{background:linear-gradient(180deg,#21252B 0%,#14171B 100%) !important;border:1px solid rgba(212,167,44,.75) !important;border-radius:999px !important;color:#F1D682 !important;font-weight:800 !important;letter-spacing:.035em !important;padding:0 14px 0 11px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 10px rgba(0,0,0,.45) !important}
+.mast .ribbon .rb-lesson .lq-dot{display:inline-block !important;width:5px !important;height:5px !important;border-radius:50% !important;background:#D4A72C !important;box-shadow:0 0 6px rgba(212,167,44,.7) !important;margin-right:7px !important;flex:0 0 auto}
+.mast .ribbon .rb-lesson:active{transform:translateY(1px) !important;background:linear-gradient(180deg,#1C2025 0%,#101317 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 4px rgba(0,0,0,.45) !important}
+@media (hover:hover){.mast .ribbon .rb-lesson:hover{background:linear-gradient(180deg,#282D34 0%,#191D22 100%) !important;border-color:rgba(241,214,130,.9) !important}}
+@media (min-width:960px){.mast .ribbon .rb-lesson{font-size:clamp(12px,.95vw,15px);padding:0 16px 0 13px !important}}
+
+/* r21 (#6) — 미완료 1~5단계 초슬림 이어하기 바 (인트로 최상단 한 줄) */
+.progress-resume-bar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:36px;margin:0 0 8px;padding:0 12px;border:1px solid #0E1013;border-left:3px solid #D4A72C;border-radius:8px;background:#1C2026;color:#FEFDE1;font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;box-shadow:0 2px 8px rgba(14,16,19,.12)}
+.progress-resume-bar[hidden]{display:none !important}
+.progress-resume-bar .prb-t{color:#FEFDE1;white-space:nowrap}
+.progress-resume-bar .prb-arr{color:#D4A72C;font-weight:900}
+.progress-resume-bar:active{transform:scale(.994);background:#14171B}
+
+/* r21 (#10) — 해외(영어권) 브라우저에서만 맨 아래 얇은 'English version? →' 토스트 1줄 (한국어 폰 0px) */
+.lang-toast{position:fixed;left:0;right:0;bottom:0;z-index:130;display:flex;align-items:center;justify-content:center;gap:5px;height:calc(28px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0E1013;color:#FEFDE1;font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 -1px 0 rgba(212,167,44,.45)}
+.lang-toast[hidden]{display:none !important}
+.lang-toast span{color:#D4A72C;font-weight:900}
+.lang-toast:active{background:#14171B}
