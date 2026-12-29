@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r204" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r204 (r20.4)")
-    check("check-app.css?v=20261230r204" in ko and "check-app.css?v=20261230r204" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r204 (r20.4 · ko/en)")
-    check("check-app-tail.js?v=20261230r204" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261230r204 (r20.4)")
+    check("check-app.js?v=20261230r2041" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
+    check("check-app.css?v=20261230r2041" in ko and "check-app.css?v=20261230r2041" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2041 (r20.4.1 · ko/en)")
+    check("check-app-tail.js?v=20261230r2041" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -578,8 +578,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r204") == 3 and en.count("?v=20261230r204") == 1,
-          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r204 (r20.4)")
+    check(ko.count("?v=20261230r2041") == 3 and en.count("?v=20261230r2041") == 1,
+          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r2041 (r20.4.1)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -634,6 +634,29 @@ def static_checks(root: Path):
     check(".dcol-l:has(.resume-check:not([hidden])) .hero-top{display:none}" not in home
           and ".dcol-l:has(.resume-check:not([hidden])) .cover-h1{font-size" not in home,
           "홈 r20.4 기존 '상단 배너 있을 때 히어로 압축' PC 규칙 제거(배너 이동과 모순 0)")
+    # 18) r20.4.1 (2026-12-30) — ① iOS 홈화면 앱(PWA) 상단 뿌연 띠 0 (IMG_7186) · ② 헤더 '1:1 레슨 문의' 채움형 골드 (홈·/check/·/check/en/ 동일)
+    META_SAFE = '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+    META_THEME = '<meta name="theme-color" content="#0E1013">'
+    for name, html in (("홈 /", home), ("/check/", ko), ("/check/en/", en)):
+        check(META_SAFE in html and META_THEME in html and 'viewport-fit=cover' in html,
+              f"{name} r20.4.1 상단 PWA 메타 = black-translucent + theme-color #0E1013 + viewport-fit=cover")
+    for mf in ("manifest.webmanifest", "check/manifest.webmanifest", "check/en/manifest.webmanifest"):
+        mp = root / mf
+        mt = mp.read_text(encoding="utf-8") if mp.exists() else ""
+        check('"theme_color": "#0E1013"' in mt and '"display": "standalone"' in mt,
+              f"{mf} r20.4.1 theme_color #0E1013 · display standalone 유지")
+    CSS_SAFE_RULE = "padding-top:env(safe-area-inset-top,0px) !important;padding-bottom:6px !important;background-image:none !important;background-color:#14171A !important}"
+    check(CSS_SAFE_RULE in home and CSS_SAFE_RULE in css_txt,
+          "홈·/check/ r20.4.1 .mast 상단 safe-area-inset-top 까지 불투명 #14171A 단색 (그라디언트 0 · padding-bottom:6px 유지)")
+    check(".mast .ribbon .rb-lesson{background:#D4A72C !important;border-color:#D4A72C !important;border-bottom-color:#D4A72C !important;color:#0E1013 !important;font-weight:900 !important;" in home
+          and ".mast .ribbon .rb-lesson .lq-dot{display:none !important}" in home,
+          "홈 r20.4.1 '1:1 레슨 문의' = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점(•) 제거")
+    check(".ribbon .rb-lesson{background:#D4A72C !important;border-color:#D4A72C !important;border-bottom-color:#D4A72C !important;color:#0E1013 !important;font-weight:900 !important;" in css_txt
+          and ".ribbon .rb-lesson .lq-dot{display:none !important}" in css_txt,
+          "/check/·/check/en/ r20.4.1 '1:1 레슨 문의' = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점(•) 제거")
+    check(".ribbon .ribbon-lang{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:34px;padding:0 14px;border:1px solid rgba(212,167,44,.85);border-radius:999px;background:rgba(255,255,255,.04);" in css_txt
+          and ".mast .ribbon .ribbon-lang{margin-left:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:34px;padding:0 14px;box-sizing:border-box;border:1px solid rgba(212,167,44,.85);border-radius:999px;background:rgba(255,255,255,.04);" in home,
+          "EN/KO 알약(.ribbon-lang)은 r20.4.1 에서도 기존 투명 + 얇은 골드 테두리 아웃라인 그대로(위계 분리)")
 
 
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -1737,6 +1760,57 @@ def browser_checks(root: Path, base=None):
                   f"{tag4} 일시정지 중 반대 카드 '터치해서 선택 →'(.tap) = 일시정지 해제 + 그 카드로 선택 확정 + 즉시 STEP 02", str((p2, pgclass)))
             check(len(errs) == 0, f"{tag4}(설명 보기·터치해서 선택) 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
+
+        # ---- r20.4.1: 헤더 '1:1 레슨 문의' 채움형 골드(#D4A72C/#0E1013/900) · EN/KO 아웃라인 유지 · 320/375/390 겹침 0 · 상단 safe-area 불투명 #14171A ----
+        HDR_JS = r"""() => {
+          const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), right:+b.right.toFixed(1), bottom:+b.bottom.toFixed(1), top:+b.top.toFixed(1), cy:+(b.y + b.height/2).toFixed(1)}; };
+          const q = s => document.querySelector(s);
+          const mast = q('.mast'), rib = q('.mast .ribbon') || q('.ribbon');
+          const cs = (e) => e ? getComputedStyle(e) : null;
+          const wm = rib ? rib.querySelector('.rb1') : null, les = rib ? rib.querySelector('.rb-lesson') : null, lang = rib ? rib.querySelector('.ribbon-lang') : null;
+          const dot = les ? les.querySelector('.lq-dot') : null;
+          const kids = rib ? [...rib.children].filter(e => e.getBoundingClientRect().width > 0).map(e => r(e)) : [];
+          const mastR0 = r(mast), rib0 = r(rib);
+          mast.style.setProperty('padding-top', '47px', 'important');
+          const mastR1 = r(mast), rib1 = r(rib);
+          const el20 = document.elementFromPoint(innerWidth / 2, 20);
+          const topHit = el20 ? (el20.closest ? el20.closest('.mast') === mast : false) : false;
+          const topBg = el20 ? getComputedStyle(el20).backgroundColor : null;
+          mast.style.removeProperty('padding-top');
+          return { vw: innerWidth, docW: document.documentElement.scrollWidth, ribScrollW: rib ? rib.scrollWidth : null, ribClientW: rib ? rib.clientWidth : null,
+            wm: r(wm), les: r(les), lang: r(lang), kids: kids,
+            lesBg: cs(les) ? cs(les).backgroundColor : null, lesColor: cs(les) ? cs(les).color : null, lesWeight: cs(les) ? cs(les).fontWeight : null,
+            lesText: les ? les.innerText.replace(/\s+/g, ' ').trim() : null, dot: dot ? cs(dot).display : null,
+            langBg: cs(lang) ? cs(lang).backgroundColor : null, langBorder: cs(lang) ? cs(lang).borderTopColor : null, langText: lang ? lang.innerText.trim() : null,
+            mastBg: cs(mast) ? cs(mast).backgroundColor : null, mastBgImg: cs(mast) ? cs(mast).backgroundImage : null,
+            mastGrow: +(mastR1.h - mastR0.h).toFixed(1), ribShift: +(rib1.top - rib0.top).toFixed(1), topHit: topHit, topBg: topBg };
+        }"""
+        for path, exp_lesson, exp_lang in (("/", "1:1 레슨 문의", "EN"), ("/check/", "1:1 레슨 문의", "EN"), ("/check/en/", "1:1 Lesson", "KO")):
+            for w, h in ((320, 568), (375, 812), (390, 844)):
+                c = ctx_new(UA_IPHONE, w, h, True)
+                pg = c.new_page()
+                goto_check(pg, base + path + "?notrack=1", None)
+                pg.wait_for_timeout(350)
+                hd = pg.evaluate(HDR_JS)
+                tagh = f"[r20.4.1 {path} @{w}]"
+                check(hd["lesBg"] == "rgb(212, 167, 44)" and hd["lesColor"] == "rgb(14, 16, 19)" and hd["lesWeight"] == "900"
+                      and hd["dot"] == "none" and hd["lesText"] == exp_lesson,
+                      f"{tagh} 1:1 레슨 문의 = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점 제거 · 문구 '{exp_lesson}'",
+                      str((hd["lesBg"], hd["lesColor"], hd["lesWeight"], hd["dot"], hd["lesText"])))
+                check(hd["langBg"] == "rgba(255, 255, 255, 0.04)" and hd["langBorder"] == "rgba(212, 167, 44, 0.85)" and hd["langText"] == exp_lang,
+                      f"{tagh} {exp_lang} 알약 = 기존 투명 + 얇은 골드 테두리 아웃라인 유지", str((hd["langBg"], hd["langBorder"], hd["langText"])))
+                kd = hd["kids"]
+                noov = all(kd[i]["right"] <= kd[i + 1]["x"] + 0.5 for i in range(len(kd) - 1))
+                onerow = max(k["cy"] for k in kd) - min(k["cy"] for k in kd) <= 3.0
+                check(noov and onerow and kd[-1]["right"] <= w + 0.5 and kd[0]["x"] >= 0
+                      and hd["ribScrollW"] <= hd["ribClientW"] and hd["docW"] <= w,
+                      f"{tagh} 헤더 로고·1:1 레슨·{exp_lang} 겹침 0px · 한 줄 · 넘침 0",
+                      str([(k["x"], k["right"], k["cy"]) for k in kd]))
+                check(hd["mastBg"] == "rgb(20, 23, 26)" and hd["mastBgImg"] == "none" and hd["mastGrow"] >= 46.5
+                      and hd["ribShift"] >= 46.5 and hd["topHit"] is True and hd["topBg"] == "rgb(20, 23, 26)",
+                      f"{tagh} 상단 safe-area(safe-area-inset-top)까지 .mast 불투명 #14171A 단색 덮음(그라디언트 0 · 노치 모의 47px → 헤더 위 47px 띠가 #14171A)",
+                      str((hd["mastBg"], hd["mastBgImg"], hd["mastGrow"], hd["ribShift"], hd["topHit"], hd["topBg"])))
+                c.close()
 
         # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----
         c = ctx_new(UA_IPHONE, 390, 844, True)

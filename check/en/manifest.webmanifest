@@ -5,7 +5,7 @@
  "display": "standalone",
  "scope": "/check/en/",
  "background_color": "#FAF8F4",
- "theme_color": "#8F1216",
+ "theme_color": "#0E1013",
  "icons": [
   {
    "src": "../assets/apple-touch-icon.png",

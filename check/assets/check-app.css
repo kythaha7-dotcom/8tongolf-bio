@@ -3427,3 +3427,16 @@ html.dark #screen-intro .fig-cap,html.dark #screen-intro .fig-shot{background:#1
 #stepCards .card .r19-story-meta{pointer-events:auto !important; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;}
 #stepCards .card .r19-story-pause{position:relative; touch-action:manipulation;}
 #stepCards .card .r19-story-pause::after{content:""; position:absolute; left:-10px; right:-10px; top:-10px; bottom:-10px; border-radius:50%;}
+
+/* ══════════════════════════════════════════════════════════════════
+   r20.4.1 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제] (프로님 IMG_7186)
+   ① iOS 홈화면 앱(PWA) 상단 뿌연 띠 0: safe-area-inset-top 까지 .mast 를 완전 불투명 #14171A 단색으로 덮는다
+      (apple-mobile-web-app-status-bar-style=black-translucent · theme-color #0E1013 · viewport-fit=cover)
+   ② 헤더 '1:1 레슨 문의'(.rb-lesson) = 채움형 골드 #D4A72C + 글씨 #0E1013 900 · 점(•) 제거
+      EN/KO 알약(.ribbon-lang)은 기존 투명 + 얇은 골드 테두리 아웃라인 그대로 (위계 분리) — 홈 / · /check/ · /check/en/ 동일
+   ══════════════════════════════════════════════════════════════════ */
+.mast{position:relative !important;padding-top:env(safe-area-inset-top,0px) !important;padding-bottom:6px !important;background-image:none !important;background-color:#14171A !important}
+.ribbon .rb-lesson{background:#D4A72C !important;border-color:#D4A72C !important;border-bottom-color:#D4A72C !important;color:#0E1013 !important;font-weight:900 !important;box-shadow:0 1px 0 rgba(14,16,19,.22)}
+.ribbon .rb-lesson .lq-dot{display:none !important}
+.ribbon .rb-lesson:active{transform:scale(.97);background:#BE8F1B !important}
+@media (hover:hover){.ribbon .rb-lesson:hover{background:#E0B438 !important}}
