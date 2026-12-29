@@ -3410,3 +3410,11 @@ html.dark #screen-intro .fig-cap,html.dark #screen-intro .fig-shot{background:#1
 /* r20 fix — 사진 안쪽 띠(어두운 배경)에서 초 숫자·단위·문구 색 통일: 기존 r19 흰 박스용 #14171A 색을 상속(#FEFDE1)으로 덮음 · 일시정지 시 골드 #D4A72C */
 #stepCards .card .r19-story-sec,#stepCards .card .r19-story-unit,#stepCards .card .r19-story-rest{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;}
 #stepCards .card .r19-story.is-paused .r19-story-cap,#stepCards .card .r19-story.is-paused .r19-story-sec{color:#D4A72C;}
+
+/* r20.1 — 320px 소형 화면에서 스토리 띠 1줄 코멘트 잘림 0 */
+@media (max-width:359.98px){
+  #stepCards .card .r19-story-cap{font-size:9.2px !important; letter-spacing:-.05em !important;}
+  html[lang="en"] #stepCards .card .r19-story-cap{font-size:8.2px !important; letter-spacing:-.055em !important;}
+  #stepCards .card .r19-story-pause{width:22px !important; height:22px !important; font-size:10px !important;}
+  #stepCards .card .r19-story-meta{padding:14px 3px 3px; gap:2px;}
+}
