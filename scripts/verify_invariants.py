@@ -728,6 +728,21 @@ def browser_checks(root: Path, base=None):
             except Exception:
                 pass
 
+        def goto_check(pg, url, need="#startBtn", tries=3):
+            """r19.3 — 라이브 간헐 실패(빈 응답·로드 지연 등) 대비: 페이지 열기(+필요 요소 확인)를 최대 3회 재시도"""
+            for _k in range(tries):
+                try:
+                    pg.goto(url, wait_until="load", timeout=60000)
+                    if need is None or pg.query_selector(need):
+                        return True
+                except Exception:
+                    pass
+                try:
+                    pg.wait_for_timeout(1200)
+                except Exception:
+                    pass
+            return False
+
         for key, path in (("check", "/check/"), ("en", "/check/en/"), ("home", "/")):
             # ---- mobile 390x844 ----
             c = ctx_new(UA_IPHONE, 390, 844, True)
@@ -735,7 +750,7 @@ def browser_checks(root: Path, base=None):
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
-            pg.goto(base + path, wait_until="load", timeout=60000)
+            goto_check(pg, base + path, None)
             pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE_JS)
             tag = f"[390] {path}"
@@ -783,7 +798,7 @@ def browser_checks(root: Path, base=None):
             # ---- PC 1440x900 (0-scroll) ----
             c = ctx_new(None, 1440, 900, False)
             pg = c.new_page()
-            pg.goto(base + path, wait_until="load", timeout=60000)
+            goto_check(pg, base + path, None)
             pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE_JS)
             tagp = f"[1440x900] {path}"
@@ -798,7 +813,7 @@ def browser_checks(root: Path, base=None):
             c.close()
 
         def flow(pg, pattern="111112", path="/check/"):
-            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+            goto_check(pg, base + path + "?notrack=1&reset=1&story=0")
             boot_wait(pg)
             pg.wait_for_timeout(250)
             pg.click("#startBtn", timeout=15000)
@@ -816,7 +831,7 @@ def browser_checks(root: Path, base=None):
         # ---- r17: 홈 375px 헤더 겹침 0 + GA lesson_kakao(header) ----
         c = ctx_new(UA_IPHONE, 375, 812, True)
         pg = c.new_page()
-        pg.goto(base + "/?notrack=1", wait_until="load", timeout=60000)
+        goto_check(pg, base + "/?notrack=1", None)
         pg.wait_for_timeout(1000)
         m375 = pg.evaluate(MEASURE_JS)
         lt375 = m375.get("lessonTop")
@@ -840,7 +855,7 @@ def browser_checks(root: Path, base=None):
 
         # ---- r17: 결과 이펙트 실측 (혼합 번개 · 순수 축하/도장 · 다시 재생 · reduced-motion) ----
         def effect_flow(pg, pattern, path, reduced=False):
-            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+            goto_check(pg, base + path + "?notrack=1&reset=1&story=0")
             boot_wait(pg)
             pg.wait_for_timeout(250)
             pg.click("#startBtn", timeout=15000)
@@ -1084,13 +1099,7 @@ def browser_checks(root: Path, base=None):
                 pg = c.new_page()
                 errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-                pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
-                try:
-                    pg.wait_for_selector("#startBtn", timeout=8000)
-                except Exception:
-                    pg.wait_for_timeout(1500)
-                    pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
-                    pg.wait_for_selector("#startBtn", timeout=20000)
+                goto_check(pg, base + path + "?notrack=1&reset=1&story=0")
                 boot_wait(pg)
                 pg.wait_for_timeout(300)
                 pg.click("#startBtn", timeout=15000)
@@ -1140,13 +1149,7 @@ def browser_checks(root: Path, base=None):
 
         # ---- r19: 스토리식 진행 바 4.5초 + 터치/누름 일시정지 + 모바일 글씨 14px↑ + 핵심 단어 굵게 (ko/en) ----
         def r19_open(pg, path, query="?notrack=1&reset=1"):
-            pg.goto(base + path + query, wait_until="load", timeout=60000)
-            try:
-                pg.wait_for_selector("#startBtn", timeout=8000)
-            except Exception:
-                pg.wait_for_timeout(1500)
-                pg.goto(base + path + query, wait_until="load", timeout=60000)
-                pg.wait_for_selector("#startBtn", timeout=20000)
+            goto_check(pg, base + path + query)
             boot_wait(pg)
             pg.wait_for_timeout(300)
             pg.click("#startBtn", timeout=15000)
@@ -1252,7 +1255,7 @@ def browser_checks(root: Path, base=None):
         # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----
         c = ctx_new(UA_IPHONE, 390, 844, True)
         pg = c.new_page()
-        pg.goto(base + "/?notrack=1", wait_until="load", timeout=60000)
+        goto_check(pg, base + "/?notrack=1", None)
         pg.wait_for_timeout(1000)
         fh = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
           const sels = ['.cmeta', '.loc', '.lsub', '.cover-deck', '.ksub', '.tagline', '.quick-link', '.fig-tab'];
@@ -1266,13 +1269,7 @@ def browser_checks(root: Path, base=None):
             c.add_init_script(INIT)
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
-            try:
-                pg.wait_for_selector("#startBtn", timeout=8000)
-            except Exception:
-                pg.wait_for_timeout(1500)
-                pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
-                pg.wait_for_selector("#startBtn", timeout=20000)
+            goto_check(pg, base + path + "?notrack=1&reset=1&story=0")
             boot_wait(pg)
             pg.wait_for_timeout(300)
             intro = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
@@ -1314,7 +1311,7 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(UA_IPHONE, 390, 844, True, PDF_SHARE_STUB)
         pg = c.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        goto_check(pg, base + "/pdf.html?notrack=1", None)
         pg.wait_for_function("() => window.__r19Pdf && window.__r19Pdf.ready", timeout=15000)
         p0 = pg.evaluate(r"""() => { const q = s => document.querySelector(s); const b = q('#r19PdfSaveBtn'), bar = q('#r19PdfBar'), back = q('#r19PdfBackBtn');
           const r = e => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.width), h: Math.round(x.height), bottom: Math.round(x.bottom) }; };
@@ -1351,7 +1348,7 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(UA_IPHONE, 390, 844, True)
         pg = c.new_page(); dl = []
         pg.on("download", lambda d: dl.append(d.suggested_filename))
-        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        goto_check(pg, base + "/pdf.html?notrack=1", None)
         pg.wait_for_function("() => window.__r19Pdf && window.__r19Pdf.ready", timeout=15000)
         pg.wait_for_timeout(200)
         note_fb = pg.evaluate("() => document.getElementById('r19PdfSaveNote').innerText")
@@ -1364,7 +1361,7 @@ def browser_checks(root: Path, base=None):
         # PC 1440×900: 저장 바·버튼 존재 + 48px 이상
         c = ctx_new(None, 1440, 900, False)
         pg = c.new_page()
-        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        goto_check(pg, base + "/pdf.html?notrack=1", None)
         pg.wait_for_timeout(600)
         pc = pg.evaluate("""() => { const q = s => document.querySelector(s); const b = q('#r19PdfSaveBtn'), bar = q('#r19PdfBar');
           const r = e => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.width), h: Math.round(x.height) }; };
