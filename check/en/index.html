@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r20">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r202">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -943,7 +943,7 @@ body{letter-spacing:-.005em}
      (QA only ?story=0 keeps the old r18 .38s transition — used by verify_invariants legacy flows) */
   var R19_STORY_MS = 4500;
   try { if (paramOf("story") === "0") R19_STORY_MS = 380; } catch (e) {}
-  var story = { active: false, elapsed: 0, last: 0, raf: 0, userPaused: false, holding: false, token: 0, next: null };
+  var story = { active: false, elapsed: 0, last: 0, raf: 0, timer: 0, pauseAt: 0, ctlHandled: false, userPaused: false, holding: false, token: 0, next: null };
   var fromResult = false;
   var lastCode = "";
   var testMode = "blind"; /* blind | photo | study */
@@ -1247,6 +1247,21 @@ body{letter-spacing:-.005em}
     return { card: card, wrap: q(".r19-story"), fill: q(".r19-story-fill"), cap: q(".r19-story-cap"), sec: q(".r19-story-sec"), btn: q(".r19-story-pause") };
   }
   function storyPausedNow() { return !!(story.userPaused || story.holding); }
+  /* r20.2 (2026-12-30) — single entry point for the auto-advance clock (raf + timer): pause cancels both immediately. */
+  function storyStopClock() {
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    if (story.timer) { clearTimeout(story.timer); story.timer = 0; }
+  }
+  function storyArmClock() {
+    storyStopClock();
+    if (!story.active || storyPausedNow()) return; /* r20.2 never start the clock while paused */
+    story.last = 0;
+    story.raf = requestAnimationFrame(storyLoop);
+    story.timer = setTimeout(function () { /* r20.2 backstop timer — still never advances while paused */
+      if (!story.active || storyPausedNow()) return;
+      storyFinish();
+    }, Math.max(0, R19_STORY_MS - story.elapsed) + 120);
+  }
   function storyLabel() {
     var e = storyEls(); if (!e.wrap) return;
     var pz = storyPausedNow();
@@ -1270,68 +1285,110 @@ body{letter-spacing:-.005em}
     e.wrap.setAttribute("data-p", p.toFixed(3));
   }
   function storyLoop(ts) {
-    if (!story.active) return;
+    if (!story.active || storyPausedNow()) { story.raf = 0; return; } /* r20.2 pause guard: a live frame never advances */
     var dt = story.last ? Math.min(80, ts - story.last) : 0;
     story.last = ts;
-    if (!storyPausedNow()) story.elapsed += dt;
+    story.elapsed += dt;
     storyPaint();
     if (story.elapsed >= R19_STORY_MS) { storyFinish(); return; }
     story.raf = requestAnimationFrame(storyLoop);
   }
   function storyCancel() {
     var e = storyEls();
-    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false; story.ctlHandled = false;
+    storyStopClock();
     if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
   }
   function storySetPaused(on) {
     if (!story.active) return;
-    story.userPaused = !!on; storyLabel(); storyPaint();
+    if (on) { story.userPaused = true; story.holding = false; storyStopClock(); }
+    else { story.userPaused = false; story.holding = false; storyArmClock(); }
+    storyLabel(); storyPaint();
+  }
+  /* r20.2 — single pause/resume toggle (button, bottom band, short tap, keyboard). Pause cancels the clock; resume restarts from the remaining time */
+  function storyTogglePaused() {
+    if (!story.active) return;
+    story.userPaused = !story.userPaused;
+    story.holding = false;
+    if (story.userPaused) storyStopClock(); else storyArmClock();
+    storyLabel(); storyPaint();
   }
   function storyStart(next, plane) {
     var e = storyEls();
     if (!(R19_STORY_MS > 1000) || !e.wrap) { story.active = false; setTimeout(next, R19_STORY_MS); return; }
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    storyStopClock();
     story.token++;
-    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.next = next;
+    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.ctlHandled = false; story.next = next;
     e.wrap.hidden = false; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p");
     e.wrap.setAttribute("data-plane", plane === "two" ? "two" : "one"); /* r19: 진행 바 색 = 고른 쪽(원플 #89CADC · 투플 #D4A72C) */
     if (e.fill) e.fill.style.width = "0%";
     storyLabel(); storyPaint();
-    story.raf = requestAnimationFrame(storyLoop);
+    storyArmClock();
   }
   function storyFinish() {
-    if (!story.active) return;
+    if (!story.active || storyPausedNow()) return; /* r20.2 never move to the next step while paused */
     var next = story.next;
-    story.active = false; story.next = null;
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
+    storyStopClock();
     var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
     if (typeof next === "function") next();
   }
+  /* r20.2 — short tap on the photo = pause/resume · hold = pause and STAY paused on release (resume only via 'Paused · tap to resume').
+     The pause button (.r19-story-pause) and bottom band (.r19-story-meta) toggle on pointerdown with preventDefault + stopPropagation,
+     so the tap never falls through to the card or fires a synthetic click (iOS touch included). */
   (function () {
     var host = $("stepCards");
     if (!host) return;
-    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
+    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0, wasPaused = false;
+    var PAUSE_CTL = ".r19-story-pause, .r19-story-meta";
+    function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+    function pauseCtl(ev) { return ev.target && ev.target.closest ? ev.target.closest(PAUSE_CTL) : null; }
+    /* r20.2 iOS touch: block the compatibility click / double-tap zoom on the control so one tap toggles once */
+    host.addEventListener("touchstart", function (ev) {
+      if (!story.active || !pauseCtl(ev)) return;
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+    }, { passive: false });
+    /* r20.2 iOS fallback: if pointerdown never reached the control, toggle once on touchend */
+    host.addEventListener("touchend", function (ev) {
+      if (!story.active || story.ctlHandled || !pauseCtl(ev)) return;
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+      story.ctlHandled = true;
+      storyTogglePaused();
+    }, { passive: false });
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle, .r19-story-pause")) { downValid = false; return; }
-      downValid = true; moved = false;
+      story.ctlHandled = false;
+      if (pauseCtl(ev)) { /* r20.2: small pause button (.r19-story-pause) + bottom band (.r19-story-meta) = pause/resume */
+        ev.preventDefault(); ev.stopPropagation();
+        story.pauseAt = nowMs();
+        story.ctlHandled = true;
+        downValid = false;
+        storyTogglePaused();
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      downValid = true; moved = false; wasPaused = story.userPaused;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
-      downAt = (window.performance && performance.now) ? performance.now() : Date.now();
-      story.holding = true; storyLabel(); storyPaint();
-    }, { passive: true });
+      downAt = nowMs();
+      story.holding = true; storyStopClock(); storyLabel(); storyPaint();
+    }, { passive: false });
     host.addEventListener("pointermove", function (ev) {
       if (!downValid) return;
       var dx = (ev.clientX || 0) - sx, dy = (ev.clientY || 0) - sy;
       if (dx * dx + dy * dy > 144) moved = true;
     }, { passive: true });
-    function release() {
+    function release(ev) {
       if (!story.active || !downValid) return;
       downValid = false;
-      var now = (window.performance && performance.now) ? performance.now() : Date.now();
-      var dur = now - downAt;
+      var dur = nowMs() - downAt;
       story.holding = false;
-      if (!moved && dur < 280) story.userPaused = !story.userPaused;
+      if (ev && ev.type === "pointercancel") story.userPaused = wasPaused; /* cancelled (scroll/gesture) = keep the previous state */
+      else if (moved) story.userPaused = wasPaused; /* dragged more than 12px = scroll, not a tap */
+      else if (dur < 280) story.userPaused = !story.userPaused; /* short tap = pause/resume toggle */
+      else story.userPaused = true; /* r20.2 long hold = stays paused after release (resume only via 'Paused · tap to resume') */
+      if (storyPausedNow()) storyStopClock(); else storyArmClock();
       storyLabel(); storyPaint();
     }
     host.addEventListener("pointerup", release);
@@ -1342,11 +1399,15 @@ body{letter-spacing:-.005em}
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
-    /* r20: small pause control inside the photo overlay (.r19-story-pause) = pause/resume toggle */
-    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    /* r20.2: pause button (.r19-story-pause) + bottom band (.r19-story-meta) = pause/resume toggle.
+       A click belonging to the pointerdown toggle is ignored (no double toggle); even if iOS retargets click to the card, pointerdown already handled it. */
+    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause, .r19-story-meta") : null;
     if (pb) {
       ev.preventDefault(); ev.stopPropagation();
-      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (story.active && !story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
@@ -1384,6 +1445,7 @@ body{letter-spacing:-.005em}
     /* r19: after the .38s border sweep ring, the story-style progress bar fills for 4.5s, then the next photo (step) appears.
        Tap the photo = pause/resume · hold = paused while pressed. */
     storyStart(function () {
+      if (storyPausedNow()) return; /* r20.2 never move to the next step while paused */
       story.active = false;
       lock = false;
       if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
@@ -1405,7 +1467,7 @@ body{letter-spacing:-.005em}
     if (kpb) {
       ev.preventDefault();
       ev.stopPropagation();
-      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      storyTogglePaused();
       return;
     }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;

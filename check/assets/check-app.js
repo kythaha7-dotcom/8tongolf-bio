@@ -215,7 +215,7 @@
      (QA 전용 ?story=0 이면 기존 r18 .38s 전환 그대로 — verify_invariants 레거시 플로우가 사용) */
   var R19_STORY_MS = 4500;
   try { if (paramOf("story") === "0") R19_STORY_MS = 380; } catch (e) {}
-  var story = { active: false, elapsed: 0, last: 0, raf: 0, userPaused: false, holding: false, token: 0, next: null };
+  var story = { active: false, elapsed: 0, last: 0, raf: 0, timer: 0, pauseAt: 0, ctlHandled: false, userPaused: false, holding: false, token: 0, next: null };
   var fromResult = false;
   var lastCode = "";
   var testMode = "blind"; /* blind | photo | study */
@@ -495,6 +495,22 @@
     return { card: card, wrap: q(".r19-story"), fill: q(".r19-story-fill"), cap: q(".r19-story-cap"), sec: q(".r19-story-sec"), btn: q(".r19-story-pause") };
   }
   function storyPausedNow() { return !!(story.userPaused || story.holding); }
+  /* r20.2 (2026-12-30) — 자동 전환 클럭(raf + 타이머)을 세우고/멈추는 단일 창구.
+     일시정지되면 돌고 있는 프레임(raf)과 완료 타이머(timeout)를 즉시 취소한다. 일시정지 중에는 프레임·타이머 0. */
+  function storyStopClock() {
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    if (story.timer) { clearTimeout(story.timer); story.timer = 0; }
+  }
+  function storyArmClock() {
+    storyStopClock();
+    if (!story.active || storyPausedNow()) return; /* r20.2 일시정지 상태면 클럭 시작 자체를 막는다 */
+    story.last = 0;
+    story.raf = requestAnimationFrame(storyLoop);
+    story.timer = setTimeout(function () { /* r20.2 RAF 가 멈춰도 시간이 되면 한 번만 깨되, 일시정지면 절대 전환하지 않는다 */
+      if (!story.active || storyPausedNow()) return;
+      storyFinish();
+    }, Math.max(0, R19_STORY_MS - story.elapsed) + 120);
+  }
   function storyLabel() {
     var e = storyEls(); if (!e.wrap) return;
     var pz = storyPausedNow();
@@ -518,69 +534,110 @@
     e.wrap.setAttribute("data-p", p.toFixed(3));
   }
   function storyLoop(ts) {
-    if (!story.active) return;
+    if (!story.active || storyPausedNow()) { story.raf = 0; return; } /* r20.2 일시정지 가드: 살아 있는 프레임도 진행·전환 0 */
     var dt = story.last ? Math.min(80, ts - story.last) : 0;
     story.last = ts;
-    if (!storyPausedNow()) story.elapsed += dt;
+    story.elapsed += dt;
     storyPaint();
     if (story.elapsed >= R19_STORY_MS) { storyFinish(); return; }
     story.raf = requestAnimationFrame(storyLoop);
   }
   function storyCancel() {
     var e = storyEls();
-    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false; story.ctlHandled = false;
+    storyStopClock();
     if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
   }
   function storySetPaused(on) {
     if (!story.active) return;
-    story.userPaused = !!on; storyLabel(); storyPaint();
+    if (on) { story.userPaused = true; story.holding = false; storyStopClock(); }
+    else { story.userPaused = false; story.holding = false; storyArmClock(); }
+    storyLabel(); storyPaint();
+  }
+  /* r20.2 — 일시정지 ↔ 계속 단일 토글(버튼·하단 띠·짧은 탭·키보드 공용). 멈출 때는 클럭 취소, 재개 때는 남은 시간으로 재시작 */
+  function storyTogglePaused() {
+    if (!story.active) return;
+    story.userPaused = !story.userPaused;
+    story.holding = false;
+    if (story.userPaused) storyStopClock(); else storyArmClock();
+    storyLabel(); storyPaint();
   }
   function storyStart(next, plane) {
     var e = storyEls();
     if (!(R19_STORY_MS > 1000) || !e.wrap) { story.active = false; setTimeout(next, R19_STORY_MS); return; }
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    storyStopClock();
     story.token++;
-    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.next = next;
+    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.ctlHandled = false; story.next = next;
     e.wrap.hidden = false; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p");
     e.wrap.setAttribute("data-plane", plane === "two" ? "two" : "one"); /* r19: 진행 바 색 = 고른 쪽(원플 #89CADC · 투플 #D4A72C) */
     if (e.fill) e.fill.style.width = "0%";
     storyLabel(); storyPaint();
-    story.raf = requestAnimationFrame(storyLoop);
+    storyArmClock();
   }
   function storyFinish() {
-    if (!story.active) return;
+    if (!story.active || storyPausedNow()) return; /* r20.2 일시정지 중이면 절대 다음 단계로 넘기지 않는다 */
     var next = story.next;
-    story.active = false; story.next = null;
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
+    storyStopClock();
     var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
     if (typeof next === "function") next();
   }
-  /* 선택 후 4.5초 정지 중: 사진(카드) 짧게 탭 = 일시정지 토글 · 길게 누르는 동안 = 일시정지 (떼면 계속) */
+  /* 선택 후 4.5초 정지 중: 사진(카드) 짧게 탭 = 일시정지 ↔ 계속 · 길게 누르면 즉시 정지(손을 떼도 정지 유지 — '다시 눌러 계속'으로만 재개)
+     r20.2 — 일시정지 버튼(.r19-story-pause)·하단 띠(.r19-story-meta)는 pointerdown 에서 바로 토글하고
+     preventDefault + stopPropagation 으로 카드 선택·합성 click·버블링을 차단한다(iOS 터치 포함). */
   (function () {
     var host = $("stepCards");
     if (!host) return;
-    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
+    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0, wasPaused = false;
+    var PAUSE_CTL = ".r19-story-pause, .r19-story-meta";
+    function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+    function pauseCtl(ev) { return ev.target && ev.target.closest ? ev.target.closest(PAUSE_CTL) : null; }
+    /* r20.2 iOS 터치: 버튼·띠 위 touchstart 기본동작(합성 click · 더블탭 확대) 차단 → 같은 탭이 두 번 토글되지 않는다 */
+    host.addEventListener("touchstart", function (ev) {
+      if (!story.active || !pauseCtl(ev)) return;
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+    }, { passive: false });
+    /* r20.2 iOS 폴백: pointerdown 이 컨트롤에 닿지 못한 경우에도 touchend 에서 한 번만 토글 */
+    host.addEventListener("touchend", function (ev) {
+      if (!story.active || story.ctlHandled || !pauseCtl(ev)) return;
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+      story.ctlHandled = true;
+      storyTogglePaused();
+    }, { passive: false });
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle, .r19-story-pause")) { downValid = false; return; }
-      downValid = true; moved = false;
+      story.ctlHandled = false;
+      if (pauseCtl(ev)) { /* r20.2: 작은 일시정지 버튼(.r19-story-pause) + 하단 띠(.r19-story-meta) = 일시정지/계속 */
+        ev.preventDefault(); ev.stopPropagation();
+        story.pauseAt = nowMs();
+        story.ctlHandled = true;
+        downValid = false;
+        storyTogglePaused();
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      downValid = true; moved = false; wasPaused = story.userPaused;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
-      downAt = (window.performance && performance.now) ? performance.now() : Date.now();
-      story.holding = true; storyLabel(); storyPaint();
-    }, { passive: true });
+      downAt = nowMs();
+      story.holding = true; storyStopClock(); storyLabel(); storyPaint();
+    }, { passive: false });
     host.addEventListener("pointermove", function (ev) {
       if (!downValid) return;
       var dx = (ev.clientX || 0) - sx, dy = (ev.clientY || 0) - sy;
       if (dx * dx + dy * dy > 144) moved = true; /* 12px 이상 끌면 스크롤로 보고 탭에서 제외 */
     }, { passive: true });
-    function release() {
+    function release(ev) {
       if (!story.active || !downValid) return;
       downValid = false;
-      var now = (window.performance && performance.now) ? performance.now() : Date.now();
-      var dur = now - downAt;
+      var dur = nowMs() - downAt;
       story.holding = false;
-      if (!moved && dur < 280) story.userPaused = !story.userPaused; /* 짧게 탭 = 일시정지 토글 · 길게 누름은 떼면 계속 */
+      if (ev && ev.type === "pointercancel") story.userPaused = wasPaused; /* 취소(스크롤·제스처) = 누르기 전 상태 유지 */
+      else if (moved) story.userPaused = wasPaused; /* 12px 이상 끄는 스크롤 = 탭 아님 */
+      else if (dur < 280) story.userPaused = !story.userPaused; /* 짧게 탭 = 일시정지 ↔ 계속 토글 */
+      else story.userPaused = true; /* r20.2 길게 누름 = 손을 떼도 일시정지 유지 ('다시 눌러 계속'으로만 재개) */
+      if (storyPausedNow()) storyStopClock(); else storyArmClock();
       storyLabel(); storyPaint();
     }
     host.addEventListener("pointerup", release);
@@ -591,11 +648,15 @@
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
-    /* r20: 사진 안쪽 오버레이의 작은 일시정지 버튼(.r19-story-pause) = 일시정지/계속 토글 */
-    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    /* r20.2: 일시정지 버튼(.r19-story-pause)·하단 띠(.r19-story-meta) = 일시정지/계속 토글.
+       pointerdown 에서 이미 토글한 같은 탭의 click 은 무시(중복 토글 0) · iOS 가 click 타깃을 카드로 돌려도 pointerdown 이 먼저 받는다. */
+    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause, .r19-story-meta") : null;
     if (pb) {
       ev.preventDefault(); ev.stopPropagation();
-      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (story.active && !story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
@@ -633,6 +694,7 @@
     /* r19: 선택 카드 테두리 스윕(.38s) 뒤 스토리식 진행 바가 4.5초 동안 차오른 다음 다음 사진(단계)으로 넘어간다.
        진행 중 사진을 짧게 탭하면 일시정지/계속, 길게 누르면 누르는 동안 정지. */
     storyStart(function () {
+      if (storyPausedNow()) return; /* r20.2 일시정지 중이면 다음 단계로 넘기지 않는다 */
       story.active = false;
       lock = false;
       if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
@@ -654,7 +716,7 @@
     if (kpb) {
       ev.preventDefault();
       ev.stopPropagation();
-      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      storyTogglePaused();
       return;
     }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;

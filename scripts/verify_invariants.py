@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r20" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r20")
-    check("check-app.css?v=20261230r20" in ko and "check-app.css?v=20261230r20" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r20 (ko/en)")
-    check("check-app-tail.js?v=20261230r20" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261230r20")
+    check("check-app.js?v=20261230r202" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r202 (r20.2)")
+    check("check-app.css?v=20261230r202" in ko and "check-app.css?v=20261230r202" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r202 (r20.2 · ko/en)")
+    check("check-app-tail.js?v=20261230r202" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261230r202 (r20.2)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -552,6 +552,24 @@ def static_checks(root: Path):
         chat_seg = html[i_chat:i_chat + 700] if i_chat >= 0 else ""
         check(i_chat >= 0 and 'stroke="#89CADC"' in chat_seg and chat_txt in chat_seg and "#DFB454" not in chat_seg,
               f"{name} 1:1 상담 버튼 아이콘 스카이 #89CADC · 문구 유지('{chat_txt}')")
+    # 15) r20.2 (2026-12-30) — 스토리 일시정지 긴급 수리: 일시정지 중에는 어떤 경로로도 다음 단계로 넘어가지 않는다
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("function storyStopClock()" in js and "function storyArmClock()" in js and "function storyTogglePaused()" in js,
+              f"{name} r20.2 일시정지 클럭 단일 창구(storyStopClock · storyArmClock · storyTogglePaused)")
+        check("if (!story.active || storyPausedNow()) return;" in js and "if (!story.active || storyPausedNow()) { story.raf = 0; return; }" in js,
+              f"{name} r20.2 storyFinish·storyLoop·storyArmClock 전부 storyPausedNow 가드")
+        check('PAUSE_CTL = ".r19-story-pause, .r19-story-meta"' in js and 'closest(".r19-story-pause, .r19-story-meta")' in js
+              and 'host.addEventListener("touchstart"' in js and 'host.addEventListener("touchend"' in js,
+              f"{name} r20.2 일시정지 버튼·하단 띠 pointerdown 토글 + touchstart/touchend 폴백 + preventDefault·stopPropagation")
+        check("else story.userPaused = true;" in js and "storyStopClock(); else storyArmClock();" in js,
+              f"{name} r20.2 길게 눌러도 손을 떼면 일시정지 유지 · 일시정지 동안 클럭(raf·timer) 취소")
+        check("if (storyPausedNow()) return; /* r20.2" in js, f"{name} r20.2 다음 단계 콜백에도 일시정지 가드")
+    css_r202 = css_txt[css_txt.find("r20.2 (2026-12-30)"):] if "r20.2 (2026-12-30)" in css_txt else ""
+    check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
+          and "#stepCards .card .r19-story-pause::after{" in css_r202,
+          "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
+    check(ko.count("?v=20261230r202") == 3 and en.count("?v=20261230r202") == 1,
+          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r202")
 
 
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -1315,7 +1333,7 @@ def browser_checks(root: Path, base=None):
             check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-            # B) 2번(투플) 선택 → 골드 #D4A72C · 사진 짧게 탭 = 일시정지(진행 멈춤) · 길게 누름 = 누르는 동안 정지 · 버튼 = 재개
+            # B) 2번(투플) 선택 → 골드 #D4A72C · 사진 짧게 탭 = 일시정지(진행 멈춤) · 길게 누름(r20.2 = 손을 떼도 정지 유지) · 버튼 = 재개
             c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
             c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
             pg = c.new_page(); errs = []
@@ -1341,7 +1359,7 @@ def browser_checks(root: Path, base=None):
             sp3 = r19_last(pg)
             check(sp3["paused"] is False and (sp3["p"] or 0) > (sp2["p"] or 0) + 0.02,
                   f"{tagr} 사진 안 '▶' 버튼으로 재개 → 진행률 다시 증가", f"{sp2.get('p')} -> {sp3.get('p')}")
-            # 길게 누름(hold) = 누르는 동안만 정지, 떼면 계속
+            # r20.2 — 길게 누름(hold) = 누르는 동안 정지 + 손을 떼도 일시정지 유지 ('다시 눌러 계속'으로만 재개)
             box = pg.evaluate("() => { const r = document.querySelector('#stepCards .card.chosen').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }")
             pg.mouse.move(box["x"], box["y"])
             pg.mouse.down()
@@ -1350,17 +1368,55 @@ def browser_checks(root: Path, base=None):
             pg.wait_for_timeout(400)
             sh2 = r19_last(pg)
             pg.mouse.up()
-            pg.wait_for_timeout(250)
+            pg.wait_for_timeout(260)
             sh3 = r19_last(pg)
             check(sh1["paused"] is True and abs((sh2["p"] or 0) - (sh1["p"] or 0)) <= 0.02,
                   f"{tagr} 사진을 길게 누르는(hold) 동안 정지", f"{sh1.get('p')} -> {sh2.get('p')} paused={sh1.get('paused')}")
-            check(sh3["paused"] is False and (sh3["p"] or 0) > (sh2["p"] or 0) + 0.01,
-                  f"{tagr} 손을 떼면 다시 진행(hold 해제)", f"{sh2.get('p')} -> {sh3.get('p')}")
+            check(sh3["paused"] is True and abs((sh3["p"] or 0) - (sh2["p"] or 0)) <= 0.02,
+                  f"{tagr} r20.2 길게 누른 뒤 손을 떼도 일시정지 유지(진행률 고정)", f"{sh2.get('p')} -> {sh3.get('p')} paused={sh3.get('paused')}")
+            pg.click("#stepCards .card.chosen .r19-story-pause")   # '▶' 다시 눌러 계속 = 재개
+            pg.wait_for_timeout(450)
+            sh4 = r19_last(pg)
+            check(sh4["paused"] is False and (sh4["p"] or 0) > (sh3["p"] or 0) + 0.01,
+                  f"{tagr} r20.2 '▶' 버튼으로 재개 → 진행률 다시 증가", f"{sh3.get('p')} -> {sh4.get('p')}")
             pg.wait_for_function("() => window.__r19.tChange !== null", timeout=9000)
             tB = pg.evaluate("() => window.__r19.tChange")
             check(5600 <= tB <= 9000,
                   f"{tagr} 일시정지·누름 시간만큼 늦춰져 다음 단계 전환(4.5초 + 멈춘 시간)", f"t={tB}ms")
             check(len(errs) == 0, f"{tagr}(일시정지) 콘솔/페이지 에러 0", str(errs[:2]))
+            c.close()
+
+            # C) r20.2 — 7.0초 일시정지 실측: 카드 선택 → 일시정지 버튼 터치 탭 → 7.0초 대기(4.5초 상한 초과) → STEP 불변 → '다시 눌러 계속' 터치 → 남은 시간으로 재개 후 정상 전환
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            r19_open(pg, path)
+            pg.evaluate(R19_TRACK_JS)
+            pg.tap('#stepCards .card[data-plane="one"]')
+            pg.wait_for_timeout(700)
+            bb = pg.evaluate("""() => { const b = document.querySelector('#stepCards .card.chosen .r19-story-pause').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }""")
+            pg.touchscreen.tap(bb["x"], bb["y"])
+            pg.wait_for_timeout(300)
+            p0 = r19_last(pg)
+            check(p0["paused"] is True and p0["cap"] == hint_pause and p0["btn"] == "▶",
+                  f"{tagr} r20.2 터치로 일시정지 버튼 탭 → 일시정지 상태('{hint_pause}' · ▶)", str((p0.get("paused"), p0.get("cap"), p0.get("btn"))))
+            check(p0["step"] == "01", f"{tagr} r20.2 일시정지 직후 STEP 01 유지", str(p0.get("step")))
+            pg.wait_for_timeout(7000)   # 4.5초 상한을 넘어 7.0초 대기
+            p1 = r19_last(pg)
+            check(p1["step"] == "01" and p1["paused"] is True and abs((p1["p"] or 0) - (p0["p"] or 0)) <= 0.02,
+                  f"{tagr} r20.2 일시정지 7.0초 경과 — STEP 번호 불변 · 진행률 고정", f"{p0.get('p')} -> {p1.get('p')} step={p1.get('step')}")
+            mb = pg.evaluate("""() => { const b = document.querySelector('#stepCards .card.chosen .r19-story-cap').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }""")
+            pg.touchscreen.tap(mb["x"], mb["y"])
+            pg.wait_for_timeout(500)
+            p2 = r19_last(pg)
+            check(p2["paused"] is False and p2["step"] == "01" and (p2["p"] or 0) > (p1["p"] or 0) + 0.02,
+                  f"{tagr} r20.2 '다시 눌러 계속' 터치 → 남은 시간으로 재개(즉시 전환 0)", f"{p1.get('p')} -> {p2.get('p')} step={p2.get('step')}")
+            pg.wait_for_function("() => document.getElementById('stepNo').textContent !== '01'", timeout=7000)
+            p3 = r19_last(pg)
+            check(p3["step"] == "02",
+                  f"{tagr} r20.2 재개 뒤 남은 시간이 차면 정상적으로 다음 STEP 02 로 전환", str(p3.get("step")))
+            check(len(errs) == 0, f"{tagr}(r20.2 일시정지 7초) 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
         # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----
