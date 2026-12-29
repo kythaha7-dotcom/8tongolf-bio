@@ -729,16 +729,19 @@ def browser_checks(root: Path, base=None):
                 pass
 
         def goto_check(pg, url, need="#startBtn", tries=3):
-            """r19.3 — 라이브 간헐 실패(빈 응답·로드 지연 등) 대비: 페이지 열기(+필요 요소 확인)를 최대 3회 재시도"""
+            """r19.3 — 라이브 간헐 실패(빈 응답·로드 지연 등) 대비: 페이지 열기(+필요 요소 확인)를 최대 3회 재시도.
+            Cloudflare 429/403(과호출 제한) 이면 잠시 쉬었다 다시 (r19.4)."""
             for _k in range(tries):
+                st = None
                 try:
-                    pg.goto(url, wait_until="load", timeout=60000)
-                    if need is None or pg.query_selector(need):
+                    _r = pg.goto(url, wait_until="load", timeout=60000)
+                    st = getattr(_r, "status", None) if _r is not None else None
+                    if (st is None or st < 400) and (need is None or pg.query_selector(need)):
                         return True
                 except Exception:
                     pass
                 try:
-                    pg.wait_for_timeout(1200)
+                    pg.wait_for_timeout(12000 if st in (403, 429) else 1200)
                 except Exception:
                     pass
             return False
