@@ -3104,3 +3104,21 @@ html.dark .r9-cta .r9-chat{background:#0E1114;border-color:#44505C;color:#F1EEE6
 #resultPhotoModal.r11-clean .rp-modal-img{width:auto;max-width:100%;max-height:calc((100vh - 240px) / 2);max-height:calc((100dvh - 240px) / 2);margin:7px auto 0;object-fit:contain}
 #resultPhotoModal.r11-clean.r11-single .rp-modal-img{max-height:calc(100vh - 240px);max-height:calc(100dvh - 240px)}
 #resultPhotoModal.r11-clean .rp-modal-top{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:4px}
+
+/* ══ r15 (2026-12-29) — [불변 고정값 · scripts/verify_invariants.py 가 강제] ══
+   ① 상단 헤더 2중 선: 위 노랑 #D4A72C 2px + 아래 빨강 #8F1216 4px (총 6px)
+      = 하단 푸터 위 2중 선(위 빨강 #8F1216 4px + 아래 노랑 #D4A72C 2px)의 거울 대칭 · 같은 두께·같은 헥스
+      (.ribbon 이 .mast 바닥을 덮어 선이 사라지던 문제 수정 → .mast::after 로 6px 전용 띠를 확보, padding-bottom 으로 내용과 분리) */
+.mast{position:relative !important;padding-bottom:6px !important;background-image:none !important}
+.mast::after{content:"";display:block !important;position:absolute !important;left:0;right:0;bottom:0;height:6px !important;background-image:linear-gradient(to bottom,#D4A72C 0 2px,#8F1216 2px 6px) !important;background-repeat:no-repeat !important;background-size:100% 6px !important;background-position:top !important;pointer-events:none !important;z-index:6}
+/* ② 헤더 우측 EN(/check/) · KO(/check/en/) 알약 — 390px 폭에서도 로고·다시하기·1:1 레슨·EN/KO 한 줄 유지 (줄바꿈·겹침 0) */
+@media (max-width:420px){
+  .ribbon{gap:3px !important;padding:0 8px !important}
+  .ribbon .rb1 .rb-wm{height:15px !important}
+  .ribbon .rb-redo{min-height:28px !important;padding:0 6px !important;font-size:10px !important;margin-left:2px !important;gap:2px}
+  .ribbon .rb-lesson{min-height:28px !important;padding:0 7px !important;font-size:10.5px !important}
+  .ribbon .rb-lesson .lq-dot{width:4px;height:4px;margin-right:3px}
+  .ribbon .ribbon-lang{min-width:34px !important;min-height:28px !important;padding:0 8px !important;font-size:10.5px !important;letter-spacing:.06em !important}
+}
+/* r15 — EN/KO 알약은 1:1 레슨 버튼 바로 오른쪽 끝에 붙인다(둘 다 margin-left:auto 면 레슨 버튼이 가운데로 밀림) */
+.mast .ribbon .ribbon-lang{margin-left:0 !important}
