@@ -721,6 +721,13 @@ def browser_checks(root: Path, base=None):
                 c.add_init_script(init)
             return c
 
+        def boot_wait(pg, timeout=30000):
+            """r19.1 — 라이브 간헐 로드 지연 대비: 앱 부트 완료(window.__bootDone)까지 기다린다 (정적 #startBtn 이 JS 바인딩 전에 눌리는 것 방지)"""
+            try:
+                pg.wait_for_function("() => window.__bootDone === true", timeout=timeout)
+            except Exception:
+                pass
+
         for key, path in (("check", "/check/"), ("en", "/check/en/"), ("home", "/")):
             # ---- mobile 390x844 ----
             c = ctx_new(UA_IPHONE, 390, 844, True)
@@ -792,6 +799,7 @@ def browser_checks(root: Path, base=None):
 
         def flow(pg, pattern="111112", path="/check/"):
             pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+            boot_wait(pg)
             pg.wait_for_timeout(1200)
             pg.click("#startBtn", timeout=15000)
             pg.wait_for_timeout(500)
@@ -833,6 +841,7 @@ def browser_checks(root: Path, base=None):
         # ---- r17: 결과 이펙트 실측 (혼합 번개 · 순수 축하/도장 · 다시 재생 · reduced-motion) ----
         def effect_flow(pg, pattern, path, reduced=False):
             pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+            boot_wait(pg)
             pg.wait_for_timeout(1000)
             pg.click("#startBtn", timeout=15000)
             pg.wait_for_timeout(500)
@@ -1081,6 +1090,7 @@ def browser_checks(root: Path, base=None):
                     pg.wait_for_timeout(1500)
                     pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                     pg.wait_for_selector("#startBtn", timeout=20000)
+                boot_wait(pg)
                 pg.wait_for_timeout(1100)
                 pg.click("#startBtn", timeout=15000)
                 pg.wait_for_timeout(600)
@@ -1136,8 +1146,14 @@ def browser_checks(root: Path, base=None):
                 pg.wait_for_timeout(1500)
                 pg.goto(base + path + query, wait_until="load", timeout=60000)
                 pg.wait_for_selector("#startBtn", timeout=20000)
+            boot_wait(pg)
             pg.wait_for_timeout(1100)
             pg.click("#startBtn", timeout=15000)
+            try:
+                pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=6000)
+            except Exception:
+                pg.click("#startBtn", timeout=15000)
+                pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=12000)
             pg.wait_for_timeout(600)
 
         def r19_last(pg):
@@ -1256,6 +1272,7 @@ def browser_checks(root: Path, base=None):
                 pg.wait_for_timeout(1500)
                 pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                 pg.wait_for_selector("#startBtn", timeout=20000)
+            boot_wait(pg)
             pg.wait_for_timeout(1000)
             intro = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
               const sels = ['.credit-line', '.mg-badge', '.mode-note', '.start-sub', '.fig-cap', '.mode-opt .mo-t', '.mode-opt .mo-s'];
