@@ -982,6 +982,12 @@ def browser_checks(root: Path, base=None):
                 errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+                try:
+                    pg.wait_for_selector("#startBtn", timeout=8000)
+                except Exception:
+                    pg.wait_for_timeout(1500)
+                    pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+                    pg.wait_for_selector("#startBtn", timeout=20000)
                 pg.wait_for_timeout(1100)
                 pg.click("#startBtn", timeout=15000)
                 pg.wait_for_timeout(600)
