@@ -3312,3 +3312,101 @@ html.dark .r9-cta .r17-btn.r17-pdf{background:#0E1114;border-color:#44505C;color
   html.large-text .mode-note,html.large-text .start-sub,html.large-text .fig-cap{font-size:16px !important;}
   html.large-text .mode-opt .mo-s{font-size:15px !important;}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   r20 (2026-12-30) — 스토리식 진행 바를 선택한 카드 사진(.card-shot) 안쪽 오버레이로 통합
+   - 별도 흰 박스(#r19Story) 삭제 → 카드 아래 여백 0px (카드~이전 단계 안내 사이 컴팩트)
+   - 사진 안쪽 상단: 5px 진행 게이지(반투명 검정 트랙 위 원플 #89CADC · 투플 #D4A72C) · 우상단 돋보기와 겹침 0
+   - 사진 안쪽 하단: 반투명 그라데이션 띠 — "3.2초 · 사진을 잠시 눌러 멈춤" + 작은 일시정지 버튼(⏸)
+   - 일시정지 중: "일시정지됨 · 다시 눌러 계속" (EN: "Paused · tap to resume")
+   - 1번/2번 배지(.shot-tag)는 선택 카드에서 띠 위로 올려 겹침 0 · 사진(<img>) 위치·크기·모션 0px 불변
+   ══════════════════════════════════════════════════════════════════ */
+#stepCards .card .r19-story{position:absolute !important; inset:0 !important; display:block !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; pointer-events:none !important; z-index:3 !important; overflow:hidden;}
+#stepCards .card .r19-story[hidden]{display:none !important;}
+#stepCards .card .r19-story-track{position:absolute; top:8px; left:8px; right:60px; height:5px; border-radius:3px; background:rgba(14,16,19,.58); box-shadow:0 0 0 1px rgba(254,253,225,.36); overflow:hidden;}
+#stepCards .card .r19-story-fill{display:block; height:100%; width:0%; border-radius:3px; background:#89CADC;}
+#stepCards .card.two .r19-story-fill,#stepCards .card .r19-story[data-plane="two"] .r19-story-fill{background:#D4A72C;}
+#stepCards .card .r19-story-meta{position:absolute; left:0; right:0; bottom:0; margin:0; display:flex; align-items:center; justify-content:flex-end; gap:3px; padding:16px 4px 4px; background:linear-gradient(to top, rgba(14,16,19,.92) 0%, rgba(14,16,19,.74) 55%, rgba(14,16,19,0) 100%);}
+#stepCards .card .r19-story-cap{flex:1 1 auto; min-width:0; display:block; font-size:clamp(10px,2.9vw,13px); font-weight:800; line-height:1.2; letter-spacing:-.035em; color:#FEFDE1; text-shadow:0 1px 2px rgba(14,16,19,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums;}
+html[lang="en"] #stepCards .card .r19-story-cap{font-size:clamp(8.6px,2.4vw,13px); letter-spacing:-.04em;}
+#stepCards .card .r19-story-pause{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; min-height:0 !important; padding:0 !important; border-radius:50%; background:rgba(254,253,225,.94); border:1px solid rgba(14,16,19,.5); color:#14171A; font-size:10.5px; font-weight:900; line-height:1; pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+#stepCards .card .r19-story-pause:active{transform:scale(.94);}
+#stepCards .card .r19-story.is-paused .r19-story-fill{opacity:.45;}
+#stepCards .card .r19-story.is-paused .r19-story-pause{background:#D4A72C; color:#14171A;}
+/* 선택 카드: 1번/2번 배지(.shot-tag)를 하단 띄 위로 올려 겹침 0 */
+#stepCards .card.chosen .shot-tag{bottom:47px !important;}
+@media (min-width:960px){
+  #stepCards .card .r19-story-track{top:10px; left:10px; right:66px; height:6px; border-radius:3px;}
+  #stepCards .card .r19-story-meta{padding:20px 8px 6px; gap:6px;}
+  #stepCards .card .r19-story-cap,html[lang="en"] #stepCards .card .r19-story-cap{font-size:clamp(12px,.95vw,16px);}
+  #stepCards .card .r19-story-pause{width:30px; height:30px; font-size:13px;}
+  #stepCards .card.chosen .shot-tag{bottom:52px !important;}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   r20 (2026-12-30) — 결과 화면 정돈 2건 (프로님 IMG_7171 피드백)
+   ① 맨 아래 중복 빨간 고정 바(#uxmThumbCta · 결과 사진 2장 저장) 삭제 → 화면 하단 겹침·중복 버튼 0
+   ② 저장 영역(#r17SaveArea) 시각 완성도: 01/02 미리보기 썸네일 카드 정렬·그림자·라벨 정돈,
+      주 버튼(버건디 그라디언트 + SVG 다운로드 아이콘) / 보조 버튼(매트 차콜 #1C2026 + 실버 테두리 + SVG 문서 아이콘) /
+      1:1 상담 버튼(#0E1013 + #89CADC 포인트) — 확정 팔레트(#0E1013·#89CADC·#D4A72C·#8F1216·#FEFDE1)만 사용
+   ══════════════════════════════════════════════════════════════════ */
+.uxm-thumb-cta{display:none !important;}
+@media (max-width:959.98px){
+  body.on-result:not(.viewing-friend) #screen-result{padding-bottom:0 !important;}
+  .r9-cta.r17-savebox{padding:12px 12px 13px;border:1px solid rgba(20,23,26,.10);border-radius:14px;background:#FFFFFF;box-shadow:0 10px 26px rgba(20,23,26,.08);}
+  .r9-cta .r17-previews{gap:10px;margin:0 0 11px;align-items:start;}
+  .r9-cta .r17-pv{display:flex;flex-direction:column;min-width:0;}
+  .r9-cta .r17-pv-img{border:1px solid rgba(212,167,44,.9);border-radius:12px;background:#F1EEE6;box-shadow:0 5px 14px rgba(20,23,26,.13),0 1px 2px rgba(20,23,26,.08);}
+  .r9-cta .r17-pv-ph{border:1px dashed #C9C1B0;border-radius:12px;}
+  .r9-cta .r17-pv-cap{margin-top:6px;display:flex;align-items:baseline;justify-content:center;gap:5px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:#14171A;text-align:center;line-height:1.2;}
+  .r9-cta .r17-pv-cap b{font-family:var(--disp);font-style:normal;font-weight:900;font-size:13.5px;letter-spacing:.02em;color:#8F1216;margin-right:0;}
+  .r9-cta .r17-btns{gap:9px;align-items:stretch;}
+  .r9-cta .r17-btn{gap:7px;min-height:54px;padding:8px 8px;border-radius:12px;font-size:clamp(13px,3.7vw,15.5px);font-weight:900;letter-spacing:-.03em;}
+  .r9-cta .r17-ico{flex:0 0 auto;display:block;width:19px;height:19px;}
+  .r9-cta .r17-btn.r17-photo{background:linear-gradient(180deg,#9E171C 0%,#8F1216 52%,#7A0E12 100%);border:1px solid #6A0A0E;color:#FFFFFF;box-shadow:0 2px 0 #56070A,0 8px 18px rgba(143,18,22,.24);}
+  .r9-cta .r17-btn.r17-photo .r17-ico{color:#FEFDE1;}
+  .r9-cta .r17-btn.r17-pdf{background:linear-gradient(180deg,#242931 0%,#1C2026 100%);border:1px solid rgba(254,253,225,.22);color:#FEFDE1;box-shadow:0 2px 0 rgba(14,16,19,.85),0 8px 18px rgba(20,23,26,.16);}
+  .r9-cta .r17-btn.r17-pdf .r17-ico{color:#89CADC;}
+  .r9-cta .r17-btn.r17-photo:active,.r9-cta .r17-btn.r17-pdf:active{transform:translateY(2px);}
+  .r9-cta .r9-btn.r9-chat{background:#0E1013;border:1px solid rgba(137,202,220,.55);color:#FEFDE1;box-shadow:0 2px 0 rgba(8,10,12,.85),0 6px 14px rgba(20,23,26,.16);}
+  .r9-cta .r9-btn.r9-chat .r9-ico{color:#89CADC;}
+  html[lang="en"] .r9-cta .r17-btn{font-size:clamp(12px,3.35vw,14.5px);letter-spacing:-.035em;}
+}
+html.dark .r9-cta .r17-btn.r17-pdf{background:linear-gradient(180deg,#242931 0%,#1C2026 100%);border-color:rgba(254,253,225,.22);color:#FEFDE1;}
+
+/* ══════════════════════════════════════════════════════════════════
+   r20 (2026-12-30) — 인트로 One plane vs Two plane 비교 사진 프레임 = 선택 창(IMG_7176) 정본 규격
+   · 가운데 세로선 0: 탭 경계 inset box-shadow 제거 · 두 탭 색면이 바로 맞닿음(중앙 구분선 없음)
+   · 바깥 둘레만 스카이 #89CADC(좌 50%) / 골드 #D4A72C(우 50%) 분할 테두리 2.5px · 둥근 모서리 14px
+   · 상단 바: [1번] [원형 마크] One plane / [2번] [원형 마크] Two plane — 선택 카드(.card-top)와 동일 디자인 시스템
+   ══════════════════════════════════════════════════════════════════ */
+#screen-intro .hero-fig{position:relative;border:2.5px solid transparent;border-radius:14px;background:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#89CADC 0 50%,#D4A72C 50% 100%) border-box;box-shadow:0 8px 20px rgba(20,23,26,.10),0 1px 2px rgba(20,23,26,.08);overflow:hidden;}
+#screen-intro .fig-tabs{display:flex;height:38px;border:0;box-shadow:none;overflow:visible;}
+#screen-intro .fig-tab{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start !important;gap:7px;padding:0 10px;font-size:15px;font-weight:600;letter-spacing:-.02em;line-height:1;color:#14171A;min-width:0;border:0;box-shadow:none !important;}
+#screen-intro .fig-tab.one{background:linear-gradient(180deg,#A5D7E6 0%,#89CADC 58%,#7CC0D4 100%) !important;color:#14171A !important;}
+#screen-intro .fig-tab.two{background:linear-gradient(180deg,#FFFEF4 0%,#FEFDE1 58%,#F7F1CA 100%) !important;color:#14171A !important;box-shadow:none !important;}
+#screen-intro .fig-tab b{font-weight:900;}
+#screen-intro .fig-tab .ft-key{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:30px;padding:0 7px;border-radius:3px;background:#14171A;color:#FEFDE1;font-size:12px;font-weight:900;letter-spacing:-.01em;line-height:1;}
+#screen-intro .fig-tab .mark{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:block;}
+#screen-intro .fig-tab .ft-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#screen-intro .fig-shot{position:relative;border:0 !important;border-top:1px solid rgba(20,23,26,.38) !important;border-radius:0 !important;box-shadow:none !important;background:#FFFFFF !important;overflow:hidden;}
+#screen-intro .fig-shot img{display:block;width:100%;height:auto;}
+#screen-intro .fig-cap{margin:0;padding:9px 12px 12px;background:#FFFFFF;}
+html.dark #screen-intro .hero-fig{background:linear-gradient(#15181C,#15181C) padding-box,linear-gradient(90deg,#89CADC 0 50%,#D4A72C 50% 100%) border-box;}
+html.dark #screen-intro .fig-cap,html.dark #screen-intro .fig-shot{background:#15181C !important;}
+@media (max-width:959.98px){
+  #screen-intro .fig-tab{font-size:15px !important;}
+  #screen-intro .fig-tab .mark{width:24px;height:24px;}
+}
+@media (min-width:960px){
+  #screen-intro .hero-fig{border-width:2px;}
+  #screen-intro .fig-tabs{height:clamp(28px,3.4dvh,42px);}
+  #screen-intro .fig-tab{font-size:clamp(15px,.98vw,19px);gap:clamp(7px,.55vw,11px);padding:0 clamp(9px,.8vw,16px);}
+  #screen-intro .fig-tab .ft-key{height:clamp(20px,1.5vw,28px);min-width:clamp(30px,2vw,42px);font-size:clamp(12px,.84vw,16px);padding:0 clamp(7px,.5vw,10px);}
+  #screen-intro .fig-tab .mark{width:clamp(22px,1.5vw,30px);height:clamp(22px,1.5vw,30px);}
+  #screen-intro .fig-cap{padding:3px 2px 4px;}
+}
+
+/* r20 fix — 사진 안쪽 띠(어두운 배경)에서 초 숫자·단위·문구 색 통일: 기존 r19 흰 박스용 #14171A 색을 상속(#FEFDE1)으로 덮음 · 일시정지 시 골드 #D4A72C */
+#stepCards .card .r19-story-sec,#stepCards .card .r19-story-unit,#stepCards .card .r19-story-rest{color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;}
+#stepCards .card .r19-story.is-paused .r19-story-cap,#stepCards .card .r19-story.is-paused .r19-story-sec{color:#D4A72C;}

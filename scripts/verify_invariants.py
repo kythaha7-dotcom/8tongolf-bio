@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261229r19" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261229r19")
-    check("check-app.css?v=20261229r19" in ko and "check-app.css?v=20261229r19" in en,
-          "check-app.css 캐시 버스터 = ?v=20261229r19 (ko/en)")
-    check("check-app-tail.js?v=20261229r19" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261229r19")
+    check("check-app.js?v=20261230r20" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r20")
+    check("check-app.css?v=20261230r20" in ko and "check-app.css?v=20261230r20" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r20 (ko/en)")
+    check("check-app-tail.js?v=20261230r20" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261230r20")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -285,19 +285,23 @@ def static_checks(root: Path):
 
     # 10) r17 — 저장 영역 분리 (결과 사진 미리보기 썸네일 2장 + 📸 결과 사진 저장 / 📄 4쪽 PDF 저장) · 통합 버튼 완전 제거
     for name, html, photo_lab, pdf_lab, combined in (
-        ("/check/", ko, "📸 결과 사진 저장", "📄 4쪽 PDF 저장", "무료 4쪽 PDF"),
-        ("/check/en/", en, "📸 Save Result Photos", "📄 Save 4-Page PDF", "Free 4-Page Guide"),
+        ("/check/", ko, "결과 사진 저장", "4쪽 PDF 저장", "무료 4쪽 PDF"),
+        ("/check/en/", en, "Save Result Photos", "Save 4-Page PDF", "Free 4-Page Guide"),
     ):
-        check('id="r17SaveArea"' in html and 'id="r17SavePhotosBtn"' in html and photo_lab in html,
-              f"{name} 결과 사진 저장 버튼 = '{photo_lab}' (#r17SavePhotosBtn)")
-        check('id="r17SavePdfBtn"' in html and pdf_lab in html,
-              f"{name} 4쪽 PDF 저장 버튼 = '{pdf_lab}' (#r17SavePdfBtn)")
+        mbtn = re.search(r'<button[^>]*id="r17SavePhotosBtn"[^>]*>.*?</button>', html, re.S)
+        mpdf = re.search(r'<a[^>]*id="r17SavePdfBtn"[^>]*>.*?</a>', html, re.S)
+        check('id="r17SaveArea"' in html and mbtn is not None and '<svg class="r17-ico"' in mbtn.group(0)
+              and ('<span class="r17-k">' + photo_lab + '</span>') in mbtn.group(0) and "📸" not in mbtn.group(0),
+              f"{name} 결과 사진 저장 버튼 = '{photo_lab}' + SVG 아이콘 (#r17SavePhotosBtn · 기본 이모지 📸 0)")
+        check('id="r17SavePdfBtn"' in html and mpdf is not None and '<svg class="r17-ico"' in mpdf.group(0)
+              and ('<span class="r17-k">' + pdf_lab + '</span>') in mpdf.group(0) and "📄" not in mpdf.group(0),
+              f"{name} 4쪽 PDF 저장 버튼 = '{pdf_lab}' + SVG 아이콘 (#r17SavePdfBtn · 기본 이모지 📄 0)")
         check('id="r17Thumb1"' in html and 'id="r17Thumb2"' in html and 'id="r17Previews"' in html,
               f"{name} 저장 영역 결과 사진 미리보기 썸네일 2장 (#r17Thumb1 · #r17Thumb2)")
         check('id="r9PdfBtn"' not in html and combined not in html,
               f"{name} 기존 통합 버튼(#r9PdfBtn · '{combined}') 완전 제거")
-        check('id="uxmCtaSave"' in html and "📸" in html,
-              f"{name} 하단 고정 바 = 📸 결과 사진 저장 아이콘 · #uxmCtaSave")
+        check('id="uxmCtaSave"' not in html and 'uxmThumbCta' not in html,
+              f"{name} 하단 중복 고정 바(#uxmThumbCta · #uxmCtaSave) 0건 — r20 삭제")
     check("무료 4쪽 PDF" not in js_ko and "savePdfAndPhotos" not in js_ko and "deliverPdfAndPhotos" not in js_ko,
           "check-app.js 통합 저장 함수(savePdfAndPhotos/deliverPdfAndPhotos) 완전 제거")
     check("Free 4-Page Guide" not in en and "savePdfAndPhotos" not in en and "deliverPdfAndPhotos" not in en,
@@ -308,8 +312,9 @@ def static_checks(root: Path):
           "/check/en/ 인라인 JS r17 저장 버튼·썸네일 바인딩/동기화 존재")
     # 10-1) iOS/모바일 안전 저장: 공유 시트(사진 PNG) 전용 · <a download> 는 데스크톱만 · 실패/취소/미지원은 깔끔한 미리보기 모달
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
-        check("IN_APP || IS_MOBILE_SHARE" in js and "openResultPhotoModal(url1, d, \"both\", url2, { clean: true })" in js,
-              f"{name} 모바일·인앱 사진 저장 → 공유 시트 전용 + 실패·취소·미지원 시 깔끔한 미리보기 모달")
+        check("IN_APP || IS_MOBILE_SHARE" in js and "resultPhotoShareFail(url1, d, \"both\", url2)" in js
+              and "openResultPhotoModal(url1, d, which, url2 || null, { clean: true });" in js,
+              f"{name} 모바일·인앱 사진 저장 → 공유 시트 전용 + 실패·취소·미지원 시 r20 착지(갤럭시 모달+Blob/아이폰 깔끔 모달)")
         check("dataUrlToPngFile(url1, RESULT_PHOTO_NAME)" in js and "dataUrlToPngFile(url2, RESULT_PHOTO_NAME2)" in js and "shareFilesNow([f1, f2]" in js,
               f"{name} 공유 시트에 사진 PNG 2장만 전달 (summary + guide)")
         check('location.href = "https://8tongolf.com/pdf.html"' in js and "IN_APP || IS_MOBILE_SHARE" in js,
@@ -431,9 +436,8 @@ def static_checks(root: Path):
         check("function storyCancel()" in js and "storyCancel(); /* r19" in js,
               f"{name} 단계가 바뀌면 진행 바 닫기(renderStep → storyCancel)")
     for name, html in (("/check/", ko), ("/check/en/", en)):
-        check('id="r19Story"' in html and 'id="r19StoryFill"' in html and 'id="r19StoryCap"' in html
-              and 'id="r19StorySec"' in html and 'id="r19StoryPause"' in html and html.count('id="r19Story"') == 1,
-              f"{name} 스토리 진행 바 DOM(#r19Story · #r19StoryFill · #r19StoryCap · #r19StorySec · #r19StoryPause)")
+        check('id="r19Story"' not in html and 'r19StoryFill' not in html and 'r19StoryPause' not in html,
+              f"{name} 스토리 진행 바 별도 흰 박스(#r19Story) 0건 — 카드 사진 안쪽 오버레이로 이동(r20)")
     pdf_txt = (root / "pdf.html").read_text(encoding="utf-8") if (root / "pdf.html").exists() else ""
     check('id="r19PdfSaveBtn"' in pdf_txt and "📥" in pdf_txt and "PDF 파일 저장" in pdf_txt,
           "pdf.html 최상단 고정 📥 PDF 파일 저장 버튼(#r19PdfSaveBtn)")
@@ -450,6 +454,104 @@ def static_checks(root: Path):
           "pdf.html 로드 직후 PDF 미리 fetch + <a download> 폴백")
     check("누르면 <b>'파일에 저장'</b> 창이 떠요" in pdf_txt and "공유(□↑) → 파일에 저장" in pdf_txt,
           "pdf.html 1줄 안내 문구('파일에 저장' · 공유(□↑) → 파일에 저장)")
+
+    # 14) r20 — ① 스토리 진행 바 사진 안쪽 오버레이 통합 ② CARD 02 6장 띠 + 글씨 확대
+    #              ③ 하단 중복 고정 바 삭제 ④ 결과 저장 영역 시각 정돈
+    pos_r20 = css_txt.find("r20 (2026-12-30)")
+    css_r20 = css_txt[pos_r20:] if pos_r20 >= 0 else ""
+    check(pos_r20 > css_txt.rfind("r19 (2026-12-29)") and bool(css_r20),
+          "check-app.css r20 블록이 파일 끝(r19 뒤)에 존재")
+    check("#stepCards .card .r19-story{position:absolute !important; inset:0 !important" in css_r20
+          and "#stepCards .card .r19-story-track{position:absolute; top:8px; left:8px; right:60px; height:5px" in css_r20
+          and "#stepCards .card .r19-story-fill{display:block; height:100%; width:0%; border-radius:3px; background:#89CADC;}" in css_r20
+          and "#stepCards .card.two .r19-story-fill" in css_r20 and "background:#D4A72C;}" in css_r20,
+          "check-app.css r20 스토리 오버레이(사진 안쪽 absolute inset 0 · 상단 5px 트랙 left 8 right 60 · 원플 #89CADC · 투플 #D4A72C)")
+    check("#stepCards .card .r19-story-meta{position:absolute; left:0; right:0; bottom:0" in css_r20
+          and "background:linear-gradient(to top, rgba(14,16,19,.92)" in css_r20
+          and "#stepCards .card .r19-story-cap{" in css_r20 and "font-size:clamp(10px,2.9vw,13px)" in css_r20
+          and "#stepCards .card .r19-story-pause{" in css_r20 and "min-height:0 !important" in css_r20
+          and "html[lang=\"en\"] #stepCards .card .r19-story-cap{font-size:clamp(8.6px,2.4vw,13px)" in css_r20,
+          "check-app.css r20 오버레이 하단 띠(반투명 그라데이션)·1줄 코멘트(반응형)·작은 일시정지 버튼(min-height 0)")
+    check("#stepCards .card.chosen .shot-tag{bottom:47px !important;}" in css_r20,
+          "check-app.css r20 선택 카드 1번/2번 배지(.shot-tag)를 하단 띠 위로 — 겹침 0")
+    check(".uxm-thumb-cta{display:none !important;}" in css_r20
+          and "body.on-result:not(.viewing-friend) #screen-result{padding-bottom:0 !important;}" in css_r20,
+          "check-app.css r20 하단 중복 고정 바 숨김 · 결과 화면 하단 여백 66px 제거")
+    check(".r9-cta .r17-pv-img{border:1px solid rgba(212,167,44,.9);border-radius:12px" in css_r20
+          and ".r9-cta .r17-pv-cap{" in css_r20 and "display:flex;align-items:baseline;justify-content:center;gap:5px" in css_r20
+          and ".r9-cta .r17-btn.r17-photo{background:linear-gradient(180deg,#9E171C 0%,#8F1216 52%,#7A0E12 100%)" in css_r20
+          and ".r9-cta .r17-btn.r17-pdf{background:linear-gradient(180deg,#242931 0%,#1C2026 100%);border:1px solid rgba(254,253,225,.22)" in css_r20
+          and ".r9-cta .r9-btn.r9-chat{background:#0E1013;border:1px solid rgba(137,202,220,.55)" in css_r20,
+          "check-app.css r20 저장 영역 정돈(썸네일 둥근 테두리·라벨 flex 정렬 · 버건디 주 버튼 · 차콜 #1C2026 실버 테두리 보조 버튼 · #0E1013+#89CADC 상담)")
+    check(".r9-cta .r17-ico{" in css_r20 and ".r9-cta .r17-btn.r17-pdf .r17-ico{color:#89CADC;}" in css_r20,
+          "check-app.css r20 저장 버튼 SVG 아이콘 스타일(.r17-ico · 보조 PDF 아이콘 스카이 #89CADC)")
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check('class="r19-story" hidden' in js and 'class="r19-story-track"' in js and 'class="r19-story-cap"' in js
+              and 'class="r19-story-pause" role="button"' in js and 'host.querySelector(".card.chosen")' in js and 'q(".r19-story")' in js,
+              f"{name} r20 스토리 오버레이를 카드 사진(.card-shot) 안에 삽입 · 선택 카드(.card.chosen)에서 조회")
+        if name == "check-app.js":
+            ok_txt = ("사진을 잠시 눌러 멈춤" in js and "일시정지됨 · 다시 눌러 계속" in js
+                      and "Tap or hold to pause" in js and "Paused · tap to resume" in js)
+        else:
+            ok_txt = ("Tap or hold to pause" in js and "Paused · tap to resume" in js)
+        check(ok_txt,
+              f"{name} r20 스토리 코멘트 문구(사진을 잠시 눌러 멈춤 / 일시정지됨 · 다시 눌러 계속 · EN Tap or hold to pause / Paused · tap to resume)")
+        check("function resultStepPick(d, i)" in js and "resultStepPick(d, i)" in js and '"strip_" + pad2(si + 1)' in js and "var stripH = 84" in js,
+              f"{name} CARD 02 r20 6단계 한 줄 띠(resultStepPick · strip_01~06 썸네일 · stripH 84)")
+        check("var pFs2 = Math.round(24 * sf), pLH = Math.round(31 * sf);" in js or "var pFs2 = Math.round(25 * sf), pLH = Math.round(31 * sf);" in js,
+              f"{name} CARD 02 r20 순수 6행 핵심 글씨 기본값 확대(24~25px)")
+        check("var avFs2 = Math.round(19 * sf), avLH2 = Math.round(25 * sf);" in js or "var avFs2 = Math.round(22 * sf), avLH2 = Math.round(26 * sf);" in js,
+              f"{name} CARD 02 r20 순수 6행 피해야 할 반대쪽 글씨 기본값 확대(19~22px)")
+        check("window.__r20Strip" in js and "window.__r20Sizes" in js and "strip: window.__r20Strip || null" in js,
+              f"{name} CARD 02 r20 결과 정보(__r20Strip · __r20Sizes 기록)")
+    check("손 두덩이 등 뒤" in js_ko and js_ko.count("손 두덩이 등 뒤") == 3,
+          "보류 지시 준수 — '손 두덩이 등 뒤' 문구는 프로님 확정 전까지 원문 유지(임의 변경 0)")
+    # ── r20 ⑦ 비교 사진 프레임 통일 (인트로/홈) · ⑧ 카톡 OG 이미지 · 저장 플로우 Android 수리 ──
+    check(".hero-fig{position:relative;border:2.5px solid transparent;border-radius:14px;background:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#89CADC 0 50%,#D4A72C 50% 100%) border-box" in css_r20
+          and "#screen-intro .fig-tab.two{background:linear-gradient(180deg,#FFFEF4 0%,#FEFDE1 58%,#F7F1CA 100%) !important" in css_r20
+          and "#screen-intro .fig-tab.one{background:linear-gradient(180deg,#A5D7E6 0%,#89CADC 58%,#7CC0D4 100%) !important" in css_r20
+          and "#screen-intro .fig-tab .ft-key{" in css_r20 and "#screen-intro .fig-shot{position:relative;border:0 !important;border-top:1px solid rgba(20,23,26,.38) !important" in css_r20,
+          "check-app.css r20 인트로 비교 사진 프레임 = 선택 창 규격(둥근 14px · 좌 #89CADC/우 #D4A72C 분할 테두리 2.5px · 상단 스카이/크림 그라데이션 · ft-key 배지 · 가운데선 0)")
+    check('.check-card .hero-fig{position:relative;border:2.5px solid transparent;border-radius:0;background:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#89CADC 0 50%,#D4A72C 50% 100%) border-box' in home
+          and ".check-card .fig-tab .ft-key{" in home and ".check-card .fig-tab.two{background:linear-gradient(180deg,#FFFEF4 0%,#FEFDE1 58%,#F7F1CA 100%) !important" in home,
+          "홈 r20 비교 사진 프레임 = 선택 창 규격(좌 #89CADC/우 #D4A72C 분할 테두리 · 스카이/크림 상단 바 · ft-key 배지 · 가운데선 0)")
+    for name, html in (("/check/", ko), ("/check/en/", en), ("홈", home)):
+        check(html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2
+              and '<span class="fig-tab two"><span class="ft-key">2번</span><img class="mark"' in html if name != "/check/en/" else
+              (html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2 and '<span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark"' in html),
+              f"{name} 비교 사진 상단 바 = [1번][원형 마크] One plane · [2번][원형 마크] Two plane (선택 창과 동일 정렬)")
+    # OG 2종(+EN) ?v=r20
+    check("https://8tongolf.com/og-cover-v2.png?v=r20" in home and "https://8tongolf.com/og-cover-v2.png?v=r20" in home.split("twitter:image")[1][:120],
+          "홈 og:image · twitter:image = og-cover-v2.png?v=r20 (파일명 유지 · 캐시 갱신)")
+    check("https://8tongolf.com/check/assets/og-cover.jpg?v=r20" in ko and "https://8tongolf.com/check/assets/og-cover-en.jpg?v=r20" in en,
+          "/check/ og-cover.jpg?v=r20 · /check/en/ og-cover-en.jpg?v=r20")
+    for ogp in ("og-cover-v2.png", "check/assets/og-cover.jpg", "check/assets/og-cover-en.jpg"):
+        op = root / ogp
+        check(op.exists() and op.stat().st_size > 150000, f"OG 이미지 존재 {ogp} ({op.stat().st_size if op.exists() else 0} B)")
+    # 저장 플로우 Android 수리 (KO·EN)
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("IS_MOBILE_SHARE && !IS_ANDROID_UA" not in js and "if (IS_MOBILE_SHARE && navigator.canShare && window.File) {" in js,
+              f"{name} r20 공유 시트 Android 허용(!IS_ANDROID_UA 제거)")
+        check("if (IS_MOBILE_SHARE && navigator.share && navigator.canShare) {" in js and "if (IS_IOS_UA && navigator.share && navigator.canShare)" not in js,
+              f"{name} r20 결과 모달 저장 버튼 = IS_MOBILE_SHARE(갤럭시 공유 시트 허용)")
+        check("function resultPhotoShareFail(url1, d, which, url2)" in js and "downloadResultPhotoPair(url1, url2, d); return;" in js
+              and "openResultPhotoModal(url1, d, which, url2 || null, { clean: false });" in js,
+              f"{name} r20 공유 실패 착지: 갤럭시=개별 저장 모달+Blob 다운로드 폴백+인앱 ⋮ 안내 / 아이폰=깔끔 모달")
+        check("var sheetBlobUrl = \"\";" in js and "URL.createObjectURL(dataUrlToBlob(dataUrl))" in js and '$("cardOpen").href = sheetHref;' in js,
+              f"{name} r20 카드 모달 다운로드·새 창 링크 = Blob objectURL (Android data: 차단 대응)")
+        check("cop.hidden = false; cop.style.display = \"\";" in js and "다른 브라우저" in js or ("cop.hidden = false; cop.style.display = \"\";" in js and "another browser" in js),
+              f"{name} r20 인앱 카드 모달 버튼 0개 금지(‘이미지 새 창에서 열기’ 유지) + ⋮ 다른 브라우저 안내")
+    check('id="r19PdfOpenBtn"' in pdf_txt and 'https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7' in pdf_txt
+          and "var PDF_URL = \"https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7\";" in pdf_txt,
+          "pdf.html r20 PDF_URL 절대 HTTPS · ‘원본 PDF 바로 열기’(#r19PdfOpenBtn · target _blank) 상시 노출")
+    check("우측 상단 ⋮ → 다른 브라우저(Chrome/삼성인터넷)로 열기 → PDF 저장" in pdf_txt and "공유(□↑) → 파일에 저장" in pdf_txt
+          and "IS_ANDROID_PDF && IN_APP_PDF" in pdf_txt,
+          "pdf.html r20 OS별 안내 분기(iOS 공유(□↑) → 파일에 저장 · Android ⋮ → 다른 브라우저 → PDF 저장 · Android 인앱 HTTPS 열기 폴백)")
+    for name, html, chat_txt in (("/check/", ko, "1:1 레슨 상담 (오픈채팅)"), ("/check/en/", en, "1:1 Lesson Inquiry (KakaoTalk)")):
+        i_chat = html.find('id="r9ChatBtn"')
+        chat_seg = html[i_chat:i_chat + 700] if i_chat >= 0 else ""
+        check(i_chat >= 0 and 'stroke="#89CADC"' in chat_seg and chat_txt in chat_seg and "#DFB454" not in chat_seg,
+              f"{name} 1:1 상담 버튼 아이콘 스카이 #89CADC · 문구 유지('{chat_txt}')")
 
 
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -636,20 +738,24 @@ R18_SUM_JS = r"""() => {
 R19_TRACK_JS = r"""() => {
   window.__r19 = { log: [], done: false, t0: performance.now(), tChange: null, first: null, lastPush: 0 };
   const snap = () => {
-    const st = document.getElementById("r19Story");
-    const fill = document.getElementById("r19StoryFill");
+    const card = document.querySelector("#stepCards .card.chosen");
+    const st = card ? card.querySelector(".r19-story") : null;
+    const fill = card ? card.querySelector(".r19-story-fill") : null;
+    const cap = card ? card.querySelector(".r19-story-cap") : null;
+    const btn = card ? card.querySelector(".r19-story-pause") : null;
     const cs = fill ? getComputedStyle(fill) : null;
     const stepEl = document.getElementById("stepNo");
-    const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, bottom: b.bottom, top: b.top }; };
+    const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, bottom: b.bottom, top: b.top, right: b.right }; };
     return { t: Math.round(performance.now() - window.__r19.t0),
       hidden: st ? st.hidden : null, paused: st ? st.classList.contains("is-paused") : null,
       p: st ? parseFloat(st.getAttribute("data-p") || "0") : null,
       fillW: fill ? fill.style.width : null, fillBg: cs ? cs.backgroundColor : null,
       step: stepEl ? stepEl.textContent : null,
-      sec: (document.getElementById("r19StorySec") || {}).textContent || null,
-      btn: (document.getElementById("r19StoryPause") || {}).textContent || null,
-      cap: (document.getElementById("r19StoryCap") || {}).textContent || null,
+      sec: (card && card.querySelector(".r19-story-sec") || {}).textContent || null,
+      btn: btn ? btn.textContent : null,
+      cap: cap ? cap.innerText.replace(/\s+/g, " ").trim() : null,
       storyRect: st && !st.hidden ? r(st) : null,
+      shotRect: card ? r(card.querySelector(".card-shot")) : null,
       cardsRect: r(document.getElementById("stepCards")) };
   };
   window.__r19.snap = snap;
@@ -903,8 +1009,8 @@ def browser_checks(root: Path, base=None):
                        t1: t1 ? {hidden:t1.hidden, w:t1.naturalWidth, h:t1.naturalHeight, r:r(t1)} : null,
                        t2: t2 ? {hidden:t2.hidden, w:t2.naturalWidth, h:t2.naturalHeight, r:r(t2)} : null,
                        old: !!q('#r9PdfBtn'), combined: (txt.match(/무료 4쪽 PDF|Free 4-Page Guide \+ Save/g) || []).length }; }""")
-            lab1 = "📸 결과 사진 저장" if key == "ko" else "📸 Save Result Photos"
-            lab2 = "📄 4쪽 PDF 저장" if key == "ko" else "📄 Save 4-Page PDF"
+            lab1 = "결과 사진 저장" if key == "ko" else "Save Result Photos"
+            lab2 = "4쪽 PDF 저장" if key == "ko" else "Save 4-Page PDF"
             check(sv["p1"] == lab1 and sv["p2"] == lab2 and sv["r1"] and sv["r2"] and sv["r1"]["right"] <= sv["r2"]["x"] + 0.5 and sv["r2"]["right"] <= 390,
                   f"[{key}] 저장 영역 분리 버튼 2개 나란히 ('{lab1}' | '{lab2}')", str(sv))
             check(sv["t1"] and sv["t2"] and not sv["t1"]["hidden"] and not sv["t2"]["hidden"] and sv["t1"]["w"] == 1080 and sv["t2"]["w"] == 1080
@@ -1166,9 +1272,9 @@ def browser_checks(root: Path, base=None):
         def r19_last(pg):
             return pg.evaluate("() => window.__r19.snap()")
 
-        for key, path, locale, cap_run, btn_run, btn_pause, pause_kw in (
-                ("ko", "/check/", "ko-KR", "다음 사진까지", "⏸ 일시정지", "▶ 계속 보기", "일시정지"),
-                ("en", "/check/en/", "en-US", "Next photo in", "⏸ Pause", "▶ Resume", "Paused")):
+        for key, path, locale, hint_play, hint_pause in (
+                ("ko", "/check/", "ko-KR", "사진을 잠시 눌러 멈춤", "일시정지됨 · 다시 눌러 계속"),
+                ("en", "/check/en/", "en-US", "Tap or hold to pause", "Paused · tap to resume")):
             tagr = f"[r19 {key}]"
 
             # A) 1번(원플) 선택 → #89CADC 진행 바가 4.5초 동안 차오른 뒤 다음 사진(단계)으로
@@ -1177,8 +1283,8 @@ def browser_checks(root: Path, base=None):
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             r19_open(pg, path)
-            check(pg.evaluate("() => document.getElementById('r19Story').hidden") is True,
-                  f"{tagr} 선택 전에는 스토리 진행 바 숨김")
+            check(pg.evaluate("() => { const s = [...document.querySelectorAll('#stepCards .r19-story')]; return s.length === 2 && s.every(e => e.hidden); }") is True,
+                  f"{tagr} 선택 전에는 스토리 진행 바 숨김(카드 사진 안 오버레이 2장 모두 hidden)")
             pg.evaluate(R19_TRACK_JS)
             pg.click('#stepCards .card[data-plane="one"]')
             pg.wait_for_timeout(1100)
@@ -1187,12 +1293,14 @@ def browser_checks(root: Path, base=None):
                   f"{tagr} 카드 선택 직후 스토리 진행 바 표시 · 1.1초 시점 진행률", str({k: s_mid.get(k) for k in ("t", "p", "hidden", "fillW", "step")}))
             check(s_mid["fillBg"] == "rgb(137, 202, 220)",
                   f"{tagr} 진행 바 색 = 원플레인 선택 #89CADC(스카이)", str(s_mid.get("fillBg")))
-            check(s_mid["cap"] == cap_run and s_mid["btn"] == btn_run,
-                  f"{tagr} 진행 바 문구 = '{cap_run}' · 일시정지 버튼 '{btn_run}'", str((s_mid.get("cap"), s_mid.get("btn"))))
+            check(bool(re.match(r"^\d\.\d(초|s) · " + re.escape(hint_play) + r"$", s_mid.get("cap") or "")) and s_mid["btn"] == "⏸",
+                  f"{tagr} 진행 바 문구 = '3.2초 · {hint_play}' · 작은 일시정지 버튼 '⏸'", str((s_mid.get("cap"), s_mid.get("btn"))))
             check(s_mid["step"] == "01",
                   f"{tagr} 1.1초 시점에는 아직 다음 사진(단계)으로 넘어가지 않음", str(s_mid.get("step")))
-            check(s_mid["storyRect"] and s_mid["cardsRect"] and s_mid["storyRect"]["y"] >= s_mid["cardsRect"]["bottom"] - 1,
-                  f"{tagr} 진행 바가 카드(사진) 바로 아래에 위치", str((s_mid["storyRect"], s_mid["cardsRect"])))
+            check(s_mid["storyRect"] and s_mid["shotRect"]
+                  and abs(s_mid["storyRect"]["x"] - s_mid["shotRect"]["x"]) <= 1 and abs(s_mid["storyRect"]["w"] - s_mid["shotRect"]["w"]) <= 1
+                  and s_mid["storyRect"]["y"] >= s_mid["shotRect"]["y"] - 1 and s_mid["storyRect"]["bottom"] <= s_mid["shotRect"]["bottom"] + 1,
+                  f"{tagr} 진행 바가 별도 박스가 아니라 선택한 카드 사진(.card-shot) 안쪽 오버레이", str((s_mid["storyRect"], s_mid["shotRect"])))
             pg.wait_for_function("() => window.__r19.tChange !== null", timeout=7000)
             tA = pg.evaluate("() => window.__r19.tChange")
             check(4300 <= tA <= 5600, f"{tagr} 카드 선택 → 4.5초 정지 뒤 다음 사진(단계) 전환", f"t={tA}ms")
@@ -1201,8 +1309,8 @@ def browser_checks(root: Path, base=None):
               return { ok: ok, n: n, max: Math.max(...L.map(s => s.p || 0)) }; }""")
             check(mono["ok"] and mono["n"] >= 10 and mono["max"] >= 0.9,
                   f"{tagr} 진행 바 왼쪽→오른쪽 단조 증가(0→1)", str(mono))
-            after = pg.evaluate("() => ({ step: document.getElementById('stepNo').textContent, hidden: document.getElementById('r19Story').hidden })")
-            check(after["step"] == "02" and after["hidden"] is True,
+            after = pg.evaluate("() => ({ step: document.getElementById('stepNo').textContent, vis: [...document.querySelectorAll('#stepCards .r19-story')].filter(e => !e.hidden).length })")
+            check(after["step"] == "02" and after["vis"] == 0,
                   f"{tagr} 다음 단계 도착 후 진행 바 숨김", str(after))
             check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
@@ -1222,17 +1330,17 @@ def browser_checks(root: Path, base=None):
             pg.click("#stepCards .card.chosen")          # 짧은 탭 = 일시정지 토글
             pg.wait_for_timeout(350)
             sp1 = r19_last(pg)
-            check(sp1["paused"] is True and sp1["btn"] == btn_pause and pause_kw in (sp1["cap"] or ""),
-                  f"{tagr} 사진을 짧게 탭 → 일시정지(바 멈춤 · '{btn_pause}')", str((sp1.get("paused"), sp1.get("btn"), sp1.get("cap"))))
+            check(sp1["paused"] is True and sp1["btn"] == "▶" and sp1["cap"] == hint_pause,
+                  f"{tagr} 사진을 짧게 탭 → 일시정지(바 멈춤 · '{hint_pause}' · 버튼 '▶')", str((sp1.get("paused"), sp1.get("btn"), sp1.get("cap"))))
             pg.wait_for_timeout(900)
             sp2 = r19_last(pg)
             check(abs((sp2["p"] or 0) - (sp1["p"] or 0)) <= 0.02 and sp2["step"] == "01",
                   f"{tagr} 일시정지 동안 진행률 고정(0.9초 변화 ≤0.02) · 단계 유지", f"{sp1.get('p')} -> {sp2.get('p')} step={sp2.get('step')}")
-            pg.click("#r19StoryPause")                   # 버튼 = 재개
+            pg.click("#stepCards .card.chosen .r19-story-pause")   # 사진 안 작은 버튼 = 재개
             pg.wait_for_timeout(450)
             sp3 = r19_last(pg)
             check(sp3["paused"] is False and (sp3["p"] or 0) > (sp2["p"] or 0) + 0.02,
-                  f"{tagr} '{btn_pause}' 버튼으로 재개 → 진행률 다시 증가", f"{sp2.get('p')} -> {sp3.get('p')}")
+                  f"{tagr} 사진 안 '▶' 버튼으로 재개 → 진행률 다시 증가", f"{sp2.get('p')} -> {sp3.get('p')}")
             # 길게 누름(hold) = 누르는 동안만 정지, 떼면 계속
             box = pg.evaluate("() => { const r = document.querySelector('#stepCards .card.chosen').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }")
             pg.mouse.move(box["x"], box["y"])
@@ -1293,7 +1401,8 @@ def browser_checks(root: Path, base=None):
                 fhTxt: fs(fh), fhLeft: fs(q('#flowHintLeft')), kwN: kws.length, kwW: kws.length ? getComputedStyle(kws[0]).fontWeight : null,
                 kwTxt: kws.map(e => e.textContent), ptText: txt,
                 fhOver: fh ? [fh.scrollWidth, fh.clientWidth] : null, docW: document.documentElement.scrollWidth,
-                storyHidden: q('#r19Story').hidden }; }""")
+                storyN: document.querySelectorAll('#stepCards .r19-story').length,
+                storyHidden: [...document.querySelectorAll('#stepCards .r19-story')].every(e => e.hidden) }; }""")
             check(len(st["pts"]) >= 2 and all(v >= 14.5 for v in st["pts"]),
                   f"[r19 {key} STEP] 카드 비교 불릿 computed ≥ 14.5px", str(st["pts"]))
             check(all(v is not None and v >= 14 for v in (st["three"], st["under"], st["tg"], st["fhTxt"], st["fhLeft"])),
@@ -1306,7 +1415,7 @@ def browser_checks(root: Path, base=None):
                   f"[r19 {key} STEP] 굵게 표시한 단어는 기존 문구 그대로(문구 변경 0)", str(st["kwTxt"][:3]))
             check(st["fhOver"] and st["fhOver"][0] <= st["fhOver"][1] + 1 and st["docW"] <= 390,
                   f"[r19 {key} STEP] 흐름 힌트 잘림 0 · 가로 넘침 0", str((st["fhOver"], st["docW"])))
-            check(st["storyHidden"] is True, f"[r19 {key} STEP] 선택 전 스토리 바 숨김(hidden)")
+            check(st["storyHidden"] is True and st["storyN"] == 2, f"[r19 {key} STEP] 선택 전 스토리 바 숨김(hidden · 카드 2장 오버레이)")
             check(len(errs) == 0, f"[r19 {key} 글씨] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
@@ -1351,14 +1460,18 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(UA_IPHONE, 390, 844, True)
         pg = c.new_page(); dl = []
         pg.on("download", lambda d: dl.append(d.suggested_filename))
+        # r20 — PDF_URL 절대 HTTPS 로 변경(로컬 127.0.0.1 에선 교차 출처라 download 속성이 무시됨) → 앵커 클릭 기록으로 검증
+        pg.add_init_script("""(() => { window.__aClicks = []; const _c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { try { if (this.download) window.__aClicks.push({ name: this.download, href: String(this.href || '') }); } catch (e) {} try { _c.call(this); } catch (e) {} }; })();""")
         goto_check(pg, base + "/pdf.html?notrack=1", None)
         pg.wait_for_function("() => window.__r19Pdf && window.__r19Pdf.ready", timeout=15000)
         pg.wait_for_timeout(200)
         note_fb = pg.evaluate("() => document.getElementById('r19PdfSaveNote').innerText")
         pg.click("#r19PdfSaveBtn")
         pg.wait_for_timeout(900)
-        check("공유(□↑)" in note_fb and any(n == "8TONGOLF_4p_Guide.pdf" for n in dl),
-              "[r19 pdf.html·폴백] share 미지원 → <a download> 로 PDF 저장 + '공유(□↑) → 파일에 저장' 안내", f"note={note_fb} dl={dl}")
+        ac_fb = pg.evaluate("() => window.__aClicks || []")
+        ok_ac = any(x["name"] == "8TONGOLF_4p_Guide.pdf" and x["href"].endswith("/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7") for x in ac_fb)
+        check("공유(□↑)" in note_fb and (any(n == "8TONGOLF_4p_Guide.pdf" for n in dl) or ok_ac),
+              "[r19 pdf.html·폴백] share 미지원 → <a download> 로 PDF 저장(절대 HTTPS URL) + '공유(□↑) → 파일에 저장' 안내", f"note={note_fb} dl={dl} a={ac_fb[:1]}")
         c.close()
 
         # PC 1440×900: 저장 바·버튼 존재 + 48px 이상

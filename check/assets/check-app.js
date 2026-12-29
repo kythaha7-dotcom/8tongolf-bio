@@ -370,13 +370,21 @@
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
     var pts = ptsArr.map(function (p) { return rowItHtml("pt", p); }).join("");
     var markFile = plane === "one" ? "assets/mark_oneplane.png" : "assets/mark_twoplane.png";
+    /* r20 (2026-12-30) — 스토리 진행 바를 별도 흰 박스가 아니라 선택한 카드 사진(.card-shot) 안쪽 오버레이로 통합.
+       카드마다 같은 마크업을 넣고 CSS 는 .card.chosen 안에서만 표시한다(선택 전·다음 단계에서는 hidden). */
+    var r20Story = '<span class="r19-story" hidden>'
+      + '<span class="r19-story-track" aria-hidden="true"><i class="r19-story-fill"></i></span>'
+      + '<span class="r19-story-meta">'
+      + '<span class="r19-story-cap"><span class="r19-story-sec">4.5</span><span class="r19-story-unit">초</span><span class="r19-story-rest"> · 사진을 잠시 눌러 멈춤</span></span>'
+      + '<span class="r19-story-pause" role="button" tabindex="0" aria-label="일시정지" aria-pressed="false">⏸</span>'
+      + '</span></span>';
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
         + '<img class="shot-side" src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 측면 사진" width="260" height="420" loading="lazy" decoding="async">'
         + '<img class="shot-front" src="' + o.altImg + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 정면 사진" width="260" height="420" loading="lazy" decoding="async">'
         + '<span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span>'
-        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍</span></span>'
-      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 동작 사진" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍</span></span>';
+        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍</span>' + r20Story + '</span>'
+      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 동작 사진" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍</span>' + r20Story + '</span>';
     var cls = "card " + plane + (neutral ? " blindcard slot-" + slot.toLowerCase() : "");
     var top = neutral
       ? '<span class="card-top"><span class="key">' + slot + '</span> <span class="plane"><b>타입</b></span></span>'
@@ -479,24 +487,34 @@
     renderConf();
   });
 
-  /* ── r19 스토리식 진행 게이지 바 (4.5초 · 터치/누름 일시정지) ── */
-  function storyEls() { return { wrap: $("r19Story"), fill: $("r19StoryFill"), cap: $("r19StoryCap"), sec: $("r19StorySec"), btn: $("r19StoryPause") }; }
+  /* ── r19/r20 스토리식 진행 게이지 바 (4.5초 · 터치/누름 일시정지) — 선택한 카드 사진(.card-shot) 안쪽 오버레이 ── */
+  function storyEls() {
+    var host = $("stepCards");
+    var card = host ? host.querySelector(".card.chosen") : null;
+    var q = function (sel) { return card ? card.querySelector(sel) : null; };
+    return { card: card, wrap: q(".r19-story"), fill: q(".r19-story-fill"), cap: q(".r19-story-cap"), sec: q(".r19-story-sec"), btn: q(".r19-story-pause") };
+  }
   function storyPausedNow() { return !!(story.userPaused || story.holding); }
   function storyLabel() {
     var e = storyEls(); if (!e.wrap) return;
     var pz = storyPausedNow();
     e.wrap.classList.toggle("is-paused", pz);
     if (e.btn) {
-      e.btn.textContent = pz ? T("▶ 계속 보기", "▶ Resume") : T("⏸ 일시정지", "⏸ Pause");
+      e.btn.textContent = pz ? "▶" : "⏸";
       e.btn.setAttribute("aria-pressed", pz ? "true" : "false");
+      e.btn.setAttribute("aria-label", pz ? T("계속 보기", "Resume") : T("일시정지", "Pause"));
     }
-    if (e.cap) e.cap.textContent = pz ? T("일시정지됨 · 사진을 눌러 계속", "Paused · tap the photo to continue") : T("다음 사진까지", "Next photo in");
+    if (e.cap) {
+      if (pz) e.cap.textContent = T("일시정지됨 · 다시 눌러 계속", "Paused · tap to resume");
+      else e.cap.innerHTML = '<span class="r19-story-sec">' + (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + '</span><span class="r19-story-unit">' + T("초", "s") + '</span><span class="r19-story-rest"> · ' + T("사진을 잠시 눌러 멈춤", "Tap or hold to pause") + '</span>';
+    }
   }
   function storyPaint() {
     var e = storyEls(); if (!e.wrap) return;
     var p = Math.max(0, Math.min(1, story.elapsed / R19_STORY_MS));
     if (e.fill) e.fill.style.width = (p * 100).toFixed(2) + "%";
-    if (e.sec) e.sec.textContent = storyPausedNow() ? T("⏸", "⏸") : ((Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + T("초", "s"));
+    var secEl = e.card ? e.card.querySelector(".r19-story-sec") : null;
+    if (secEl && !storyPausedNow()) secEl.textContent = (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1);
     e.wrap.setAttribute("data-p", p.toFixed(3));
   }
   function storyLoop(ts) {
@@ -545,7 +563,7 @@
     var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle, .r19-story-pause")) { downValid = false; return; }
       downValid = true; moved = false;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
       downAt = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -567,24 +585,19 @@
     }
     host.addEventListener("pointerup", release);
     host.addEventListener("pointercancel", release);
-    var btn = $("r19StoryPause");
-    if (btn) btn.addEventListener("click", function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (!story.active) return;
-      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
-    });
-    var wrap = $("r19Story");
-    if (wrap) wrap.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest("#r19StoryPause")) return;
-      if (!story.active) return;
-      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
-    });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && story.active) storySetPaused(true);
     });
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
+    /* r20: 사진 안쪽 오버레이의 작은 일시정지 버튼(.r19-story-pause) = 일시정지/계속 토글 */
+    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    if (pb) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      return;
+    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -637,6 +650,13 @@
   /* 사진만 진단 모드 ‘설명 보기’ 토글 · Enter / Space 키보드 지원 (2026-12-23) */
   $("stepCards").addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+    var kpb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    if (kpb) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      return;
+    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -1910,16 +1930,21 @@
     img.setAttribute("width", String(w));
     img.setAttribute("height", String(h));
     img.classList.toggle("tall", h > w);
-    $("cardDl").href = dataUrl;
+    /* r20 — Android Chrome 은 data: URL 다운로드·새 창 열기를 차단 → Blob objectURL 사용 */
+    try { if (window.__cardSheetBlobUrl) URL.revokeObjectURL(window.__cardSheetBlobUrl); } catch (eR0) {}
+    var sheetBlobUrl = "";
+    try { sheetBlobUrl = URL.createObjectURL(dataUrlToBlob(dataUrl)); window.__cardSheetBlobUrl = sheetBlobUrl; } catch (eB0) { sheetBlobUrl = ""; }
+    var sheetHref = sheetBlobUrl || dataUrl;
+    $("cardDl").href = sheetHref;
     $("cardDl").setAttribute("download", filename);
     $("cardDl").textContent = "⬇ PNG 저장 (" + filename + ")";
-    $("cardOpen").href = dataUrl;
+    $("cardOpen").href = sheetHref;
     $("cardShareBtn").hidden = true;
     cardShareFile = null;
     var canShare = false;
     try {
       /* r4: 공유 시트 저장 버튼은 iOS 전용 — Android Chrome·삼성인터넷은 바로 <a download> 저장(공유 시트엔 '저장' 선택지가 없음) */
-      if (IS_MOBILE_SHARE && !IS_ANDROID_UA && navigator.canShare && window.File) {
+      if (IS_MOBILE_SHARE && navigator.canShare && window.File) {
         var file = dataUrlToPngFile(dataUrl, filename);
         if (navigator.canShare({ files: [file] })) { cardShareFile = file; canShare = true; }
       }
@@ -1929,18 +1954,24 @@
     /* r11 — 인앱: 경고 박스·링크 복사 0. 공유 시트 버튼(지원 시) + 이미지를 꾹 눌러 저장 안내만 표시 */
     var cdl = $("cardDl"), cop = $("cardOpen");
     if (IN_APP) {
+      /* r20 — 갤럭시 인앱에서도 버튼 0개 금지: <a download>만 숨기고 ‘이미지 새 창에서 열기’(blob URL)는 남긴다.
+         공유 시트가 되면 공유 버튼, 안 되면 ‘길게 눌러 저장’ + ‘⋮ → 다른 브라우저로 열기’ 안내 */
       if (cdl) { cdl.hidden = true; cdl.style.display = "none"; }
-      if (cop) { cop.hidden = true; cop.style.display = "none"; }
+      if (cop) { cop.hidden = false; cop.style.display = ""; cop.textContent = IS_ANDROID_UA ? "🖼 이미지 새 창에서 열기 (길게 눌러 저장)" : "이미지 새 창에서 열기"; }
       if ($("cardShareBtn")) $("cardShareBtn").hidden = !canShare;
+      $("cardSaveGuide").textContent = IS_ANDROID_UA
+        ? (canShare ? "‘공유 시트로 저장’을 누르거나 이미지를 꾹 눌러 ‘사진에 저장’ 하십시오. 안 되면 우측 상단 ⋮ → 다른 브라우저(Chrome·삼성인터넷)로 열어 저장하십시오."
+                    : "이미지를 꾹 눌러 ‘사진에 저장’ 하십시오. 안 되면 우측 상단 ⋮ → 다른 브라우저(Chrome·삼성인터넷)로 열어 저장하십시오.")
+        : (canShare ? "‘공유 시트로 저장’을 누르거나 이미지를 꾹 눌러 ‘사진에 저장’ 하십시오." : "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요.");
     } else {
       if (cdl) { cdl.hidden = false; cdl.style.display = ""; }
-      if (cop) { cop.hidden = false; cop.style.display = ""; }
+      if (cop) { cop.hidden = false; cop.style.display = ""; cop.textContent = "이미지 새 창에서 열기"; }
     }
     modal.hidden = false;
     if (!canShare) {
       var dlOk = false;
       if (!IN_APP) { dlOk = triggerDownload(dataUrl, filename); }
-      toast(IN_APP ? "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요." : (dlOk ? "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오." : "저장이 막혔습니다 · 아래 이미지를 길게 눌러 저장하십시오."));
+      toast(IN_APP ? (IS_ANDROID_UA ? "이미지를 꾹 눌러 저장 · 안 되면 우측 상단 ⋮ → 다른 브라우저로 열기" : "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요.") : (dlOk ? "PNG 저장을 시도했습니다 · 안 되면 이미지를 길게 눌러 저장하십시오." : "저장이 막혔습니다 · 아래 이미지를 길게 눌러 저장하십시오."));
     } else {
       toast("‘공유 시트로 저장’ 또는 이미지를 길게 눌러 ‘사진에 저장’ 하십시오.");
     }
@@ -2157,13 +2188,24 @@
     } catch (e) { return true; }
   }
 
+  /* r20 — 카드 02 상단 '내 6단계 한 줄 띠'용: 단계별 내가 고른 방향 사진 6장(+혼합형은 양쪽 비교 사진) */
+  function resultStepPick(d, i) {
+    if (d.kind === "pure-one") return "one";
+    if (d.kind === "pure-two") return "two";
+    return (d.one && d.one.indexOf(i) >= 0) ? "one" : "two";
+  }
   function stepPhotosNeeded(d) {
-    var list = [];
-    if (!d || d.kind !== "mixed") return list;
-    resultMixedSteps(d).forEach(function (ix) {
-      list.push({ key: ix + "_one", src: STEPS[ix].one.img });
-      list.push({ key: ix + "_two", src: STEPS[ix].two.img });
-    });
+    var list = [], seen = {};
+    function add(ix, side) {
+      var k = ix + "_" + side;
+      if (seen[k]) return; seen[k] = 1;
+      list.push({ key: k, src: STEPS[ix][side].img });
+    }
+    if (!d) return list;
+    if (d.kind === "mixed") {
+      resultMixedSteps(d).forEach(function (ix) { add(ix, "one"); add(ix, "two"); });
+    }
+    for (var i = 0; i < 6; i++) add(i, resultStepPick(d, i));
     return list;
   }
   function baseMarksDrawable() {
@@ -3154,31 +3196,31 @@
       c.fillStyle = GOLD; c.fillRect(0, 82, W, 2);
 
       /* 2 · 서브바 */
-      put(identity + " · 원플 " + d.o + " · 투플 " + d.t, M, 112, "800 21px " + SANS, INK, "left", 0, "sub-l");
-      ls(2); put("ONE PLANE vs. TWO PLANE", W - M, 112, "800 18px " + SANS, QUIET, "right", 0, "sub-r"); ls(0);
-      c.fillStyle = GOLD; c.fillRect(M, 121, CW, 3);
-      c.fillStyle = "rgba(20,23,26,.16)"; c.fillRect(0, 124, W, 1);
+      put(identity + " · 원플 " + d.o + " · 투플 " + d.t, M, 102, "800 21px " + SANS, INK, "left", 0, "sub-l");
+      ls(2); put("ONE PLANE vs. TWO PLANE", W - M, 102, "800 18px " + SANS, QUIET, "right", 0, "sub-r"); ls(0);
+      c.fillStyle = GOLD; c.fillRect(M, 110, CW, 3);
+      c.fillStyle = "rgba(20,23,26,.16)"; c.fillRect(0, 113, W, 1);
 
       /* 3 · PRESCRIPTION 필 */
       ls(2); c.font = "900 19px " + SANS;
       var pillTxt = isMixed ? "PRESCRIPTION · 이동 처방" : "PRESCRIPTION · 교정 처방";
       var pillW = c.measureText(pillTxt).width + 34;
-      c.fillStyle = RED; rr(M, 134, pillW, 34, 4); c.fill();
-      put(pillTxt, M + 17, 157, "900 19px " + SANS, "#FFFFFF", "left", pillW - 20, "pill"); ls(0);
+      c.fillStyle = RED; rr(M, 122, pillW, 34, 4); c.fill();
+      put(pillTxt, M + 17, 145, "900 19px " + SANS, "#FFFFFF", "left", pillW - 20, "pill"); ls(0);
 
       /* 4 · 타이틀 + 부제 */
       var majPl = PLANE[practice.side];
       var tier2 = resultTier(d);
       var titleTxt = isMixed ? ("섞인 " + mSteps.length + "단계를 " + majPl + "으로") : ("6단계 모두 " + majPl);
-      var ts = 64;
+      var ts = 56;
       c.font = "900 " + ts + "px " + SERIF;
       while (ts > 40 && c.measureText(titleTxt).width > CW) { ts -= 4; c.font = "900 " + ts + "px " + SERIF; }
-      put(titleTxt, M, 238, "900 " + ts + "px " + SERIF, INK, "left", CW, "hero-title");
+      put(titleTxt, M, 217, "900 " + ts + "px " + SERIF, INK, "left", CW, "hero-title");
       /* 3단계 잠금 배지 (필 오른쪽) */
       c.font = "900 18px " + SANS;
       var tbTxt = tier2.badge;
       var tbW = c.measureText(tbTxt).width + 36, tbH = 34;
-      var tbX = W - M - tbW, tbY = 134;
+      var tbX = W - M - tbW, tbY = 122;
       c.fillStyle = tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#E8A21C" : "#D9AE38");
       rr(tbX, tbY, tbW, tbH, tbH / 2); c.fill();
       c.strokeStyle = tier2.key === "danger" ? "#5E0508" : (tier2.key === "warn" ? "#A36A00" : "#B08517"); c.lineWidth = 2; rr(tbX + 1, tbY + 1, tbW - 2, tbH - 2, (tbH - 2) / 2); c.stroke();
@@ -3188,10 +3230,10 @@
       var subFs = 21;
       c.font = "900 " + subFs + "px " + SANS;
       while (subFs > 14 && c.measureText(subTxt).width > CW) { subFs -= 1; c.font = "900 " + subFs + "px " + SANS; }
-      put(subTxt, M, 274, "900 " + subFs + "px " + SANS, tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#9A5A00" : INK), "left", CW, "tier-line");
+      put(subTxt, M, 247, "900 " + subFs + "px " + SANS, tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#9A5A00" : INK), "left", CW, "tier-line");
 
       /* 5 · 방향 배너 */
-      var bnY = 290, bnH = 54;
+      var bnY = 252, bnH = 50;
       c.fillStyle = WHITE; rr(M, bnY, CW, bnH, 10); c.fill();
       c.strokeStyle = INK; c.lineWidth = 2; rr(M + 1, bnY + 1, CW - 2, bnH - 2, 10); c.stroke();
       if (isMixed) {
@@ -3201,33 +3243,33 @@
         c.font = "900 " + bFs + "px " + SANS;
         var w1 = c.measureText(t1).width + 30, w2 = c.measureText(t2).width + 30;
         var bx1 = M + 14, bx2 = M + CW - 14 - w2;
-        c.fillStyle = curSide === "one" ? SKY : CREAM; rr(bx1, bnY + 11, w1, 32, 5); c.fill();
-        c.strokeStyle = INK; c.lineWidth = 1.6; rr(bx1 + 0.8, bnY + 11.8, w1 - 1.6, 30.4, 5); c.stroke();
-        put(t1, bx1 + 15, bnY + 33, "900 " + bFs + "px " + SANS, INK, "left", w1 - 20, "dir-cur");
+        c.fillStyle = curSide === "one" ? SKY : CREAM; rr(bx1, bnY + 9, w1, 32, 5); c.fill();
+        c.strokeStyle = INK; c.lineWidth = 1.6; rr(bx1 + 0.8, bnY + 9.8, w1 - 1.6, 30.4, 5); c.stroke();
+        put(t1, bx1 + 15, bnY + 31, "900 " + bFs + "px " + SANS, INK, "left", w1 - 20, "dir-cur");
         var stepTxt = mSteps.map(function (ix2) { return pad2(STEPS[ix2].n) + " " + STEPS[ix2].name; }).join(" · ");
         var acx = bx2 - 24;
         var sXb = bx1 + w1 + 18, sMaxW = acx - 16 - sXb;
         var sFs = 20;
         c.font = "900 " + sFs + "px " + SANS;
         while (sFs > 11 && c.measureText(stepTxt).width > sMaxW) { sFs -= 1; c.font = "900 " + sFs + "px " + SANS; }
-        put(stepTxt, sXb, bnY + 33, "900 " + sFs + "px " + SANS, INK, "left", sMaxW, "dir-steps");
-        arrowGlyph(acx, bnY + 27, 24, RED, 3.4);
+        put(stepTxt, sXb, bnY + 31, "900 " + sFs + "px " + SANS, INK, "left", sMaxW, "dir-steps");
+        arrowGlyph(acx, bnY + 25, 24, RED, 3.4);
         var gb3 = c.createLinearGradient(bx2, 0, bx2 + w2, 0);
         gb3.addColorStop(0, "#F3DC92"); gb3.addColorStop(0.52, "#D9AE38"); gb3.addColorStop(1, "#BE8F1B");
-        c.fillStyle = gb3; rr(bx2, bnY + 11, w2, 32, 5); c.fill();
-        put(t2, bx2 + 15, bnY + 33, "900 " + bFs + "px " + SANS, "#1A1408", "left", w2 - 20, "dir-tgt");
+        c.fillStyle = gb3; rr(bx2, bnY + 9, w2, 32, 5); c.fill();
+        put(t2, bx2 + 15, bnY + 31, "900 " + bFs + "px " + SANS, "#1A1408", "left", w2 - 20, "dir-tgt");
       } else {
         var bFs2 = 21, othPl = PLANE[practice.side === "one" ? "two" : "one"];
         var q1 = "내 스윙: " + majPl + " 6/6";
         var wq = (c.font = "900 " + bFs2 + "px " + SANS, c.measureText(q1).width + 30);
         var gb4 = c.createLinearGradient(M + 14, 0, M + 14 + wq, 0);
         gb4.addColorStop(0, "#F3DC92"); gb4.addColorStop(0.52, "#D9AE38"); gb4.addColorStop(1, "#BE8F1B");
-        c.fillStyle = gb4; rr(M + 14, bnY + 11, wq, 32, 5); c.fill();
-        put(q1, M + 29, bnY + 33, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
+        c.fillStyle = gb4; rr(M + 14, bnY + 9, wq, 32, 5); c.fill();
+        put(q1, M + 29, bnY + 31, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
         var dnoteTxt = "피해야 할 반대쪽: " + othPl + " · 섞으면 꼬이는 동작";
         var dnoteFs = 20, dnoteMaxW = CW - 28 - wq - 16; c.font = "800 " + dnoteFs + "px " + SANS;
         while (dnoteFs > 12 && c.measureText(dnoteTxt).width > dnoteMaxW) { dnoteFs -= 1; c.font = "800 " + dnoteFs + "px " + SANS; }
-        put(dnoteTxt, M + 14 + wq + 16, bnY + 33, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
+        put(dnoteTxt, M + 14 + wq + 16, bnY + 31, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
       }
 
       /* 5b · 혼합형 상단 근거 박스 — 요약 바 바로 아래 (2026-12-25 #107580·#107592·#107608)
@@ -3237,7 +3279,7 @@
       if (isMixed) {
         var rTie = d.o === 3 && d.t === 3;
         var rParas = rTie ? mixedTieReasonLines(d) : [mixedReasonLine(d)];
-        var rBoxX = M, rBoxW = CW, rBoxTop = bnY + bnH + 8;
+        var rBoxX = M, rBoxW = CW, rBoxTop = bnY + bnH + 6;
         var rPadX = 18, rPadY = rTie ? 8 : 10;
         var rMaxW = rBoxW - rPadX * 2 - 2;
         function wrapReason(fs) {
@@ -3276,11 +3318,41 @@
       }
 
       /* 6 · 섹션 헤더 */
-      var secY = reasonBottom + (isMixed ? 26 : 28);
+      /* 5c · r20 — 내 6단계 한 방향 한 줄 띠: 01~06 썸네일 6장을 한 줄로 정렬
+         (순수 = 고른 방향 6장 컬러 · 혼합 = 내가 고른 6장 컬러 + 섞인 단계만 작은 크림슨 테두리) */
+      var stripTop = reasonBottom + 6;
+      var stripH = 84, tileW = Math.round(stripH * 0.8);
+      var tileGap = (CW - tileW * 6) / 5;
+      var stripPicks = [];
+      for (var si = 0; si < 6; si++) {
+        var sPl = resultStepPick(d, si);
+        stripPicks.push(sPl);
+        var sImg = marks && marks.steps ? marks.steps[si + "_" + sPl] : null;
+        var sX = Math.round(M + si * (tileW + tileGap));
+        var sMix = isMixed && mSteps.indexOf(si) >= 0;
+        drawPhotoTile(sImg, sX, stripTop, tileW, stripH, 8, "strip_" + pad2(si + 1) + "_" + sPl);
+        if (sMix) {
+          c.strokeStyle = RED; c.lineWidth = 3.2;
+          rr(sX + 1.6, stripTop + 1.6, tileW - 3.2, stripH - 3.2, 7); c.stroke();
+        }
+        var chipW = 26, chipH = 18;
+        c.fillStyle = sMix ? RED : (sPl === "one" ? SKY : CREAM);
+        rr(sX + 5, stripTop + stripH - chipH - 5, chipW, chipH, 4); c.fill();
+        if (!sMix) {
+          c.strokeStyle = sPl === "one" ? "rgba(20,23,26,.4)" : CREAM_LINE; c.lineWidth = 1.2;
+          rr(sX + 5.6, stripTop + stripH - chipH - 4.4, chipW - 1.2, chipH - 1.2, 4); c.stroke();
+        }
+        put(pad2(si + 1), sX + 5 + chipW / 2, stripTop + stripH - 5 - Math.round(chipH * 0.26), "900 13px " + DISP, sMix ? "#FFFFFF" : INK, "center", chipW - 2, "c2-strip-n");
+      }
+      var stripBottom = stripTop + stripH;
+      window.__r20Strip = { top: stripTop, h: stripH, bottom: stripBottom, tileW: tileW, gap: Math.round(tileGap * 10) / 10, picks: stripPicks, mixed: isMixed ? mSteps.slice() : [] };
+
+      /* 6 · 섹션 헤더 */
+      var secY = stripBottom + 12;
       put(isMixed ? "STEP BY STEP · 섞인 단계만 옮기기" : ("STEP BY STEP · " + (practice.side === "one" ? "원플 vs 피해야 할 투플" : "투플 vs 피해야 할 원플")), M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
       put(isMixed ? "왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향" : "내 스윙(유지) vs 피해야 할 반대쪽", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
-      c.fillStyle = INK; c.fillRect(M, secY + 8, CW, 3);
-      var rowsBottom = secY + 20;
+      c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);
+      var rowsBottom = secY + 14;
 
       /* 실제 동작 사진 타일 — 4:5 cover-fit + 둥근 모서리 (사진이 없으면 빈 흰칸 대신 어두운 플레이스홀더) */
       function drawPhotoTile(img, px, py, pw, ph, r, metaTag) {
@@ -3429,7 +3501,7 @@
           ];
         }
         function blocksH(bs) { var n = 0; for (var bi2 = 0; bi2 < bs.length; bi2++) n += bs[bi2].runs.length; return n * bLH + (bs.length - 1) * blkGap; }
-        var rY = secY + 20 + xg;
+        var rY = secY + 14 + xg;
         for (var mi = 0; mi < mSteps.length; mi++) {
           var ix = mSteps[mi], s = STEPS[ix];
           var bCur = mkBlocks(VER_3L[ix][curSide]), bTgt = mkBlocks(VER_3L[ix][tgtSide]);
@@ -3440,18 +3512,18 @@
           c.font = "700 " + avFs + "px " + SANS;
           var avl = wrap(avTxt, rowW - padR * 2 - 4);
           var avH = avl.length * avLH;
-          var rowH = 8 + 34 + 8 + cellH + 7 + avH + 7 + padEx;
+          var rowH = 6 + 30 + 6 + cellH + 4 + avH + 4 + padEx;
           c.fillStyle = WHITE; rr(rowX, rY, rowW, rowH, 12); c.fill();
           c.strokeStyle = LINE; c.lineWidth = 1.6; rr(rowX + 0.8, rY + 0.8, rowW - 1.6, rowH - 1.6, 12); c.stroke();
           var rOff = Math.round(padEx / 2);
-          c.fillStyle = RED; rr(rowX + 14, rY + 8 + rOff, 36, 30, 6); c.fill();
-          put(pad2(s.n), rowX + 32, rY + 30 + rOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
-          put(s.name, rowX + 60, rY + 31 + rOff, "900 23px " + SANS, INK, "left", 240, "c2-name");
+          c.fillStyle = RED; rr(rowX + 14, rY + 5 + rOff, 36, 28, 6); c.fill();
+          put(pad2(s.n), rowX + 32, rY + 26 + rOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
+          put(s.name, rowX + 60, rY + 27 + rOff, "900 23px " + SANS, INK, "left", 240, "c2-name");
           var mFs = 16;
           var ct1 = "지금: " + curPl, ct2 = "옮길 방향: " + tgtPl;
           c.font = "900 " + mFs + "px " + SANS;
           var cw1 = c.measureText(ct1).width + 18, cw2 = c.measureText(ct2).width + 18;
-          var cy2 = rY + 10 + rOff;
+          var cy2 = rY + 7 + rOff;
           var cx2 = rowX + rowW - 14 - cw2;
           var gb5 = c.createLinearGradient(cx2, 0, cx2 + cw2, 0);
           gb5.addColorStop(0, "#F3DC92"); gb5.addColorStop(0.52, "#D9AE38"); gb5.addColorStop(1, "#BE8F1B");
@@ -3462,7 +3534,7 @@
           c.fillStyle = curSide === "one" ? SKY : CREAM; rr(cx1, cy2, cw1, 26, 4); c.fill();
           c.strokeStyle = INK; c.lineWidth = 1.4; rr(cx1 + 0.7, cy2 + 0.7, cw1 - 1.4, 24.6, 4); c.stroke();
           put(ct1, cx1 + 9, cy2 + 18, "900 " + mFs + "px " + SANS, INK, "left", cw1 - 12, "c2-chip-cur");
-          var bodyY = rY + 8 + 34 + 8 + Math.round(padEx / 2);
+          var bodyY = rY + 6 + 30 + 6 + Math.round(padEx / 2);
           var imgCur = marks && marks.steps ? marks.steps[ix + "_" + curSide] : null;
           var imgTgt = marks && marks.steps ? marks.steps[ix + "_" + tgtSide] : null;
           drawStepCell(rowX + padR, bodyY, cellW, cellH, curSide, "지금 선택", bCur, bFs, bLH, blkGap, labFs, pillW, pillH, imgCur, photoH, pad2(s.n) + "_" + curSide);
@@ -3470,26 +3542,29 @@
           var acx2 = rowX + padR + cellW + cellGap / 2, acy2 = bodyY + cellH / 2;
           c.beginPath(); c.arc(acx2, acy2, 17, 0, Math.PI * 2); c.fillStyle = GOLD; c.fill();
           arrowGlyph(acx2, acy2, 18, "#FFFFFF", 3.2);
-          var avY0 = bodyY + cellH + 7 + Math.round(padEx / 2);
+          var avY0 = bodyY + cellH + 4 + Math.round(padEx / 2);
           for (var ai = 0; ai < avl.length; ai++) put(avl[ai], rowX + padR, avY0 + Math.round(avFs * 0.95) + ai * avLH, "700 " + avFs + "px " + SANS, "#6A4B00", "left", rowW - padR * 2 - 4, "c2-avoid");
-          rY += rowH + 10 + xg;
+          rY += rowH + 6 + xg;
         }
-        rowsBottom = mSteps.length ? rY - (10 + xg) : secY + 20;
+        rowsBottom = mSteps.length ? rY - (6 + xg) : secY + 14;
       } else {
-        var pFs2 = Math.round(20 * sf), pLH = Math.round(26 * sf);
-        var avFs2 = Math.round(16.5 * sf), avLH2 = Math.round(21 * sf);
+        /* r20 — 순수 6행: 핵심 텍스트 확대(20→24 · +20%) · 피해야 할 반대쪽 확대(16.5→19) · 줄간격·여백 정돈 */
+        var pFs2 = Math.round(24 * sf), pLH = Math.round(31 * sf);
+        var avFs2 = Math.round(19 * sf), avLH2 = Math.round(25 * sf);
+        var rowPadT = Math.round(4 * sf), rowPadB = Math.round(4 * sf), rowGap = Math.round(4 * sf);
         /* 순수 6:6 6줄 표 — 모든 열 고정 X좌표로 칼 정렬 (번호 · 단계명 · 배지 · 본문/보조줄 시작점 동일) */
         var P_NAME_X = M + 56;
-        var P_NAME_W = 160;                       /* 가장 긴 '임팩트·팔로스루' 기준 고정 폭 */
+        var P_NAME_W = 168;                       /* 가장 긴 '임팩트·팔로스루' 기준 고정 폭(글씨 확대에 맞춰 +8) */
         var P_BADGE_X = P_NAME_X + P_NAME_W + 8;
-        var P_BADGE_W = 80;                        /* '원플레인/투플레인' 배지 고정 폭 */
+        var P_BADGE_W = 84;                        /* '원플레인/투플레인' 배지 고정 폭 */
         var P_TEXT_X = P_BADGE_X + P_BADGE_W + 12;
         var P_TEXT_W = CW - (P_TEXT_X - M) - 16;
-        var py = secY + 20 + xg;
+        window.__r20Sizes = { family: "pure", pFs: pFs2, pLH: pLH, avFs: avFs2, avLH: avLH2 };
+        var py = secY + 14 + xg;
         for (var pi = 0; pi < 6; pi++) {
           var ps = STEPS[pi], side = practice.side;
           var sbSplit = relSplit(STEP_BRIEF[pi][side]);
-          var enFsP = Math.max(10, Math.round(pFs2 * 0.62)), enLHP = Math.round(enFsP * 1.36);
+          var enFsP = Math.max(11, Math.round(pFs2 * 0.62)), enLHP = Math.round(enFsP * 1.34);
           c.font = "700 " + pFs2 + "px " + SANS;
           var bl = [], blBadgeW = Math.round(pFs2 * 1.06) + 6;
           /* r4: 순수 카드도 STEP 03 의 O:/X: 를 웹처럼 초록 [O] / 빨강 [X] 배지 + 새 줄로 분리 */
@@ -3506,46 +3581,50 @@
           if (sbSplit[1]) { c.font = "700 " + enFsP + "px " + SANS; blEn = wrap(sbSplit[1], P_TEXT_W); }
           c.font = "700 " + avFs2 + "px " + SANS;
           var avl2 = wrap("피해야 할 반대쪽 · " + VER_DIFF[pi].avoid, P_TEXT_W);
-          var brH = bl.length * pLH + (blEn.length ? blEn.length * enLHP + 3 : 0), avH2 = avl2.length * avLH2;
-          var rh = 10 + Math.max(30, brH + 3 + avH2) + 10 + padEx;
+          var briefH = bl.length * pLH;
+          var enBlockH = blEn.length ? Math.round(enFsP * 0.82) + (blEn.length - 1) * enLHP + 4 : 0;
+          var avBlockH = avl2.length * avLH2;
+          var avTop = py + rowPadT + briefH + enBlockH + (blEn.length ? 5 : 3);
+          var rh = rowPadT + briefH + enBlockH + (blEn.length ? 5 : 3) + avBlockH + rowPadB + padEx;
           var pOff = Math.round(padEx / 2);
+          var baseY = py + rowPadT + pOff + Math.round(pFs2 * 0.82);
           c.fillStyle = WHITE; rr(M, py, CW, rh, 10); c.fill();
           c.strokeStyle = LINE; c.lineWidth = 1.6; rr(M + 0.8, py + 0.8, CW - 1.6, rh - 1.6, 10); c.stroke();
-          c.fillStyle = RED; rr(M + 12, py + 9 + pOff, 34, 28, 5); c.fill();
-          put(pad2(ps.n), M + 29, py + 30 + pOff, "900 19px " + DISP, "#FFFFFF", "center", 30, "c2-num");
-          var nameFs = 21;
+          c.fillStyle = RED; rr(M + 12, py + 5 + pOff, 36, 30, 5); c.fill();
+          put(pad2(ps.n), M + 30, py + 26 + pOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
+          var nameFs = 23;
           c.font = "900 " + nameFs + "px " + SANS;
           while (nameFs > 11 && c.measureText(ps.name).width > P_NAME_W) { nameFs -= 1; c.font = "900 " + nameFs + "px " + SANS; }
-          put(ps.name, P_NAME_X, py + 31 + pOff, "900 " + nameFs + "px " + SANS, INK, "left", P_NAME_W, "c2-name");
+          put(ps.name, P_NAME_X, baseY, "900 " + nameFs + "px " + SANS, INK, "left", P_NAME_W, "c2-name");
           var ptxt = PLANE[side];
-          c.fillStyle = side === "one" ? SKY : CREAM; rr(P_BADGE_X, py + 10, P_BADGE_W, 24, 4); c.fill();
-          c.strokeStyle = side === "one" ? "rgba(20,23,26,.45)" : CREAM_LINE; c.lineWidth = 1.4; rr(P_BADGE_X + 0.7, py + 10.7, P_BADGE_W - 1.4, 22.6, 4); c.stroke();
-          var pbadgeFs = 15; c.font = "900 " + pbadgeFs + "px " + SANS;
+          c.fillStyle = side === "one" ? SKY : CREAM; rr(P_BADGE_X, py + 6 + pOff, P_BADGE_W, 26, 4); c.fill();
+          c.strokeStyle = side === "one" ? "rgba(20,23,26,.45)" : CREAM_LINE; c.lineWidth = 1.4; rr(P_BADGE_X + 0.7, py + 6.7 + pOff, P_BADGE_W - 1.4, 24.6, 4); c.stroke();
+          var pbadgeFs = 16; c.font = "900 " + pbadgeFs + "px " + SANS;
           while (pbadgeFs > 10 && c.measureText(ptxt).width > P_BADGE_W - 12) { pbadgeFs -= 1; c.font = "900 " + pbadgeFs + "px " + SANS; }
-          put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 27, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
+          put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 24 + pOff, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
           for (var bi2 = 0; bi2 < bl.length; bi2++) {
             var lnP = bl[bi2];
-            var lyP = py + 30 + pOff + bi2 * pLH;
+            var lyP = baseY + bi2 * pLH;
             if (lnP.badge) {
-              var brP = Math.max(4.5, Math.round(pFs2 * 0.5));
+              var brP = Math.max(5, Math.round(pFs2 * 0.48));
               drawOxBadge(lnP.badge, P_TEXT_X + brP + 1, lyP - Math.round(pFs2 * 0.34), brP);
-              put(lnP.t, P_TEXT_X + brP * 2 + 5, lyP, "900 " + pFs2 + "px " + SANS, lnP.badge === "O" ? "#1B6B33" : "#8F1216", "left", P_TEXT_W - blBadgeW, "c2-brief");
+              put(lnP.t, P_TEXT_X + brP * 2 + 6, lyP, "900 " + pFs2 + "px " + SANS, lnP.badge === "O" ? "#1B6B33" : "#8F1216", "left", P_TEXT_W - blBadgeW, "c2-brief");
             } else if (lnP.indent) {
               put(lnP.t, P_TEXT_X + lnP.indent, lyP, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W - lnP.indent, "c2-brief");
             } else {
               put(lnP.t, P_TEXT_X, lyP, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
             }
           }
-          for (var bi3 = 0; bi3 < blEn.length; bi3++) put(blEn[bi3], P_TEXT_X, py + 30 + pOff + bl.length * pLH + 2 + Math.round(enFsP * 0.95) + bi3 * enLHP, "700 " + enFsP + "px " + SANS, "#5C6873", "left", P_TEXT_W, "c2-brief-en");
-          for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, py + 30 + pOff + brH + 3 + Math.round(avFs2 * 0.95) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
-          py += rh + 8 + xg;
+          for (var bi3 = 0; bi3 < blEn.length; bi3++) put(blEn[bi3], P_TEXT_X, py + rowPadT + pOff + briefH + Math.round(enFsP * 0.82) + bi3 * enLHP, "700 " + enFsP + "px " + SANS, "#5C6873", "left", P_TEXT_W, "c2-brief-en");
+          for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, avTop + Math.round(avFs2 * 0.82) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
+          py += rh + rowGap + xg;
         }
-        rowsBottom = py - (8 + xg);
+        rowsBottom = py - (rowGap + xg);
       }
 
       /* 7 · 연습법 구분 원칙 박스 */
-      var remFs = Math.round(17.5 * sf), remLH = Math.round(22 * sf);
-      var remPadX = 14, remPadY = Math.round(9 * sf);
+      var remFs = Math.round(17.5 * sf), remLH = Math.round(20 * sf);
+      var remPadX = 14, remPadY = Math.round(5 * sf);
       var ruleBold = "900 " + remFs + "px " + SANS, ruleReg = "700 " + remFs + "px " + SANS;
       var ruleTail = PRACTICE_RULE.replace("연습법 구분 원칙: ", "");
       var ruleRuns = [
@@ -3555,7 +3634,7 @@
       var remW = CW - 28 - remPadX * 2 - 8;
       var remLines = wrapRuns(ruleRuns, remW);
       var remH = remPadY * 2 + remLines.length * remLH;
-      var remTop = rowsBottom + 12 + xg;
+      var remTop = rowsBottom + 6 + xg;
       c.fillStyle = CREAM; rr(M + 14, remTop, CW - 28, remH, 8); c.fill();
       c.strokeStyle = CREAM_LINE; c.lineWidth = 1.6; rr(M + 14.8, remTop + 0.8, CW - 29.6, remH - 1.6, 8); c.stroke();
       c.fillStyle = GOLD; rr(M + 14, remTop + 8, 5, remH - 16, 2.5); c.fill();
@@ -3574,16 +3653,16 @@
       }
 
       /* 8 · 하단 듀얼 박스 — 원플레인 스윙어 / 투플레인 스윙어 연습법 (내 연습법 O · 피해야 할 연습법 X) */
-      var dualTop = remTop + remH + 12 + xg;
+      var dualTop = remTop + remH + 6 + xg;
       var dualGap = 12, dualW = (CW - dualGap) / 2;
-      var dFs = Math.round(20 * sf), dLH = Math.round(26 * sf);
+      var dFs = Math.round(20 * sf), dLH = Math.round(24 * sf);
       c.font = "800 " + dFs + "px " + SANS;
       var okLines = wrap(practice.ok, dualW - 30);
       var badLines = wrap(practice.bad, dualW - 30);
       var dnl = Math.max(okLines.length, badLines.length);
       var dSubFs = Math.max(11, Math.round(14 * sf)), dSubLH = Math.round(dSubFs * 1.3) + 4;
       var hasDSub = !!(practice.okSub || practice.badSub);
-      var dualH = 12 + 30 + dnl * dLH + (hasDSub ? dSubLH : 0) + 10 + padEx;
+      var dualH = 6 + 22 + dnl * dLH + (hasDSub ? dSubLH : 0) + 6 + padEx;
 
       function drawDual(px, py2, pw, ph, isOk, title, tag, lines, subTxt) {
         c.fillStyle = isOk ? GREEN_BG : XBG; rr(px, py2, pw, ph, 12); c.fill();
@@ -3597,14 +3676,14 @@
           c.font = "900 " + lfs + "px " + SANS; tjw = c.measureText(title).width;
           c.font = "800 " + tfs + "px " + SANS; tgw = c.measureText(tag).width;
         }
-        if (isOk) checkDot(px + 16 + 10, py2 + 12 + 14, 10.5, GREEN, "#FFFFFF");
-        else xDot(px + 16 + 10, py2 + 12 + 14, 10.5, XRED, "#FFFFFF");
-        put(title, px + 16 + icW, py2 + 12 + 21, "900 " + lfs + "px " + SANS, isOk ? GREEN_TXT : XTXT, "left", pw - 32 - icW, "c2-dual-l");
-        put(tag, px + 16 + icW + tjw + 8, py2 + 12 + 20, "800 " + tfs + "px " + SANS, isOk ? GREEN : XRED, "left", pw - 32 - icW - tjw - 12, "c2-dual-tag");
+        if (isOk) checkDot(px + 16 + 10, py2 + 6 + 11, 9, GREEN, "#FFFFFF");
+        else xDot(px + 16 + 10, py2 + 6 + 11, 9, XRED, "#FFFFFF");
+        put(title, px + 16 + icW, py2 + 6 + 17, "900 " + lfs + "px " + SANS, isOk ? GREEN_TXT : XTXT, "left", pw - 32 - icW, "c2-dual-l");
+        put(tag, px + 16 + icW + tjw + 8, py2 + 6 + 16, "800 " + tfs + "px " + SANS, isOk ? GREEN : XRED, "left", pw - 32 - icW - tjw - 12, "c2-dual-tag");
         var bf2 = "800 " + dFs + "px " + SANS;
-        var bY0 = py2 + 12 + 30 + Math.round(dFs * 0.92);
+        var bY0 = py2 + 6 + 22 + Math.round(dFs * 0.86);
         for (var i3 = 0; i3 < lines.length; i3++) put(lines[i3], px + 16, bY0 + i3 * dLH, bf2, isOk ? INK : "#5E5A55", "left", pw - 30, "c2-dual-b");
-        if (subTxt) put(subTxt, px + 16, py2 + 12 + 30 + dnl * dLH + Math.round(dSubFs * 0.9) + 2, "700 " + dSubFs + "px " + SANS, isOk ? "#5E7A46" : "#8A7A6E", "left", pw - 30, "c2-dual-sub");
+        if (subTxt) put(subTxt, px + 16, py2 + 6 + 22 + dnl * dLH + Math.round(dSubFs * 0.9) + 2, "700 " + dSubFs + "px " + SANS, isOk ? "#5E7A46" : "#8A7A6E", "left", pw - 30, "c2-dual-sub");
       }
       drawDual(M, dualTop, dualW, dualH, true, practice.okTitle, PRACTICE_LABEL.ok, okLines, practice.okSub);
       drawDual(M + dualW + dualGap, dualTop, dualW, dualH, false, practice.badTitle, PRACTICE_LABEL.bad, badLines, practice.badSub);
@@ -3665,7 +3744,7 @@
     /* 2026-12-25 — 프로님만 확대해서 보는 초소형 빌드 각인 (맨 왼쪽 아래 구석 · 평소엔 안 보임) */
     window.__resultBuildTagInfo = { card: 2, text: CARD_BUILD_TAG, drawn: false };
 
-    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG };
+    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG, strip: window.__r20Strip || null, sizes: window.__r20Sizes || null };
     return cv;
   }
 
@@ -3848,7 +3927,25 @@
     var files = [];
     try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
     if (files.length && shareFilesNow(files, "8TONGOLF 결과 카드")) return;
-    toast("사진을 꾹 눌러 저장하세요");
+    toast(IS_ANDROID_UA ? "사진을 꾹 눌러 저장 · 안 되면 우측 상단 ⋮ → 다른 브라우저로 열기" : "사진을 꾹 눌러 저장하세요");
+  }
+  /* r20 — 공유 시트 실패·거부·미지원 착지:
+     갤럭시 = 개별 저장 버튼 모달(① 요약 ② 교정법) + (일반 브라우저) Blob 다운로드 폴백 + (인앱) ⋮ → 다른 브라우저 안내
+     아이폰 = 기존 깔끔한 미리보기 모달(길게 눌러 사진함에 저장) */
+  function resultPhotoShareFail(url1, d, which, url2) {
+    var isPair = which === "both";
+    if (IS_ANDROID_UA) {
+      openResultPhotoModal(url1, d, which, url2 || null, { clean: false });
+      if (IN_APP) {
+        toast("사진을 꾹 눌러 저장 · 안 되면 우측 상단 ⋮ → 다른 브라우저로 열기");
+        return;
+      }
+      if (isPair && url2) { downloadResultPhotoPair(url1, url2, d); return; }
+      var okD = triggerDownload(url1, which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME);
+      if (!okD) toast("저장이 막혔습니다 · 위 사진을 길게 눌러 ‘사진에 저장’ 하세요");
+      return;
+    }
+    openResultPhotoModal(url1, d, which, url2 || null, { clean: true });
   }
   function dataUrlToBlob(dataUrl) {
     var bin = atob(String(dataUrl).split(",")[1] || "");
@@ -3914,7 +4011,7 @@
       if (saveBtn) { saveBtn.hidden = true; saveBtn.style.display = "none"; }
       if (pair) { pair.hidden = true; pair.style.display = "none"; }
       if (guide) { guide.hidden = true; guide.style.display = "none"; }
-      if (lpNote) { lpNote.hidden = false; lpNote.textContent = "👆 사진을 꾹 눌러 사진함에 저장"; }
+      if (lpNote) { lpNote.hidden = false; lpNote.textContent = (IN_APP && IS_ANDROID_UA) ? "👆 사진을 꾹 눌러 저장 · 안 되면 우측 상단 ⋮ → 다른 브라우저로 열기" : "👆 사진을 꾹 눌러 사진함에 저장"; }
       if (pdfOpen) { pdfOpen.setAttribute("href", "https://8tongolf.com/pdf.html"); pdfOpen.hidden = false; pdfOpen.style.display = ""; }
       modal.classList.add("r11-clean");
       modal.classList.toggle("r11-single", items.length < 2);
@@ -3924,9 +4021,11 @@
       if (pair) { pair.style.display = ""; }
       if (guide) {
         guide.hidden = false; guide.style.display = "";
-        guide.textContent = items.length > 1
-          ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요."
-          : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.";
+        guide.textContent = IS_ANDROID_UA
+          ? "사진을 길게 눌러 ‘사진에 저장’ 하거나 아래 버튼으로 저장하세요. 인스타·카톡 안에서는 우측 상단 ⋮ → 다른 브라우저로 열기."
+          : (items.length > 1
+            ? "두 번째 사진(교정법)이 저장되지 않았으면 ‘② 교정 방법 저장’을 누르거나, 사진을 길게 눌러 ‘사진에 저장’을 누르세요."
+            : "위 사진을 길게 눌러 ‘사진에 저장’을 누르거나, 아래 버튼으로 저장하세요.");
       }
       if (lpNote) lpNote.hidden = true;
       if (pdfOpen) pdfOpen.hidden = true;
@@ -3976,7 +4075,7 @@
     if (IN_APP) { inAppSaveGuide(); return; }   /* r5: 인앱 WebView 에서는 다운로드가 막혀 거짓 ‘저장 완료’ 대신 Chrome 열기·링크 복사 */
     var items = (rpModalItems && rpModalItems.length) ? rpModalItems : ((rpModalDataUrl && rpModalDataUrl.indexOf("data:image") === 0) ? [{ url: rpModalDataUrl, name: rpModalFileName || RESULT_PHOTO_NAME, which: rpModalWhich || 1 }] : []);
     if (!items.length) { toast("저장할 사진이 없습니다. 다시 눌러 주십시오."); return; }
-    if (IS_IOS_UA && navigator.share && navigator.canShare) {
+    if (IS_MOBILE_SHARE && navigator.share && navigator.canShare) {
       var files = [];
       try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
       var canS = false;
@@ -4009,8 +4108,8 @@
       try { fOne = dataUrlToPngFile(dataUrl, fname); } catch (e0) { fOne = null; }
       if (fOne && shareFilesNow([fOne], "8TONGOLF 결과 카드",
           function () { try { gaEv("result_image_share", { which: w }); } catch (e1) {} flashSaved(lastSaveBtn); },
-          function () { openResultPhotoModal(dataUrl, d, w, null, { clean: true }); })) return;
-      openResultPhotoModal(dataUrl, d, w, null, { clean: true });
+          function () { resultPhotoShareFail(dataUrl, d, w, null); })) return;
+      resultPhotoShareFail(dataUrl, d, w, null);
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
@@ -4056,8 +4155,8 @@
       try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f1 = null; f2 = null; }
       if (f1 && f2 && shareFilesNow([f1, f2], "8TONGOLF 스윙 진단 결과 카드",
           function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(lastSaveBtn); toast("공유 시트에서 ‘이미지 저장’을 누르면 사진함에 저장됩니다"); },
-          function () { openResultPhotoModal(url1, d, "both", url2, { clean: true }); })) return;
-      openResultPhotoModal(url1, d, "both", url2, { clean: true });
+          function () { resultPhotoShareFail(url1, d, "both", url2); })) return;
+      resultPhotoShareFail(url1, d, "both", url2);
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }

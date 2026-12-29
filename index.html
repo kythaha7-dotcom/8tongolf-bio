@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://8tongolf.com/">
 <meta property="og:title" content="8TONGOLF | 원플레인 스윙 공식 프로필">
 <meta property="og:description" content="혼자 헷갈리는 내 스윙, 정확히 구분해 드립니다. 원플레인 스윙 교습 · 서울 논현 예약제 스튜디오. 1:1 레슨 카카오톡 오픈채팅 상담 · 8초 자가진단 · 협업 문의.">
-<meta property="og:image" content="https://8tongolf.com/og-cover-v2.png?v=v8">
+<meta property="og:image" content="https://8tongolf.com/og-cover-v2.png?v=r20">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="8TONGOLF | 원플레인 스윙 공식 프로필">
 <meta name="twitter:description" content="혼자 헷갈리는 내 스윙, 정확히 구분해 드립니다. 원플레인 스윙 교습 · 서울 논현 예약제 스튜디오. 1:1 레슨 카카오톡 오픈채팅 상담 · 8초 자가진단 · 협업 문의.">
-<meta name="twitter:image" content="https://8tongolf.com/og-cover-v2.png?v=v8">
+<meta name="twitter:image" content="https://8tongolf.com/og-cover-v2.png?v=r20">
 <link rel="canonical" href="https://8tongolf.com/">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -752,6 +752,27 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
   .mast .ribbon .rb-lesson{font-size:12px !important;min-height:30px;padding:0 9px;}
   .mast .ribbon .ribbon-lang{font-size:12px !important;min-height:30px;min-width:38px;padding:0 9px;}
 }
+
+/* ══ r20 (2026-12-30) — 홈 One plane vs Two plane 비교 사진 프레임 = 선택 창(IMG_7176) 정본 규격 ══
+   가운데 세로선 0 · 바깥 둘레만 스카이 #89CADC(좌) / 골드 #D4A72C(우) 2.5px 분할 테두리
+   상단 바: [1번] [원형 마크] One plane / [2번] [원형 마크] Two plane (선택 카드 .card-top 동일 규격) */
+.check-card .hero-fig{position:relative;border:2.5px solid transparent;border-radius:0;background:linear-gradient(#FFFFFF,#FFFFFF) padding-box,linear-gradient(90deg,#89CADC 0 50%,#D4A72C 50% 100%) border-box;overflow:hidden;}
+.check-card .fig-tabs{display:flex;height:38px;border:0;box-shadow:none;}
+.check-card .fig-tab{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start !important;gap:7px;padding:0 10px;font-size:15px;font-weight:600;letter-spacing:-.02em;line-height:1;color:#14171A;min-width:0;border:0;box-shadow:none !important;}
+.check-card .fig-tab.one{background:linear-gradient(180deg,#A5D7E6 0%,#89CADC 58%,#7CC0D4 100%) !important;color:#14171A !important;}
+.check-card .fig-tab.two{background:linear-gradient(180deg,#FFFEF4 0%,#FEFDE1 58%,#F7F1CA 100%) !important;color:#14171A !important;box-shadow:none !important;}
+.check-card .fig-tab b{font-weight:900;}
+.check-card .fig-tab .ft-key{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:30px;padding:0 7px;border-radius:3px;background:#14171A;color:#FEFDE1;font-size:12px;font-weight:900;letter-spacing:-.01em;line-height:1;}
+.check-card .fig-tab .mark{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:block;}
+.check-card .fig-tab .ft-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.check-card .fig-shot{position:relative;border:0 !important;border-top:1px solid rgba(20,23,26,.38) !important;border-radius:0;box-shadow:none !important;background:#FFFFFF;overflow:hidden;}
+.check-card .fig-shot img{display:block;width:100%;height:auto;}
+@media (min-width:960px){
+  .check-card .fig-tabs{height:clamp(34px,2.4vw,52px);}
+  .check-card .fig-tab{font-size:clamp(15px,1.02vw,20px);gap:clamp(7px,.6vw,12px);padding:0 clamp(10px,.9vw,18px);}
+  .check-card .fig-tab .ft-key{height:clamp(22px,1.6vw,32px);min-width:clamp(30px,2.2vw,46px);font-size:clamp(12px,.86vw,17px);padding:0 clamp(7px,.5vw,11px);}
+  .check-card .fig-tab .mark{width:clamp(24px,1.6vw,34px);height:clamp(24px,1.6vw,34px);}
+}
 </style>
 </head>
 <body>
@@ -786,8 +807,8 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
     <a class="check-card" href="https://8tongolf.com/check/">
       <figure class="hero-fig">
         <div class="fig-tabs">
-          <span class="fig-tab one"><img class="mark" src="assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span><b>One</b> plane</span></span>
-          <span class="fig-tab two"><span><b>Two</b> plane</span><img class="mark" src="assets/mark_twoplane.png" alt="" width="22" height="22" decoding="async"></span>
+          <span class="fig-tab one"><span class="ft-key">1번</span><img class="mark" src="assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span class="ft-name"><b>One</b> plane</span></span>
+          <span class="fig-tab two"><span class="ft-key">2번</span><img class="mark" src="assets/mark_twoplane.png" alt="" width="22" height="22" decoding="async"><span class="ft-name"><b>Two</b> plane</span></span>
         </div>
         <div class="fig-shot">
           <img src="assets/compare_swing_original.jpg" alt="원플레인과 투플레인 실제 동작 비교 사진 · 왼쪽 원플레인, 오른쪽 투플레인" width="1377" height="1142" decoding="async" fetchpriority="high">

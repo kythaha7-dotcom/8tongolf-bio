@@ -20,14 +20,14 @@
 <meta property="og:title" content="One Plane vs. Two Plane · Find Your Swing Type">
 <meta property="og:description" content="See which set of conditions your swing already follows. 6 steps · about 8 seconds · your result the moment step 6 ends.">
 <meta property="og:url" content="https://8tongolf.com/check/en/">
-<meta property="og:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=1">
+<meta property="og:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=r20">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="8TONGOLF — One Plane vs. Two Plane · Find your swing type · 8-second self check">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="One Plane vs. Two Plane · Find Your Swing Type">
 <meta name="twitter:description" content="See which set of conditions your swing already follows. 6 steps · about 8 seconds.">
-<meta name="twitter:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=1">
+<meta name="twitter:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=r20">
 <link rel="icon" type="image/png" href="../assets/mark_oneplane.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261229r19">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r20">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -238,8 +238,8 @@ body{letter-spacing:-.005em}
       <div class="dwrap i-lfig">
       <figure class="hero-fig">
         <div class="fig-tabs">
-          <span class="fig-tab one"><img class="mark" src="../assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span><b>One</b> plane</span></span>
-          <span class="fig-tab two"><span><b>Two</b> plane</span><img class="mark" src="../assets/mark_twoplane.png" alt="" width="22" height="22" decoding="async"></span>
+          <span class="fig-tab one"><span class="ft-key">No. 1</span><img class="mark" src="../assets/mark_oneplane.png" alt="" width="22" height="22" decoding="async"><span class="ft-name"><b>One</b> plane</span></span>
+          <span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark" src="../assets/mark_twoplane.png" alt="" width="22" height="22" decoding="async"><span class="ft-name"><b>Two</b> plane</span></span>
         </div>
         <div class="fig-shot">
           <img src="../assets/compare_swing_original.jpg" alt="One Plane and Two Plane swing comparison — One Plane on the left, Two Plane on the right" width="938" height="778" decoding="async" fetchpriority="high">
@@ -345,15 +345,7 @@ body{letter-spacing:-.005em}
 
       <div class="dwrap s-cards">
       <div class="cards" id="stepCards" role="group" aria-labelledby="stepName"></div>
-      <!-- r19 (2026-12-29) — story-style progress bar: 4.5s hold before the next photo · tap/hold the photo to pause -->
-      <div class="r19-story" id="r19Story" hidden>
-        <div class="r19-story-track" aria-hidden="true"><i class="r19-story-fill" id="r19StoryFill"></i></div>
-        <div class="r19-story-meta">
-          <span class="r19-story-cap" id="r19StoryCap">Next photo in</span>
-          <span class="r19-story-sec" id="r19StorySec">4.5s</span>
-          <button type="button" class="r19-story-pause" id="r19StoryPause" aria-pressed="false">⏸ Pause</button>
-        </div>
-      </div>
+      <!-- r20 (2026-12-30) — story progress bar moved inside the card photo (.card-shot) overlay: no separate white box -->
       </div>
 
       <div class="dwrap s-rest">
@@ -443,12 +435,12 @@ body{letter-spacing:-.005em}
             </figure>
           </div>
           <div class="r17-btns">
-            <button type="button" class="r17-btn r17-photo" id="r17SavePhotosBtn" aria-label="Save 2 result photos to Photos"><span class="r17-k">📸 Save Result Photos</span></button>
-            <a class="r17-btn r17-pdf" id="r17SavePdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4page_guide.pdf" data-loc="result_top" aria-label="Save 4-Page PDF"><span class="r17-k">📄 Save 4-Page PDF</span></a>
+            <button type="button" class="r17-btn r17-photo" id="r17SavePhotosBtn" aria-label="Save 2 result photos to Photos"><svg class="r17-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 3.5v10.5m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="r17-k">Save Result Photos</span></button>
+            <a class="r17-btn r17-pdf" id="r17SavePdfBtn" href="../assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" download="8TONGOLF_4page_guide.pdf" data-loc="result_top" aria-label="Save 4-Page PDF"><svg class="r17-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 3.5h6.6L18 7.9V20a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.6 3.5V8H18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 16h4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="r17-k">Save 4-Page PDF</span></a>
           </div>
         </div>
         <a class="r9-btn r9-chat" id="r9ChatBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="1:1 lesson inquiry — KakaoTalk Open Chat">
-          <svg class="r9-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" stroke="#DFB454" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="12.5" cy="11.5" r="1.05" fill="#DFB454"/><circle cx="16.4" cy="11.5" r="1.05" fill="#DFB454"/></svg>
+          <svg class="r9-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" stroke="#89CADC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.5" r="1.05" fill="#89CADC"/><circle cx="12.5" cy="11.5" r="1.05" fill="#89CADC"/><circle cx="16.4" cy="11.5" r="1.05" fill="#89CADC"/></svg>
           <span class="r9-k">1:1 Lesson Inquiry (KakaoTalk)</span>
         </a>
       </div>
@@ -771,9 +763,7 @@ body{letter-spacing:-.005em}
 <div class="mstep-bar" id="mobileStepBar" role="group" aria-label="STEP progress"></div>
 <button type="button" class="friend-cta-sticky" id="friendCtaSticky" hidden>Take the 8-sec check →</button>
 <div id="uxmImpact" class="uxm-impact" aria-hidden="true"></div>
-<div id="uxmThumbCta" class="uxm-thumb-cta" aria-label="Save 2 result photos">
-  <button type="button" class="utc-primary" id="uxmCtaSave" aria-label="Save 2 result photos (Summary · Fix) to Photos"><span class="utc-ico" aria-hidden="true">📸</span>Save 2 Result Photos <span class="utc-sub">(Summary · Fix)</span></button>
-</div>
+<!-- r20 (2026-12-30) — removed the duplicate fixed bottom save bar (Save 2 Result Photos): duplicates the top save area (#r17SaveArea) -->
 
 <script>
 (function () {
@@ -1133,13 +1123,20 @@ body{letter-spacing:-.005em}
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
     var pts = ptsArr.map(function (p) { return '<span class="pt">' + r19Mark(esc(p)) + '</span>'; }).join("");
     var markFile = plane === "one" ? "../assets/mark_oneplane.png" : "../assets/mark_twoplane.png";
+    /* r20 (2026-12-30) — story progress bar lives inside the chosen card photo (.card-shot) overlay, not a separate white box. */
+    var r20Story = '<span class="r19-story" hidden>'
+      + '<span class="r19-story-track" aria-hidden="true"><i class="r19-story-fill"></i></span>'
+      + '<span class="r19-story-meta">'
+      + '<span class="r19-story-cap"><span class="r19-story-sec">4.5</span><span class="r19-story-unit">s</span><span class="r19-story-rest"> · Tap or hold to pause</span></span>'
+      + '<span class="r19-story-pause" role="button" tabindex="0" aria-label="Pause" aria-pressed="false">⏸</span>'
+      + '</span></span>';
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
         + '<img class="shot-side" src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' side photo" width="260" height="420" loading="lazy" decoding="async">'
         + '<img class="shot-front" src="' + o.altImg + '" alt="' + label + ' · ' + esc(s.name) + ' front photo" width="260" height="420" loading="lazy" decoding="async">'
         + '<span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span>'
-        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span></span>'
-      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' swing photo" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span></span>';
+        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span>' + r20Story + '</span>'
+      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' swing photo" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span>' + r20Story + '</span>';
     var cls = "card " + plane + (neutral ? " blindcard slot-" + slot.toLowerCase() : "");
     var top = neutral
       ? '<span class="card-top"><span class="key">' + slot + '</span> <span class="plane"><b>Type</b></span></span>'
@@ -1242,24 +1239,34 @@ body{letter-spacing:-.005em}
     renderConf();
   });
 
-  /* ── r19 story-style progress bar (4.5s · tap/hold pause) ── */
-  function storyEls() { return { wrap: $("r19Story"), fill: $("r19StoryFill"), cap: $("r19StoryCap"), sec: $("r19StorySec"), btn: $("r19StoryPause") }; }
+  /* ── r19/r20 story-style progress bar (4.5s · tap/hold pause) — overlay inside the chosen card photo (.card-shot) ── */
+  function storyEls() {
+    var host = $("stepCards");
+    var card = host ? host.querySelector(".card.chosen") : null;
+    var q = function (sel) { return card ? card.querySelector(sel) : null; };
+    return { card: card, wrap: q(".r19-story"), fill: q(".r19-story-fill"), cap: q(".r19-story-cap"), sec: q(".r19-story-sec"), btn: q(".r19-story-pause") };
+  }
   function storyPausedNow() { return !!(story.userPaused || story.holding); }
   function storyLabel() {
     var e = storyEls(); if (!e.wrap) return;
     var pz = storyPausedNow();
     e.wrap.classList.toggle("is-paused", pz);
     if (e.btn) {
-      e.btn.textContent = pz ? "▶ Resume" : "⏸ Pause";
+      e.btn.textContent = pz ? "▶" : "⏸";
       e.btn.setAttribute("aria-pressed", pz ? "true" : "false");
+      e.btn.setAttribute("aria-label", pz ? "Resume" : "Pause");
     }
-    if (e.cap) e.cap.textContent = pz ? "Paused · tap the photo to continue" : "Next photo in";
+    if (e.cap) {
+      if (pz) e.cap.textContent = "Paused · tap to resume";
+      else e.cap.innerHTML = '<span class="r19-story-sec">' + (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + '</span><span class="r19-story-unit">s</span><span class="r19-story-rest"> · Tap or hold to pause</span>';
+    }
   }
   function storyPaint() {
     var e = storyEls(); if (!e.wrap) return;
     var p = Math.max(0, Math.min(1, story.elapsed / R19_STORY_MS));
     if (e.fill) e.fill.style.width = (p * 100).toFixed(2) + "%";
-    if (e.sec) e.sec.textContent = storyPausedNow() ? "⏸" : ((Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + "s");
+    var secEl = e.card ? e.card.querySelector(".r19-story-sec") : null;
+    if (secEl && !storyPausedNow()) secEl.textContent = (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1);
     e.wrap.setAttribute("data-p", p.toFixed(3));
   }
   function storyLoop(ts) {
@@ -1307,7 +1314,7 @@ body{letter-spacing:-.005em}
     var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
     host.addEventListener("pointerdown", function (ev) {
       if (!story.active) return;
-      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle, .r19-story-pause")) { downValid = false; return; }
       downValid = true; moved = false;
       sx = ev.clientX || 0; sy = ev.clientY || 0;
       downAt = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -1329,24 +1336,19 @@ body{letter-spacing:-.005em}
     }
     host.addEventListener("pointerup", release);
     host.addEventListener("pointercancel", release);
-    var btn = $("r19StoryPause");
-    if (btn) btn.addEventListener("click", function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (!story.active) return;
-      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
-    });
-    var wrap = $("r19Story");
-    if (wrap) wrap.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest("#r19StoryPause")) return;
-      if (!story.active) return;
-      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
-    });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && story.active) storySetPaused(true);
     });
   })();
 
   $("stepCards").addEventListener("click", function (ev) {
+    /* r20: small pause control inside the photo overlay (.r19-story-pause) = pause/resume toggle */
+    var pb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    if (pb) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      return;
+    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -1399,6 +1401,13 @@ body{letter-spacing:-.005em}
    
   $("stepCards").addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+    var kpb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
+    if (kpb) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (story.active) { story.userPaused = !story.userPaused; storyLabel(); storyPaint(); }
+      return;
+    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -2650,16 +2659,21 @@ body{letter-spacing:-.005em}
     img.setAttribute("width", String(w));
     img.setAttribute("height", String(h));
     img.classList.toggle("tall", h > w);
-    $("cardDl").href = dataUrl;
+    /* r20 — Android Chrome blocks data: URL downloads / new-tab opens → use Blob objectURL */
+    try { if (window.__cardSheetBlobUrl) URL.revokeObjectURL(window.__cardSheetBlobUrl); } catch (eR0) {}
+    var sheetBlobUrl = "";
+    try { sheetBlobUrl = URL.createObjectURL(dataUrlToBlob(dataUrl)); window.__cardSheetBlobUrl = sheetBlobUrl; } catch (eB0) { sheetBlobUrl = ""; }
+    var sheetHref = sheetBlobUrl || dataUrl;
+    $("cardDl").href = sheetHref;
     $("cardDl").setAttribute("download", filename);
     $("cardDl").textContent = "⬇ Save PNG (" + filename + ")";
-    $("cardOpen").href = dataUrl;
+    $("cardOpen").href = sheetHref;
     $("cardShareBtn").hidden = true;
     cardShareFile = null;
     var canShare = false;
     try {
       /* r4: share-sheet save is iOS only — Android Chrome / Samsung Internet save straight via <a download> */
-      if (IS_MOBILE_SHARE && !IS_ANDROID_UA && navigator.canShare && window.File) {
+      if (IS_MOBILE_SHARE && navigator.canShare && window.File) {
         var file = dataUrlToPngFile(dataUrl, filename);
         if (navigator.canShare({ files: [file] })) { cardShareFile = file; canShare = true; }
       }
@@ -2669,18 +2683,23 @@ body{letter-spacing:-.005em}
     /* r11 — in-app: no warning box, no link copy. Share-sheet button (if supported) + hold-to-save guide only */
     var cdl = $("cardDl"), cop = $("cardOpen");
     if (IN_APP) {
+      /* r20 — never leave 0 save controls in Galaxy in-app: hide only <a download>, keep ‘Open image in a new tab’ (blob URL) */
       if (cdl) { cdl.hidden = true; cdl.style.display = "none"; }
-      if (cop) { cop.hidden = true; cop.style.display = "none"; }
+      if (cop) { cop.hidden = false; cop.style.display = ""; cop.textContent = IS_ANDROID_UA ? "🖼 Open image in a new tab (hold to save)" : "Open image in a new tab"; }
       if ($("cardShareBtn")) $("cardShareBtn").hidden = !canShare;
+      $("cardSaveGuide").textContent = IS_ANDROID_UA
+        ? (canShare ? "Tap ‘Save via share sheet’ or press and hold the image to save it. If that fails, tap ⋮ (top right) → Open in another browser (Chrome · Samsung Internet)."
+                    : "Press and hold the image to save it. If that fails, tap ⋮ (top right) → Open in another browser (Chrome · Samsung Internet).")
+        : (canShare ? "Tap ‘Save via share sheet’ or press and hold the image to save it." : "Press and hold the image below to save it to Photos.");
     } else {
       if (cdl) { cdl.hidden = false; cdl.style.display = ""; }
-      if (cop) { cop.hidden = false; cop.style.display = ""; }
+      if (cop) { cop.hidden = false; cop.style.display = ""; cop.textContent = "Open image in a new tab"; }
     }
     modal.hidden = false;
     if (!canShare) {
       var dlOk = false;
       if (!IN_APP) { dlOk = triggerDownload(dataUrl, filename); }
-      toast(IN_APP ? "Press and hold the image to save it." : (dlOk ? "Tried to save the PNG · if it fails, press and hold the image to save." : "Saving was blocked · press and hold the image to save."));
+      toast(IN_APP ? (IS_ANDROID_UA ? "Hold the image to save · if blocked, ⋮ (top right) → open in another browser" : "Press and hold the image to save it.") : (dlOk ? "Tried to save the PNG · if it fails, press and hold the image to save." : "Saving was blocked · press and hold the image to save."));
     } else {
       toast("Use ‘Save from share sheet’ or press and hold the image to save it.");
     }
@@ -2891,13 +2910,24 @@ body{letter-spacing:-.005em}
     } catch (e) { return true; }
   }
 
+  /* r20 — 카드 02 상단 '내 6단계 한 줄 띠'용: 단계별 내가 고른 방향 사진 6장(+혼합형은 양쪽 비교 사진) */
+  function resultStepPick(d, i) {
+    if (d.kind === "pure-one") return "one";
+    if (d.kind === "pure-two") return "two";
+    return (d.one && d.one.indexOf(i) >= 0) ? "one" : "two";
+  }
   function stepPhotosNeeded(d) {
-    var list = [];
-    if (!d || d.kind !== "mixed") return list;
-    resultMixedSteps(d).forEach(function (ix) {
-      list.push({ key: ix + "_one", src: STEPS[ix].one.img });
-      list.push({ key: ix + "_two", src: STEPS[ix].two.img });
-    });
+    var list = [], seen = {};
+    function add(ix, side) {
+      var k = ix + "_" + side;
+      if (seen[k]) return; seen[k] = 1;
+      list.push({ key: k, src: STEPS[ix][side].img });
+    }
+    if (!d) return list;
+    if (d.kind === "mixed") {
+      resultMixedSteps(d).forEach(function (ix) { add(ix, "one"); add(ix, "two"); });
+    }
+    for (var i = 0; i < 6; i++) add(i, resultStepPick(d, i));
     return list;
   }
   function baseMarksDrawable() {
@@ -3871,31 +3901,31 @@ body{letter-spacing:-.005em}
       c.fillStyle = GOLD; c.fillRect(0, 82, W, 2);
 
        
-      put(identity + " · One Plane " + d.o + " · Two Plane " + d.t, M, 112, "800 21px " + SANS, INK, "left", 0, "sub-l");
-      ls(2); put("ONE PLANE vs. TWO PLANE", W - M, 112, "800 18px " + SANS, QUIET, "right", 0, "sub-r"); ls(0);
-      c.fillStyle = GOLD; c.fillRect(M, 121, CW, 3);
-      c.fillStyle = "rgba(20,23,26,.16)"; c.fillRect(0, 124, W, 1);
+      put(identity + " · One Plane " + d.o + " · Two Plane " + d.t, M, 102, "800 21px " + SANS, INK, "left", 0, "sub-l");
+      ls(2); put("ONE PLANE vs. TWO PLANE", W - M, 102, "800 18px " + SANS, QUIET, "right", 0, "sub-r"); ls(0);
+      c.fillStyle = GOLD; c.fillRect(M, 110, CW, 3);
+      c.fillStyle = "rgba(20,23,26,.16)"; c.fillRect(0, 113, W, 1);
 
        
       ls(2); c.font = "900 19px " + SANS;
       var pillTxt = isMixed ? "PRESCRIPTION · Move plan" : "PRESCRIPTION · Fix guide";
       var pillW = c.measureText(pillTxt).width + 34;
-      c.fillStyle = RED; rr(M, 134, pillW, 34, 4); c.fill();
-      put(pillTxt, M + 17, 157, "900 19px " + SANS, "#FFFFFF", "left", pillW - 20, "pill"); ls(0);
+      c.fillStyle = RED; rr(M, 122, pillW, 34, 4); c.fill();
+      put(pillTxt, M + 17, 145, "900 19px " + SANS, "#FFFFFF", "left", pillW - 20, "pill"); ls(0);
 
        
       var majPl = PLANE[practice.side];
       var tier2 = resultTier(d);
       var titleTxt = isMixed ? ("Move the " + mSteps.length + " mixed step" + (mSteps.length === 1 ? "" : "s") + " to " + majPl) : ("All 6 steps " + majPl);
-      var ts = 64;
+      var ts = 56;
       c.font = "900 " + ts + "px " + SERIF;
       while (ts > 40 && c.measureText(titleTxt).width > CW) { ts -= 4; c.font = "900 " + ts + "px " + SERIF; }
-      put(titleTxt, M, 238, "900 " + ts + "px " + SERIF, INK, "left", CW, "hero-title");
+      put(titleTxt, M, 217, "900 " + ts + "px " + SERIF, INK, "left", CW, "hero-title");
        
       c.font = "900 18px " + SANS;
       var tbTxt = tier2.badge;
       var tbW = c.measureText(tbTxt).width + 36, tbH = 34;
-      var tbX = W - M - tbW, tbY = 134;
+      var tbX = W - M - tbW, tbY = 122;
       c.fillStyle = tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#E8A21C" : "#D9AE38");
       rr(tbX, tbY, tbW, tbH, tbH / 2); c.fill();
       c.strokeStyle = tier2.key === "danger" ? "#5E0508" : (tier2.key === "warn" ? "#A36A00" : "#B08517"); c.lineWidth = 2; rr(tbX + 1, tbY + 1, tbW - 2, tbH - 2, (tbH - 2) / 2); c.stroke();
@@ -3905,10 +3935,10 @@ body{letter-spacing:-.005em}
       var subFs = 21;
       c.font = "900 " + subFs + "px " + SANS;
       while (subFs > 14 && c.measureText(subTxt).width > CW) { subFs -= 1; c.font = "900 " + subFs + "px " + SANS; }
-      put(subTxt, M, 274, "900 " + subFs + "px " + SANS, tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#9A5A00" : INK), "left", CW, "tier-line");
+      put(subTxt, M, 247, "900 " + subFs + "px " + SANS, tier2.key === "danger" ? "#9E0B0F" : (tier2.key === "warn" ? "#9A5A00" : INK), "left", CW, "tier-line");
 
        
-      var bnY = 290, bnH = 54;
+      var bnY = 252, bnH = 50;
       c.fillStyle = WHITE; rr(M, bnY, CW, bnH, 10); c.fill();
       c.strokeStyle = INK; c.lineWidth = 2; rr(M + 1, bnY + 1, CW - 2, bnH - 2, 10); c.stroke();
       if (isMixed) {
@@ -3918,33 +3948,33 @@ body{letter-spacing:-.005em}
         c.font = "900 " + bFs + "px " + SANS;
         var w1 = c.measureText(t1).width + 30, w2 = c.measureText(t2).width + 30;
         var bx1 = M + 14, bx2 = M + CW - 14 - w2;
-        c.fillStyle = curSide === "one" ? SKY : CREAM; rr(bx1, bnY + 11, w1, 32, 5); c.fill();
-        c.strokeStyle = INK; c.lineWidth = 1.6; rr(bx1 + 0.8, bnY + 11.8, w1 - 1.6, 30.4, 5); c.stroke();
-        put(t1, bx1 + 15, bnY + 33, "900 " + bFs + "px " + SANS, INK, "left", w1 - 20, "dir-cur");
+        c.fillStyle = curSide === "one" ? SKY : CREAM; rr(bx1, bnY + 9, w1, 32, 5); c.fill();
+        c.strokeStyle = INK; c.lineWidth = 1.6; rr(bx1 + 0.8, bnY + 9.8, w1 - 1.6, 30.4, 5); c.stroke();
+        put(t1, bx1 + 15, bnY + 31, "900 " + bFs + "px " + SANS, INK, "left", w1 - 20, "dir-cur");
         var stepTxt = mSteps.map(function (ix2) { return pad2(STEPS[ix2].n) + " " + STEPS[ix2].name; }).join(" · ");
         var acx = bx2 - 24;
         var sXb = bx1 + w1 + 18, sMaxW = acx - 16 - sXb;
         var sFs = 20;
         c.font = "900 " + sFs + "px " + SANS;
         while (sFs > 11 && c.measureText(stepTxt).width > sMaxW) { sFs -= 1; c.font = "900 " + sFs + "px " + SANS; }
-        put(stepTxt, sXb, bnY + 33, "900 " + sFs + "px " + SANS, INK, "left", sMaxW, "dir-steps");
-        arrowGlyph(acx, bnY + 27, 24, RED, 3.4);
+        put(stepTxt, sXb, bnY + 31, "900 " + sFs + "px " + SANS, INK, "left", sMaxW, "dir-steps");
+        arrowGlyph(acx, bnY + 25, 24, RED, 3.4);
         var gb3 = c.createLinearGradient(bx2, 0, bx2 + w2, 0);
         gb3.addColorStop(0, "#F3DC92"); gb3.addColorStop(0.52, "#D9AE38"); gb3.addColorStop(1, "#BE8F1B");
-        c.fillStyle = gb3; rr(bx2, bnY + 11, w2, 32, 5); c.fill();
-        put(t2, bx2 + 15, bnY + 33, "900 " + bFs + "px " + SANS, "#1A1408", "left", w2 - 20, "dir-tgt");
+        c.fillStyle = gb3; rr(bx2, bnY + 9, w2, 32, 5); c.fill();
+        put(t2, bx2 + 15, bnY + 31, "900 " + bFs + "px " + SANS, "#1A1408", "left", w2 - 20, "dir-tgt");
       } else {
         var bFs2 = 21, othPl = PLANE[practice.side === "one" ? "two" : "one"];
         var q1 = "My swing: " + majPl + " 6/6";
         var wq = (c.font = "900 " + bFs2 + "px " + SANS, c.measureText(q1).width + 30);
         var gb4 = c.createLinearGradient(M + 14, 0, M + 14 + wq, 0);
         gb4.addColorStop(0, "#F3DC92"); gb4.addColorStop(0.52, "#D9AE38"); gb4.addColorStop(1, "#BE8F1B");
-        c.fillStyle = gb4; rr(M + 14, bnY + 11, wq, 32, 5); c.fill();
-        put(q1, M + 29, bnY + 33, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
+        c.fillStyle = gb4; rr(M + 14, bnY + 9, wq, 32, 5); c.fill();
+        put(q1, M + 29, bnY + 31, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
         var dnoteTxt = "No mixed steps · do not mix the other side’s (" + othPl + ") practice";
         var dnoteFs = 20, dnoteMaxW = CW - 28 - wq - 16; c.font = "800 " + dnoteFs + "px " + SANS;
         while (dnoteFs > 12 && c.measureText(dnoteTxt).width > dnoteMaxW) { dnoteFs -= 1; c.font = "800 " + dnoteFs + "px " + SANS; }
-        put(dnoteTxt, M + 14 + wq + 16, bnY + 33, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
+        put(dnoteTxt, M + 14 + wq + 16, bnY + 31, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
       }
 
        
@@ -3953,7 +3983,7 @@ body{letter-spacing:-.005em}
       if (isMixed) {
         var rTie = d.o === 3 && d.t === 3;
         var rParas = rTie ? mixedTieReasonLines(d) : [mixedReasonLine(d)];
-        var rBoxX = M, rBoxW = CW, rBoxTop = bnY + bnH + 8;
+        var rBoxX = M, rBoxW = CW, rBoxTop = bnY + bnH + 6;
         var rPadX = 18, rPadY = rTie ? 8 : 10;
         var rMaxW = rBoxW - rPadX * 2 - 2;
         function wrapReason(fs) {
@@ -3992,11 +4022,41 @@ body{letter-spacing:-.005em}
       }
 
        
-      var secY = reasonBottom + (isMixed ? 26 : 28);
+      /* 5c · r20 — 내 6단계 한 방향 한 줄 띠: 01~06 썸네일 6장을 한 줄로 정렬
+         (순수 = 고른 방향 6장 컬러 · 혼합 = 내가 고른 6장 컬러 + 섞인 단계만 작은 크림슨 테두리) */
+      var stripTop = reasonBottom + 6;
+      var stripH = 84, tileW = Math.round(stripH * 0.8);
+      var tileGap = (CW - tileW * 6) / 5;
+      var stripPicks = [];
+      for (var si = 0; si < 6; si++) {
+        var sPl = resultStepPick(d, si);
+        stripPicks.push(sPl);
+        var sImg = marks && marks.steps ? marks.steps[si + "_" + sPl] : null;
+        var sX = Math.round(M + si * (tileW + tileGap));
+        var sMix = isMixed && mSteps.indexOf(si) >= 0;
+        drawPhotoTile(sImg, sX, stripTop, tileW, stripH, 8, "strip_" + pad2(si + 1) + "_" + sPl);
+        if (sMix) {
+          c.strokeStyle = RED; c.lineWidth = 3.2;
+          rr(sX + 1.6, stripTop + 1.6, tileW - 3.2, stripH - 3.2, 7); c.stroke();
+        }
+        var chipW = 26, chipH = 18;
+        c.fillStyle = sMix ? RED : (sPl === "one" ? SKY : CREAM);
+        rr(sX + 5, stripTop + stripH - chipH - 5, chipW, chipH, 4); c.fill();
+        if (!sMix) {
+          c.strokeStyle = sPl === "one" ? "rgba(20,23,26,.4)" : CREAM_LINE; c.lineWidth = 1.2;
+          rr(sX + 5.6, stripTop + stripH - chipH - 4.4, chipW - 1.2, chipH - 1.2, 4); c.stroke();
+        }
+        put(pad2(si + 1), sX + 5 + chipW / 2, stripTop + stripH - 5 - Math.round(chipH * 0.26), "900 13px " + DISP, sMix ? "#FFFFFF" : INK, "center", chipW - 2, "c2-strip-n");
+      }
+      var stripBottom = stripTop + stripH;
+      window.__r20Strip = { top: stripTop, h: stripH, bottom: stripBottom, tileW: tileW, gap: Math.round(tileGap * 10) / 10, picks: stripPicks, mixed: isMixed ? mSteps.slice() : [] };
+
+      /* 6 · 섹션 헤더 */
+      var secY = stripBottom + 12;
       put(isMixed ? "STEP BY STEP · Move only the mixed steps" : "STEP BY STEP · My 6 steps in one line", M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
       put(isMixed ? "Left = current pick · Right = direction to move" : "Your chosen direction as-is", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
-      c.fillStyle = INK; c.fillRect(M, secY + 8, CW, 3);
-      var rowsBottom = secY + 20;
+      c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);
+      var rowsBottom = secY + 14;
 
        
       function drawPhotoTile(img, px, py, pw, ph, r, metaTag) {
@@ -4085,7 +4145,7 @@ body{letter-spacing:-.005em}
           ];
         }
         function blocksH(bs) { var n = 0; for (var bi2 = 0; bi2 < bs.length; bi2++) n += bs[bi2].lines.length; return n * bLH + (bs.length - 1) * blkGap; }
-        var rY = secY + 20 + xg;
+        var rY = secY + 14 + xg;
         for (var mi = 0; mi < mSteps.length; mi++) {
           var ix = mSteps[mi], s = STEPS[ix];
           var bCur = mkBlocks(VER_3L[ix][curSide]), bTgt = mkBlocks(VER_3L[ix][tgtSide]);
@@ -4096,18 +4156,18 @@ body{letter-spacing:-.005em}
           c.font = "700 " + avFs + "px " + SANS;
           var avl = wrap(avTxt, rowW - padR * 2 - 4);
           var avH = avl.length * avLH;
-          var rowH = 8 + 34 + 8 + cellH + 7 + avH + 7 + padEx;
+          var rowH = 6 + 30 + 6 + cellH + 4 + avH + 4 + padEx;
           c.fillStyle = WHITE; rr(rowX, rY, rowW, rowH, 12); c.fill();
           c.strokeStyle = LINE; c.lineWidth = 1.6; rr(rowX + 0.8, rY + 0.8, rowW - 1.6, rowH - 1.6, 12); c.stroke();
           var rOff = Math.round(padEx / 2);
-          c.fillStyle = RED; rr(rowX + 14, rY + 8 + rOff, 36, 30, 6); c.fill();
-          put(pad2(s.n), rowX + 32, rY + 30 + rOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
-          put(s.name, rowX + 60, rY + 31 + rOff, "900 23px " + SANS, INK, "left", 240, "c2-name");
+          c.fillStyle = RED; rr(rowX + 14, rY + 5 + rOff, 36, 28, 6); c.fill();
+          put(pad2(s.n), rowX + 32, rY + 26 + rOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
+          put(s.name, rowX + 60, rY + 27 + rOff, "900 23px " + SANS, INK, "left", 240, "c2-name");
           var mFs = 16;
           var ct1 = "Now: " + curPl, ct2 = "Direction to move: " + tgtPl;
           c.font = "900 " + mFs + "px " + SANS;
           var cw1 = c.measureText(ct1).width + 18, cw2 = c.measureText(ct2).width + 18;
-          var cy2 = rY + 10 + rOff;
+          var cy2 = rY + 7 + rOff;
           var cx2 = rowX + rowW - 14 - cw2;
           var gb5 = c.createLinearGradient(cx2, 0, cx2 + cw2, 0);
           gb5.addColorStop(0, "#F3DC92"); gb5.addColorStop(0.52, "#D9AE38"); gb5.addColorStop(1, "#BE8F1B");
@@ -4118,7 +4178,7 @@ body{letter-spacing:-.005em}
           c.fillStyle = curSide === "one" ? SKY : CREAM; rr(cx1, cy2, cw1, 26, 4); c.fill();
           c.strokeStyle = INK; c.lineWidth = 1.4; rr(cx1 + 0.7, cy2 + 0.7, cw1 - 1.4, 24.6, 4); c.stroke();
           put(ct1, cx1 + 9, cy2 + 18, "900 " + mFs + "px " + SANS, INK, "left", cw1 - 12, "c2-chip-cur");
-          var bodyY = rY + 8 + 34 + 8 + Math.round(padEx / 2);
+          var bodyY = rY + 6 + 30 + 6 + Math.round(padEx / 2);
           var imgCur = marks && marks.steps ? marks.steps[ix + "_" + curSide] : null;
           var imgTgt = marks && marks.steps ? marks.steps[ix + "_" + tgtSide] : null;
           drawStepCell(rowX + padR, bodyY, cellW, cellH, curSide, "Current pick", bCur, bFs, bLH, blkGap, labFs, pillW, pillH, imgCur, photoH, pad2(s.n) + "_" + curSide);
@@ -4126,55 +4186,60 @@ body{letter-spacing:-.005em}
           var acx2 = rowX + padR + cellW + cellGap / 2, acy2 = bodyY + cellH / 2;
           c.beginPath(); c.arc(acx2, acy2, 17, 0, Math.PI * 2); c.fillStyle = GOLD; c.fill();
           arrowGlyph(acx2, acy2, 18, "#FFFFFF", 3.2);
-          var avY0 = bodyY + cellH + 7 + Math.round(padEx / 2);
+          var avY0 = bodyY + cellH + 4 + Math.round(padEx / 2);
           for (var ai = 0; ai < avl.length; ai++) put(avl[ai], rowX + padR, avY0 + Math.round(avFs * 0.95) + ai * avLH, "700 " + avFs + "px " + SANS, "#6A4B00", "left", rowW - padR * 2 - 4, "c2-avoid");
-          rY += rowH + 10 + xg;
+          rY += rowH + 6 + xg;
         }
-        rowsBottom = mSteps.length ? rY - (10 + xg) : secY + 20;
+        rowsBottom = mSteps.length ? rY - (6 + xg) : secY + 14;
       } else {
-        var pFs2 = Math.round(20 * sf), pLH = Math.round(26 * sf);
-        var avFs2 = Math.round(16.5 * sf), avLH2 = Math.round(21 * sf);
-         
+        /* r20 — pure 6-row table: larger core text (20→24 · +20%) · avoid line 16.5→19 · tidier spacing */
+        /* r20 EN — 영문은 문장이 길어 기본값을 더 키워 자동 맞춤(k) 후에도 KO와 같은 확대율 확보 */
+        var pFs2 = Math.round(25 * sf), pLH = Math.round(31 * sf);
+        var avFs2 = Math.round(22 * sf), avLH2 = Math.round(26 * sf);
+        var rowPadT = Math.round(4 * sf), rowPadB = Math.round(4 * sf), rowGap = Math.round(4 * sf);
         var P_NAME_X = M + 56;
-        var P_NAME_W = 160;                        
+        var P_NAME_W = 168;
         var P_BADGE_X = P_NAME_X + P_NAME_W + 8;
-        var P_BADGE_W = 80;                         
+        var P_BADGE_W = 84;
         var P_TEXT_X = P_BADGE_X + P_BADGE_W + 12;
         var P_TEXT_W = CW - (P_TEXT_X - M) - 16;
-        var py = secY + 20 + xg;
+        window.__r20Sizes = { family: "pure", pFs: pFs2, pLH: pLH, avFs: avFs2, avLH: avLH2 };
+        var py = secY + 14 + xg;
         for (var pi = 0; pi < 6; pi++) {
           var ps = STEPS[pi], side = practice.side;
           c.font = "700 " + pFs2 + "px " + SANS;
           var bl = wrap(STEP_BRIEF[pi][side], P_TEXT_W);
           c.font = "700 " + avFs2 + "px " + SANS;
           var avl2 = wrap("Never mix in · " + VER_DIFF[pi].avoid, P_TEXT_W);
-          var brH = bl.length * pLH, avH2 = avl2.length * avLH2;
-          var rh = 10 + Math.max(30, brH + 3 + avH2) + 10 + padEx;
+          var briefH = bl.length * pLH, avBlockH = avl2.length * avLH2;
+          var avTop = py + rowPadT + briefH + 4;
+          var rh = rowPadT + briefH + 4 + avBlockH + rowPadB + padEx;
           var pOff = Math.round(padEx / 2);
+          var baseY = py + rowPadT + pOff + Math.round(pFs2 * 0.82);
           c.fillStyle = WHITE; rr(M, py, CW, rh, 10); c.fill();
           c.strokeStyle = LINE; c.lineWidth = 1.6; rr(M + 0.8, py + 0.8, CW - 1.6, rh - 1.6, 10); c.stroke();
-          c.fillStyle = RED; rr(M + 12, py + 9 + pOff, 34, 28, 5); c.fill();
-          put(pad2(ps.n), M + 29, py + 30 + pOff, "900 19px " + DISP, "#FFFFFF", "center", 30, "c2-num");
-          var nameFs = 21;
+          c.fillStyle = RED; rr(M + 12, py + 5 + pOff, 36, 30, 5); c.fill();
+          put(pad2(ps.n), M + 30, py + 26 + pOff, "900 20px " + DISP, "#FFFFFF", "center", 32, "c2-num");
+          var nameFs = 23;
           c.font = "900 " + nameFs + "px " + SANS;
           while (nameFs > 11 && c.measureText(ps.name).width > P_NAME_W) { nameFs -= 1; c.font = "900 " + nameFs + "px " + SANS; }
-          put(ps.name, P_NAME_X, py + 31 + pOff, "900 " + nameFs + "px " + SANS, INK, "left", P_NAME_W, "c2-name");
+          put(ps.name, P_NAME_X, baseY, "900 " + nameFs + "px " + SANS, INK, "left", P_NAME_W, "c2-name");
           var ptxt = PLANE[side];
-          c.fillStyle = side === "one" ? SKY : CREAM; rr(P_BADGE_X, py + 10, P_BADGE_W, 24, 4); c.fill();
-          c.strokeStyle = side === "one" ? "rgba(20,23,26,.45)" : CREAM_LINE; c.lineWidth = 1.4; rr(P_BADGE_X + 0.7, py + 10.7, P_BADGE_W - 1.4, 22.6, 4); c.stroke();
-          var pbadgeFs = 15; c.font = "900 " + pbadgeFs + "px " + SANS;
+          c.fillStyle = side === "one" ? SKY : CREAM; rr(P_BADGE_X, py + 6 + pOff, P_BADGE_W, 26, 4); c.fill();
+          c.strokeStyle = side === "one" ? "rgba(20,23,26,.45)" : CREAM_LINE; c.lineWidth = 1.4; rr(P_BADGE_X + 0.7, py + 6.7 + pOff, P_BADGE_W - 1.4, 24.6, 4); c.stroke();
+          var pbadgeFs = 16; c.font = "900 " + pbadgeFs + "px " + SANS;
           while (pbadgeFs > 10 && c.measureText(ptxt).width > P_BADGE_W - 12) { pbadgeFs -= 1; c.font = "900 " + pbadgeFs + "px " + SANS; }
-          put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 27, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
-          for (var bi2 = 0; bi2 < bl.length; bi2++) put(bl[bi2], P_TEXT_X, py + 30 + pOff + bi2 * pLH, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
-          for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, py + 30 + pOff + brH + 3 + Math.round(avFs2 * 0.95) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
-          py += rh + 8 + xg;
+          put(ptxt, P_BADGE_X + P_BADGE_W / 2, py + 24 + pOff, "900 " + pbadgeFs + "px " + SANS, INK, "center", P_BADGE_W - 10, "c2-plane");
+          for (var bi2 = 0; bi2 < bl.length; bi2++) put(bl[bi2], P_TEXT_X, baseY + bi2 * pLH, "700 " + pFs2 + "px " + SANS, INK, "left", P_TEXT_W, "c2-brief");
+          for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, avTop + Math.round(avFs2 * 0.82) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
+          py += rh + rowGap + xg;
         }
-        rowsBottom = py - (8 + xg);
+        rowsBottom = py - (rowGap + xg);
       }
 
        
-      var remFs = Math.round(17.5 * sf), remLH = Math.round(22 * sf);
-      var remPadX = 14, remPadY = Math.round(9 * sf);
+      var remFs = Math.round(17.5 * sf), remLH = Math.round(20 * sf);
+      var remPadX = 14, remPadY = Math.round(5 * sf);
       var ruleBold = "900 " + remFs + "px " + SANS, ruleReg = "700 " + remFs + "px " + SANS;
       var ruleTail = PRACTICE_RULE.replace("Practice rule: ", "");
       var ruleRuns = [
@@ -4184,7 +4249,7 @@ body{letter-spacing:-.005em}
       var remW = CW - 28 - remPadX * 2 - 8;
       var remLines = wrapRuns(ruleRuns, remW);
       var remH = remPadY * 2 + remLines.length * remLH;
-      var remTop = rowsBottom + 12 + xg;
+      var remTop = rowsBottom + 6 + xg;
       c.fillStyle = CREAM; rr(M + 14, remTop, CW - 28, remH, 8); c.fill();
       c.strokeStyle = CREAM_LINE; c.lineWidth = 1.6; rr(M + 14.8, remTop + 0.8, CW - 29.6, remH - 1.6, 8); c.stroke();
       c.fillStyle = GOLD; rr(M + 14, remTop + 8, 5, remH - 16, 2.5); c.fill();
@@ -4203,16 +4268,16 @@ body{letter-spacing:-.005em}
       }
 
        
-      var dualTop = remTop + remH + 12 + xg;
+      var dualTop = remTop + remH + 6 + xg;
       var dualGap = 12, dualW = (CW - dualGap) / 2;
-      var dFs = Math.round(20 * sf), dLH = Math.round(26 * sf);
+      var dFs = Math.round(20 * sf), dLH = Math.round(24 * sf);
       c.font = "800 " + dFs + "px " + SANS;
       var okLines = wrap(practice.ok, dualW - 30);
       var badLines = wrap(practice.bad, dualW - 30);
       var dnl = Math.max(okLines.length, badLines.length);
       var dSubFs = Math.max(11, Math.round(14 * sf)), dSubLH = Math.round(dSubFs * 1.3) + 4;
       var hasDSub = !!(practice.okSub || practice.badSub);
-      var dualH = 12 + 30 + dnl * dLH + (hasDSub ? dSubLH : 0) + 10 + padEx;
+      var dualH = 6 + 22 + dnl * dLH + (hasDSub ? dSubLH : 0) + 6 + padEx;
 
       function drawDual(px, py2, pw, ph, isOk, title, tag, lines, subTxt) {
         c.fillStyle = isOk ? GREEN_BG : XBG; rr(px, py2, pw, ph, 12); c.fill();
@@ -4226,14 +4291,14 @@ body{letter-spacing:-.005em}
           c.font = "900 " + lfs + "px " + SANS; tjw = c.measureText(title).width;
           c.font = "800 " + tfs + "px " + SANS; tgw = c.measureText(tag).width;
         }
-        if (isOk) checkDot(px + 16 + 10, py2 + 12 + 14, 10.5, GREEN, "#FFFFFF");
-        else xDot(px + 16 + 10, py2 + 12 + 14, 10.5, XRED, "#FFFFFF");
-        put(title, px + 16 + icW, py2 + 12 + 21, "900 " + lfs + "px " + SANS, isOk ? GREEN_TXT : XTXT, "left", pw - 32 - icW, "c2-dual-l");
-        put(tag, px + 16 + icW + tjw + 8, py2 + 12 + 20, "800 " + tfs + "px " + SANS, isOk ? GREEN : XRED, "left", pw - 32 - icW - tjw - 12, "c2-dual-tag");
+        if (isOk) checkDot(px + 16 + 10, py2 + 6 + 11, 9, GREEN, "#FFFFFF");
+        else xDot(px + 16 + 10, py2 + 6 + 11, 9, XRED, "#FFFFFF");
+        put(title, px + 16 + icW, py2 + 6 + 17, "900 " + lfs + "px " + SANS, isOk ? GREEN_TXT : XTXT, "left", pw - 32 - icW, "c2-dual-l");
+        put(tag, px + 16 + icW + tjw + 8, py2 + 6 + 16, "800 " + tfs + "px " + SANS, isOk ? GREEN : XRED, "left", pw - 32 - icW - tjw - 12, "c2-dual-tag");
         var bf2 = "800 " + dFs + "px " + SANS;
-        var bY0 = py2 + 12 + 30 + Math.round(dFs * 0.92);
+        var bY0 = py2 + 6 + 22 + Math.round(dFs * 0.86);
         for (var i3 = 0; i3 < lines.length; i3++) put(lines[i3], px + 16, bY0 + i3 * dLH, bf2, isOk ? INK : "#5E5A55", "left", pw - 30, "c2-dual-b");
-        if (subTxt) put(subTxt, px + 16, py2 + 12 + 30 + dnl * dLH + Math.round(dSubFs * 0.9) + 2, "700 " + dSubFs + "px " + SANS, isOk ? "#5E7A46" : "#8A7A6E", "left", pw - 30, "c2-dual-sub");
+        if (subTxt) put(subTxt, px + 16, py2 + 6 + 22 + dnl * dLH + Math.round(dSubFs * 0.9) + 2, "700 " + dSubFs + "px " + SANS, isOk ? "#5E7A46" : "#8A7A6E", "left", pw - 30, "c2-dual-sub");
       }
       drawDual(M, dualTop, dualW, dualH, true, practice.okTitle, PRACTICE_LABEL.ok, okLines, practice.okSub);
       drawDual(M + dualW + dualGap, dualTop, dualW, dualH, false, practice.badTitle, PRACTICE_LABEL.bad, badLines, practice.badSub);
@@ -4292,7 +4357,7 @@ body{letter-spacing:-.005em}
     }
     window.__resultBuildTagInfo = { card: 2, text: CARD_BUILD_TAG, drawn: false };
 
-    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG };
+    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG, strip: window.__r20Strip || null, sizes: window.__r20Sizes || null };
     return cv;
   }
 
@@ -4464,7 +4529,25 @@ body{letter-spacing:-.005em}
     var files = [];
     try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
     if (files.length && shareFilesNow(files, "8TONGOLF result card")) return;
-    toast("Press and hold the photo to save it.");
+    toast(IS_ANDROID_UA ? "Hold the photo to save · if blocked, ⋮ (top right) → open in another browser" : "Press and hold the photo to save it.");
+  }
+  /* r20 — share-sheet failure/reject/unsupported landing:
+     Galaxy = per-photo save buttons modal (① summary ② fix guide) + (browser) Blob download fallback + (in-app) ⋮ → open in another browser
+     iPhone = clean preview modal (long-press to save) as before */
+  function resultPhotoShareFail(url1, d, which, url2) {
+    var isPair = which === "both";
+    if (IS_ANDROID_UA) {
+      openResultPhotoModal(url1, d, which, url2 || null, { clean: false });
+      if (IN_APP) {
+        toast("Hold the photo to save · if blocked, ⋮ (top right) → open in another browser");
+        return;
+      }
+      if (isPair && url2) { downloadResultPhotoPair(url1, url2, d); return; }
+      var okD = triggerDownload(url1, which === 2 ? RESULT_PHOTO_NAME2 : RESULT_PHOTO_NAME);
+      if (!okD) toast("Saving was blocked · press and hold the photo above to save it.");
+      return;
+    }
+    openResultPhotoModal(url1, d, which, url2 || null, { clean: true });
   }
   function dataUrlToBlob(dataUrl) {
     var bin = atob(String(dataUrl).split(",")[1] || "");
@@ -4530,7 +4613,7 @@ body{letter-spacing:-.005em}
       if (saveBtn) { saveBtn.hidden = true; saveBtn.style.display = "none"; }
       if (pair) { pair.hidden = true; pair.style.display = "none"; }
       if (guide) { guide.hidden = true; guide.style.display = "none"; }
-      if (lpNote) { lpNote.hidden = false; lpNote.textContent = "👆 Long-press a photo to save it to Photos"; }
+      if (lpNote) { lpNote.hidden = false; lpNote.textContent = (IN_APP && IS_ANDROID_UA) ? "👆 Hold the photo to save · if blocked, ⋮ (top right) → open in another browser" : "👆 Long-press a photo to save it to Photos"; }
       if (pdfOpen) { pdfOpen.setAttribute("href", "https://8tongolf.com/pdf.html"); pdfOpen.hidden = false; pdfOpen.style.display = ""; }
       modal.classList.add("r11-clean");
       modal.classList.toggle("r11-single", items.length < 2);
@@ -4540,9 +4623,11 @@ body{letter-spacing:-.005em}
       if (pair) { pair.style.display = ""; }
       if (guide) {
         guide.hidden = false; guide.style.display = "";
-        guide.textContent = items.length > 1
-          ? "If the second photo (fix guide) did not save, tap ‘② Save fix guide’ or press and hold the photo to save it."
-          : "Press and hold the photo above and tap ‘Save to Photos’, or use the button below.";
+        guide.textContent = IS_ANDROID_UA
+          ? "Press and hold a photo and tap ‘Save to Photos’, or use the buttons below. Inside Instagram / KakaoTalk, tap ⋮ (top right) → open in another browser."
+          : (items.length > 1
+            ? "If the second photo (fix guide) did not save, tap ‘② Save fix guide’ or press and hold the photo to save it."
+            : "Press and hold the photo above and tap ‘Save to Photos’, or use the button below.");
       }
       if (lpNote) lpNote.hidden = true;
       if (pdfOpen) pdfOpen.hidden = true;
@@ -4592,7 +4677,7 @@ body{letter-spacing:-.005em}
     if (IN_APP) { inAppSaveGuide(); return; }   /* r5: in-app WebView blocks downloads, so no false ‘Saved!’ */
     var items = (rpModalItems && rpModalItems.length) ? rpModalItems : ((rpModalDataUrl && rpModalDataUrl.indexOf("data:image") === 0) ? [{ url: rpModalDataUrl, name: rpModalFileName || RESULT_PHOTO_NAME, which: rpModalWhich || 1 }] : []);
     if (!items.length) { toast("No photo to save. Tap again."); return; }
-    if (IS_IOS_UA && navigator.share && navigator.canShare) {
+    if (IS_MOBILE_SHARE && navigator.share && navigator.canShare) {
       var files = [];
       try { items.forEach(function (it) { files.push(dataUrlToPngFile(it.url, it.name)); }); } catch (e) { files = []; }
       var canS = false;
@@ -4625,8 +4710,8 @@ body{letter-spacing:-.005em}
       try { fOne = dataUrlToPngFile(dataUrl, fname); } catch (e0) { fOne = null; }
       if (fOne && shareFilesNow([fOne], "8TONGOLF result card",
           function () { try { gaEv("result_image_share", { which: w }); } catch (e1) {} flashSaved(lastSaveBtn); },
-          function () { openResultPhotoModal(dataUrl, d, w, null, { clean: true }); })) return;
-      openResultPhotoModal(dataUrl, d, w, null, { clean: true });
+          function () { resultPhotoShareFail(dataUrl, d, w, null); })) return;
+      resultPhotoShareFail(dataUrl, d, w, null);
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(dataUrl, d, w); return; }
@@ -4670,8 +4755,8 @@ body{letter-spacing:-.005em}
       try { f1 = dataUrlToPngFile(url1, RESULT_PHOTO_NAME); f2 = dataUrlToPngFile(url2, RESULT_PHOTO_NAME2); } catch (e) { f1 = null; f2 = null; }
       if (f1 && f2 && shareFilesNow([f1, f2], "8TONGOLF swing check result cards",
           function () { try { gaEv("result_image_share", { which: "both" }); } catch (e1) {} flashSaved(lastSaveBtn); toast("Tap ‘Save Image’ in the share sheet to store them in Photos"); },
-          function () { openResultPhotoModal(url1, d, "both", url2, { clean: true }); })) return;
-      openResultPhotoModal(url1, d, "both", url2, { clean: true });
+          function () { resultPhotoShareFail(url1, d, "both", url2); })) return;
+      resultPhotoShareFail(url1, d, "both", url2);
       return;
     }
     if (!canNativeDownload()) { openResultPhotoModal(url1, d, "both", url2); return; }

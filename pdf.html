@@ -233,6 +233,8 @@ a{color:var(--ox);text-underline-offset:2px}
 .r19-pdfnote b{color:#FEFDE1;font-weight:900;}
 .r19-pdfbar.is-busy .r19-pdfsave{background:#ECE7DA;color:#5A5E62;box-shadow:none;}
 .r19-pdfbar.is-fallback .r19-pdfsave{background:#D4A72C;color:#14171A;box-shadow:0 2px 10px rgba(212,167,44,.35);}
+.r19-pdfopen{display:flex;align-items:center;justify-content:center;min-height:36px;margin:6px 2px 0;padding:6px 8px;border:1px solid rgba(254,253,225,.42);border-radius:7px;color:#FEFDE1;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.25;text-decoration:underline;text-underline-offset:3px;text-align:center;word-break:keep-all;}
+.r19-pdfopen:active{background:rgba(255,255,255,.12);}
 @media (min-width:960px){
   .r19-pdfbar{padding:8px 16px 7px;}
   .r19-pdfbar-row{max-width:720px;margin:0 auto;}
@@ -251,6 +253,7 @@ a{color:var(--ox);text-underline-offset:2px}
       <button type="button" class="r19-pdfsave" id="r19PdfSaveBtn"><span class="r19-ico" aria-hidden="true">📥</span>PDF 파일 저장</button>
     </div>
     <p class="r19-pdfnote" id="r19PdfSaveNote">누르면 <b>'파일에 저장'</b> 창이 떠요</p>
+    <a class="r19-pdfopen" id="r19PdfOpenBtn" href="https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7" target="_blank" rel="noopener">원본 PDF 바로 열기 ↗ (안 되면 ⋮ → 다른 브라우저로 열기)</a>
   </div>
 
   <header class="topbar">
@@ -376,7 +379,15 @@ a{color:var(--ox);text-underline-offset:2px}
    navigator.share({files:[File]}) 호출 → iOS/Android '파일에 저장' 시트가 바로 올라온다.
    미지원/실패: <a download> 폴백 + 1줄 안내(공유 버튼 □↑ → 파일에 저장) ══ */
 (function(){
-  var PDF_URL = "check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
+  /* r20 — 절대 HTTPS URL: Android WebView(인앱)에서 blob:/data: 대신 실제 PDF URL 열기·다운로드가 안정 동작 */
+  var PDF_URL = "https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
+  var IS_ANDROID_PDF = /Android/i.test(navigator.userAgent || "");
+  var IN_APP_PDF = /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line|NAVER|TikTok|musical_ly|Bytedance|Threads/i.test(navigator.userAgent || "");
+  function fallbackHintHtml() {
+    return IS_ANDROID_PDF
+      ? "누르면 PDF를 내려받아요 · 안 되면 <b>우측 상단 ⋮ → 다른 브라우저(Chrome/삼성인터넷)로 열기 → PDF 저장</b>"
+      : "누르면 PDF를 내려받아요 · 안 되면 <b>공유(□↑) → 파일에 저장</b>";
+  }
   var FILE_NAME = "8TONGOLF_4p_Guide.pdf";
   var TITLE = "8TONGOLF 4쪽 가이드";
   var bar = document.getElementById("r19PdfBar");
@@ -403,7 +414,7 @@ a{color:var(--ox);text-underline-offset:2px}
         canShareFiles = canShareNow();
         if (bar) bar.classList.remove("is-busy");
         if (!canShareFiles) {
-          setNote("누르면 PDF를 내려받아요 · 안 되면 <b>공유(□↑) → 파일에 저장</b>", true);
+          setNote(fallbackHintHtml(), true);
         } else {
           setNote("누르면 <b>'파일에 저장'</b> 창이 떠요");
         }
@@ -411,13 +422,19 @@ a{color:var(--ox);text-underline-offset:2px}
       }).catch(function () {
         failed = true;
         if (bar) bar.classList.remove("is-busy");
-        setNote("누르면 PDF를 내려받아요 · 안 되면 <b>공유(□↑) → 파일에 저장</b>", true);
+        setNote(fallbackHintHtml(), true);
         if (pending) { pending = false; downloadFallback(); }
       });
     } catch (e) { failed = true; }
   }
   function downloadFallback(){
     try {
+      /* r20 — Android 인앱 WebView 는 <a download>·blob 이 막히므로 실제 HTTPS PDF URL 을 바로 연다(원본 PDF 바로 열기와 동일) */
+      if (IS_ANDROID_PDF && IN_APP_PDF) {
+        ev("pdf_save_fallback", { page: "pdf", via: "https_open" });
+        try { var w = window.open(PDF_URL, "_blank"); if (!w) location.href = PDF_URL; } catch (eW) { location.href = PDF_URL; }
+        return;
+      }
       var a = document.createElement("a");
       a.href = PDF_URL; a.download = FILE_NAME; a.rel = "noopener";
       a.style.position = "fixed"; a.style.top = "-1000px";
@@ -440,7 +457,7 @@ a{color:var(--ox);text-underline-offset:2px}
         setNote("<b>'파일에 저장'</b> 창을 띄웠어요 · 저장을 마치면 완료됩니다");
       }).catch(function (err) {
         if (err && err.name === "AbortError") return; /* 사용자가 닫음 */
-        setNote("공유가 안 되면 <b>공유(□↑) → 파일에 저장</b> 을 눌러 주세요", true);
+        setNote(IS_ANDROID_PDF ? "공유가 안 되면 <b>우측 상단 ⋮ → 다른 브라우저로 열기 → PDF 저장</b>" : "공유가 안 되면 <b>공유(□↑) → 파일에 저장</b> 을 눌러 주세요", true);
         downloadFallback();
       });
       return;
