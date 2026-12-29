@@ -736,7 +736,7 @@ def browser_checks(root: Path, base=None):
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
             pg.goto(base + path, wait_until="load", timeout=60000)
-            pg.wait_for_timeout(1200)
+            pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE_JS)
             tag = f"[390] {path}"
             check(is_top_grad(m["afterBg"]), f"{tag} 헤더 ::after 2중 선 = 노랑 2px(위)+빨강 4px(아래)", str(m["afterBg"])[:120])
@@ -784,7 +784,7 @@ def browser_checks(root: Path, base=None):
             c = ctx_new(None, 1440, 900, False)
             pg = c.new_page()
             pg.goto(base + path, wait_until="load", timeout=60000)
-            pg.wait_for_timeout(1200)
+            pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE_JS)
             tagp = f"[1440x900] {path}"
             check(m["scrollH"] == 900, f"{tagp} 0스크롤 scrollHeight === 900", str(m["scrollH"]))
@@ -800,18 +800,18 @@ def browser_checks(root: Path, base=None):
         def flow(pg, pattern="111112", path="/check/"):
             pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
             boot_wait(pg)
-            pg.wait_for_timeout(1200)
+            pg.wait_for_timeout(250)
             pg.click("#startBtn", timeout=15000)
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(250)
             for i in range(6):
                 plane = "one" if pattern[i] == "1" else "two"
                 sel = f'#stepCards .card[data-plane="{plane}"]'
                 pg.wait_for_selector(sel, timeout=20000)
-                pg.wait_for_timeout(200)
+                prev_no = pg.evaluate("() => (document.getElementById('stepNo') || {}).textContent")
                 pg.click(sel)
-                pg.wait_for_timeout(350)
+                pg.wait_for_function("(p) => { const r = document.getElementById('screen-result'); if (r && !r.hidden) return true; const n = document.getElementById('stepNo'); return !!(n && n.textContent !== p); }", arg=prev_no, timeout=15000)
             pg.wait_for_function("() => document.getElementById('screen-result') && !document.getElementById('screen-result').hidden", timeout=20000)
-            pg.wait_for_timeout(2500)
+            pg.wait_for_timeout(1500)
 
         # ---- r17: 홈 375px 헤더 겹침 0 + GA lesson_kakao(header) ----
         c = ctx_new(UA_IPHONE, 375, 812, True)
@@ -842,17 +842,18 @@ def browser_checks(root: Path, base=None):
         def effect_flow(pg, pattern, path, reduced=False):
             pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
             boot_wait(pg)
-            pg.wait_for_timeout(1000)
+            pg.wait_for_timeout(250)
             pg.click("#startBtn", timeout=15000)
-            pg.wait_for_timeout(500)
+            pg.wait_for_timeout(250)
             for i in range(6):
                 plane = "one" if pattern[i] == "1" else "two"
                 sel = f'#stepCards .card[data-plane="{plane}"]'
                 pg.wait_for_selector(sel, timeout=20000)
-                pg.wait_for_timeout(260)
+                prev_no = pg.evaluate("() => (document.getElementById('stepNo') || {}).textContent")
                 pg.click(sel)
-                pg.wait_for_timeout(360)
+                pg.wait_for_function("(p) => { const r = document.getElementById('screen-result'); if (r && !r.hidden) return true; const n = document.getElementById('stepNo'); return !!(n && n.textContent !== p); }", arg=prev_no, timeout=15000)
             pg.wait_for_function("() => { const r=document.getElementById('screen-result'); return r && !r.hidden; }", timeout=25000)
+            pg.wait_for_timeout(150)
             pg.evaluate(FX_WATCH_JS)
             pg.wait_for_timeout(3300)
             return pg.evaluate(FX_SUM_JS)
@@ -1091,9 +1092,9 @@ def browser_checks(root: Path, base=None):
                     pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                     pg.wait_for_selector("#startBtn", timeout=20000)
                 boot_wait(pg)
-                pg.wait_for_timeout(1100)
+                pg.wait_for_timeout(300)
                 pg.click("#startBtn", timeout=15000)
-                pg.wait_for_timeout(600)
+                pg.wait_for_timeout(350)
                 # 1단계: 1번(one) 선택 → 스윕 링 스카이 블루 #89CADC + 전환 흔들림/번쩍임 0
                 s1 = r18_one(pg, "one", mode)
                 check(s1["preFrames"] > 0 and s1["chosenAnim"] == ["none"] and s1["preCardAnims"] == ["none"] and s1["preCardTfs"] == ["none"],
@@ -1147,7 +1148,7 @@ def browser_checks(root: Path, base=None):
                 pg.goto(base + path + query, wait_until="load", timeout=60000)
                 pg.wait_for_selector("#startBtn", timeout=20000)
             boot_wait(pg)
-            pg.wait_for_timeout(1100)
+            pg.wait_for_timeout(300)
             pg.click("#startBtn", timeout=15000)
             try:
                 pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=6000)
@@ -1273,7 +1274,7 @@ def browser_checks(root: Path, base=None):
                 pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                 pg.wait_for_selector("#startBtn", timeout=20000)
             boot_wait(pg)
-            pg.wait_for_timeout(1000)
+            pg.wait_for_timeout(300)
             intro = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
               const sels = ['.credit-line', '.mg-badge', '.mode-note', '.start-sub', '.fig-cap', '.mode-opt .mo-t', '.mode-opt .mo-s'];
               const o = {}; sels.forEach(s => o[s] = fs(s));
@@ -1364,7 +1365,7 @@ def browser_checks(root: Path, base=None):
         c = ctx_new(None, 1440, 900, False)
         pg = c.new_page()
         pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
-        pg.wait_for_timeout(1200)
+        pg.wait_for_timeout(600)
         pc = pg.evaluate("""() => { const q = s => document.querySelector(s); const b = q('#r19PdfSaveBtn'), bar = q('#r19PdfBar');
           const r = e => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.width), h: Math.round(x.height) }; };
           return { btn: b ? r(b) : null, bar: bar ? r(bar) : null, pos: bar ? getComputedStyle(bar).position : null, docW: document.documentElement.scrollWidth }; }""")
