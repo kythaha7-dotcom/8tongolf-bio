@@ -217,9 +217,41 @@ a{color:var(--ox);text-underline-offset:2px}
 .foot-copy{margin-top:3px}
 .foot-legal{min-height:30px;margin-top:0}
 </style>
+<style id="r19-pdf-savebar-20261229">
+/* ══ r19 (2026-12-29) — pdf.html 최상단 고정(sticky) 📥 PDF 파일 저장 바 ══
+   프로님 실기기 피드백: "누르면 화면만 뜨지 저장 칸이 떠야 된다" → 들어가자마자 보이는
+   큰 저장 버튼(#r19PdfSaveBtn) + ← 돌아가기. 누르면 navigator.share({files:[PDF]}) 로 iOS/Android '파일에 저장' 시트가 바로 올라온다. */
+.topbar{position:static !important;}
+.r19-pdfbar{position:sticky;top:0;z-index:70;background:#14171A;color:#FEFDE1;padding:8px 10px 7px;padding-top:calc(8px + env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 4px 14px rgba(20,23,26,.28);}
+.r19-pdfbar-row{display:flex;align-items:stretch;gap:8px;}
+.r19-pdfback{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 12px;border:1px solid rgba(254,253,225,.5);border-radius:8px;background:transparent;color:#FEFDE1;font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;}
+.r19-pdfback:active{background:rgba(255,255,255,.14);}
+.r19-pdfsave{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 10px;border:0;border-radius:8px;background:#89CADC;color:#14171A;font-family:var(--sans);font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1;box-shadow:0 2px 10px rgba(137,202,220,.35);-webkit-tap-highlight-color:transparent;cursor:pointer;white-space:nowrap;}
+.r19-pdfsave:active{background:#6FB6CC;transform:scale(.985);}
+.r19-pdfsave .r19-ico{font-size:18px;line-height:1;}
+.r19-pdfnote{margin:6px 2px 0;text-align:center;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;color:#C9CDD0;word-break:keep-all;}
+.r19-pdfnote b{color:#FEFDE1;font-weight:900;}
+.r19-pdfbar.is-busy .r19-pdfsave{background:#ECE7DA;color:#5A5E62;box-shadow:none;}
+.r19-pdfbar.is-fallback .r19-pdfsave{background:#D4A72C;color:#14171A;box-shadow:0 2px 10px rgba(212,167,44,.35);}
+@media (min-width:960px){
+  .r19-pdfbar{padding:8px 16px 7px;}
+  .r19-pdfbar-row{max-width:720px;margin:0 auto;}
+  .r19-pdfsave{flex:0 1 360px;margin-left:auto;font-size:18px;}
+  .r19-pdfnote{font-size:14px;}
+}
+</style>
 </head>
 <body>
 <main class="app">
+
+  <!-- r19 (2026-12-29) — 최상단 고정 저장 바: 누르면 '파일에 저장'(navigator.share files) 시트가 바로 뜬다 -->
+  <div class="r19-pdfbar" id="r19PdfBar" role="region" aria-label="PDF 파일 저장">
+    <div class="r19-pdfbar-row">
+      <button type="button" class="r19-pdfback" id="r19PdfBackBtn"><span aria-hidden="true">←</span> 돌아가기</button>
+      <button type="button" class="r19-pdfsave" id="r19PdfSaveBtn"><span class="r19-ico" aria-hidden="true">📥</span>PDF 파일 저장</button>
+    </div>
+    <p class="r19-pdfnote" id="r19PdfSaveNote">누르면 <b>'파일에 저장'</b> 창이 떠요</p>
+  </div>
 
   <header class="topbar">
     <div class="tb-rib"><span class="rb1"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"><i class="tb-dot" aria-hidden="true"></i></span><span class="rb2">4쪽 화보형 가이드</span></div>
@@ -337,6 +369,95 @@ a{color:var(--ox);text-underline-offset:2px}
     if (href.indexOf(".pdf") === -1) return;
     ev("pdf_viewer_raw_download", { page: "pdf", loc: a.classList.contains("tb-orig") ? "top" : "cta" });
   }, { passive: true });
+})();
+</script>
+<script id="r19-pdf-save-20261229">
+/* ══ r19 (2026-12-29) — 📥 PDF 파일 저장: 로드 직후 PDF를 미리 fetch 해 두고, 버튼 탭 순간(await 없이)
+   navigator.share({files:[File]}) 호출 → iOS/Android '파일에 저장' 시트가 바로 올라온다.
+   미지원/실패: <a download> 폴백 + 1줄 안내(공유 버튼 □↑ → 파일에 저장) ══ */
+(function(){
+  var PDF_URL = "check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
+  var FILE_NAME = "8TONGOLF_4p_Guide.pdf";
+  var TITLE = "8TONGOLF 4쪽 가이드";
+  var bar = document.getElementById("r19PdfBar");
+  var btn = document.getElementById("r19PdfSaveBtn");
+  var note = document.getElementById("r19PdfSaveNote");
+  var back = document.getElementById("r19PdfBackBtn");
+  if (!btn) return;
+  var pdfFile = null, pdfBlob = null, canShareFiles = false, failed = false, pending = false;
+  function ev(n, p){ try { if (typeof window.__8tEv === "function") window.__8tEv(n, p); } catch(e){} }
+  function setNote(html, fallback){ if (!note) return; note.innerHTML = html; if (bar) bar.classList.toggle("is-fallback", !!fallback); }
+  function canShareNow(){
+    try { return !!(pdfFile && navigator.canShare && navigator.share && navigator.canShare({ files: [pdfFile] })); } catch (e) { return false; }
+  }
+  /* 1) 로드 직후 미리 받아 둔다 — user gesture 안에서 await 없이 share() 를 부를 수 있게 */
+  function prefetch(){
+    try {
+      fetch(PDF_URL, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.blob();
+      }).then(function (b) {
+        pdfBlob = new Blob([b], { type: "application/pdf" });
+        try { pdfFile = new File([pdfBlob], FILE_NAME, { type: "application/pdf" }); }
+        catch (e) { pdfFile = pdfBlob; try { pdfFile.name = FILE_NAME; } catch (e2) {} }
+        canShareFiles = canShareNow();
+        if (bar) bar.classList.remove("is-busy");
+        if (!canShareFiles) {
+          setNote("누르면 PDF를 내려받아요 · 안 되면 <b>공유(□↑) → 파일에 저장</b>", true);
+        } else {
+          setNote("누르면 <b>'파일에 저장'</b> 창이 떠요");
+        }
+        if (pending) { pending = false; saveNow(); }
+      }).catch(function () {
+        failed = true;
+        if (bar) bar.classList.remove("is-busy");
+        setNote("누르면 PDF를 내려받아요 · 안 되면 <b>공유(□↑) → 파일에 저장</b>", true);
+        if (pending) { pending = false; downloadFallback(); }
+      });
+    } catch (e) { failed = true; }
+  }
+  function downloadFallback(){
+    try {
+      var a = document.createElement("a");
+      a.href = PDF_URL; a.download = FILE_NAME; a.rel = "noopener";
+      a.style.position = "fixed"; a.style.top = "-1000px";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      ev("pdf_save_fallback", { page: "pdf" });
+    } catch (e) {}
+  }
+  function saveNow(){
+    if (failed) { downloadFallback(); return; }
+    if (!pdfFile) { pending = true; if (bar) bar.classList.add("is-busy"); return; }
+    if (canShareNow()) {
+      /* user gesture 안에서 즉시 호출(await 없음) → iOS '파일에 저장' 시트 */
+      var p;
+      try {
+        p = navigator.share({ files: [pdfFile], title: TITLE });
+      } catch (e) { downloadFallback(); return; }
+      ev("pdf_save_share", { page: "pdf" });
+      if (p && p.then) p.then(function () {
+        setNote("<b>'파일에 저장'</b> 창을 띄웠어요 · 저장을 마치면 완료됩니다");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return; /* 사용자가 닫음 */
+        setNote("공유가 안 되면 <b>공유(□↑) → 파일에 저장</b> 을 눌러 주세요", true);
+        downloadFallback();
+      });
+      return;
+    }
+    downloadFallback();
+  }
+  btn.addEventListener("click", function (evn) { evn.preventDefault(); saveNow(); });
+  if (back) back.addEventListener("click", function (evn) {
+    evn.preventDefault();
+    ev("pdf_back", { page: "pdf" });
+    try { if (window.history.length > 1) { window.history.back(); return; } } catch (e) {}
+    try { location.href = "./check/"; } catch (e2) {}
+  });
+  /* 테스트/검증용 핸들 (읽기 전용) */
+  window.__r19Pdf = { get file(){ return pdfFile; }, get ready(){ return !!pdfFile; }, get canShare(){ return canShareNow(); }, get name(){ return pdfFile ? (pdfFile.name || "") : ""; } };
+  try { window.__r19Pdf.fileName = FILE_NAME; window.__r19Pdf.url = PDF_URL; } catch (e) {}
+  prefetch();
 })();
 </script>
 </body>

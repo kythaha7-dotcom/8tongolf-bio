@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261229r18">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261229r19">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -345,6 +345,15 @@ body{letter-spacing:-.005em}
 
       <div class="dwrap s-cards">
       <div class="cards" id="stepCards" role="group" aria-labelledby="stepName"></div>
+      <!-- r19 (2026-12-29) — story-style progress bar: 4.5s hold before the next photo · tap/hold the photo to pause -->
+      <div class="r19-story" id="r19Story" hidden>
+        <div class="r19-story-track" aria-hidden="true"><i class="r19-story-fill" id="r19StoryFill"></i></div>
+        <div class="r19-story-meta">
+          <span class="r19-story-cap" id="r19StoryCap">Next photo in</span>
+          <span class="r19-story-sec" id="r19StorySec">4.5s</span>
+          <button type="button" class="r19-story-pause" id="r19StoryPause" aria-pressed="false">⏸ Pause</button>
+        </div>
+      </div>
       </div>
 
       <div class="dwrap s-rest">
@@ -940,6 +949,11 @@ body{letter-spacing:-.005em}
   var state = [null, null, null, null, null, null];
   var cur = 0;
   var lock = false;
+  /* r19 (2026-12-29) — story-style progress bar: 4.5s hold before the next photo (step) + tap/hold pause
+     (QA only ?story=0 keeps the old r18 .38s transition — used by verify_invariants legacy flows) */
+  var R19_STORY_MS = 4500;
+  try { if (paramOf("story") === "0") R19_STORY_MS = 380; } catch (e) {}
+  var story = { active: false, elapsed: 0, last: 0, raf: 0, userPaused: false, holding: false, token: 0, next: null };
   var fromResult = false;
   var lastCode = "";
   var testMode = "blind"; /* blind | photo | study */
@@ -1086,13 +1100,38 @@ body{letter-spacing:-.005em}
   })();
 
   /* ── step render ── */
+  /* r19 (2026-12-29) — wrap only the key contrasting words of each compare bullet in <strong class="r19-kw"> (text unchanged) */
+  var R19_KWS = [
+    "Spine level from the front", "Wide stance", "Slight right tilt", "Narrow stance",
+    "Heel of hands first", "Face slightly closed", "Head first", "slightly open",
+    "Heel of hands behind the body", "Top height from the right shoulder line", "Inside, between the right ear", "Top height from the shoulder line up toward the ear", "Layoff", "Crossover",
+    "Centripetal", "Left hip back", "Centrifugal", "Left wall",
+    "In-to-in", "Fade", "In-to-out (1 o\u2019clock)", "Draw",
+    "Low inside wrap", "Eyes quickly to target", "High above left shoulder", "Eyes stay on the ball"
+  ];
+  function r19Mark(html) {
+    var s = String(html == null ? "" : html);
+    for (var i = 0; i < R19_KWS.length; i++) {
+      var kw = esc(R19_KWS[i]);
+      var from = 0, idx = -1;
+      while (true) {
+        var j = s.indexOf(kw, from);
+        if (j < 0) break;
+        var lt = s.lastIndexOf("<", j), gt = s.lastIndexOf(">", j);
+        if (lt <= gt) { idx = j; break; }
+        from = j + kw.length;
+      }
+      if (idx >= 0) s = s.slice(0, idx) + '<strong class="r19-kw">' + kw + '</strong>' + s.slice(idx + kw.length);
+    }
+    return s;
+  }
   function cardHtml(s, plane, neutral, slot) {
     var o = s[plane];
     var key = PLANE_KEY[plane], en = PLANE_EN[plane], ko = PLANE[plane];
     var label = neutral ? (slot + " type") : (key + " " + ko);
     var keyLabel = neutral ? slot : key;
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
-    var pts = ptsArr.map(function (p) { return '<span class="pt">' + esc(p) + '</span>'; }).join("");
+    var pts = ptsArr.map(function (p) { return '<span class="pt">' + r19Mark(esc(p)) + '</span>'; }).join("");
     var markFile = plane === "one" ? "../assets/mark_oneplane.png" : "../assets/mark_twoplane.png";
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
@@ -1138,6 +1177,7 @@ body{letter-spacing:-.005em}
   }
 
   function renderStep() {
+    storyCancel(); /* r19: close the progress bar when the step changes */
     var s = STEPS[cur];
     var neutral = testMode !== "study";
     var photo = testMode === "photo";
@@ -1202,11 +1242,116 @@ body{letter-spacing:-.005em}
     renderConf();
   });
 
+  /* ── r19 story-style progress bar (4.5s · tap/hold pause) ── */
+  function storyEls() { return { wrap: $("r19Story"), fill: $("r19StoryFill"), cap: $("r19StoryCap"), sec: $("r19StorySec"), btn: $("r19StoryPause") }; }
+  function storyPausedNow() { return !!(story.userPaused || story.holding); }
+  function storyLabel() {
+    var e = storyEls(); if (!e.wrap) return;
+    var pz = storyPausedNow();
+    e.wrap.classList.toggle("is-paused", pz);
+    if (e.btn) {
+      e.btn.textContent = pz ? "▶ Resume" : "⏸ Pause";
+      e.btn.setAttribute("aria-pressed", pz ? "true" : "false");
+    }
+    if (e.cap) e.cap.textContent = pz ? "Paused · tap the photo to continue" : "Next photo in";
+  }
+  function storyPaint() {
+    var e = storyEls(); if (!e.wrap) return;
+    var p = Math.max(0, Math.min(1, story.elapsed / R19_STORY_MS));
+    if (e.fill) e.fill.style.width = (p * 100).toFixed(2) + "%";
+    if (e.sec) e.sec.textContent = storyPausedNow() ? "⏸" : ((Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + "s");
+    e.wrap.setAttribute("data-p", p.toFixed(3));
+  }
+  function storyLoop(ts) {
+    if (!story.active) return;
+    var dt = story.last ? Math.min(80, ts - story.last) : 0;
+    story.last = ts;
+    if (!storyPausedNow()) story.elapsed += dt;
+    storyPaint();
+    if (story.elapsed >= R19_STORY_MS) { storyFinish(); return; }
+    story.raf = requestAnimationFrame(storyLoop);
+  }
+  function storyCancel() {
+    var e = storyEls();
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
+  }
+  function storySetPaused(on) {
+    if (!story.active) return;
+    story.userPaused = !!on; storyLabel(); storyPaint();
+  }
+  function storyStart(next, plane) {
+    var e = storyEls();
+    if (!(R19_STORY_MS > 1000) || !e.wrap) { story.active = false; setTimeout(next, R19_STORY_MS); return; }
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.token++;
+    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.next = next;
+    e.wrap.hidden = false; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p");
+    e.wrap.setAttribute("data-plane", plane === "two" ? "two" : "one"); /* r19: 진행 바 색 = 고른 쪽(원플 #89CADC · 투플 #D4A72C) */
+    if (e.fill) e.fill.style.width = "0%";
+    storyLabel(); storyPaint();
+    story.raf = requestAnimationFrame(storyLoop);
+  }
+  function storyFinish() {
+    if (!story.active) return;
+    var next = story.next;
+    story.active = false; story.next = null;
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
+    if (typeof next === "function") next();
+  }
+  (function () {
+    var host = $("stepCards");
+    if (!host) return;
+    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
+    host.addEventListener("pointerdown", function (ev) {
+      if (!story.active) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      downValid = true; moved = false;
+      sx = ev.clientX || 0; sy = ev.clientY || 0;
+      downAt = (window.performance && performance.now) ? performance.now() : Date.now();
+      story.holding = true; storyLabel(); storyPaint();
+    }, { passive: true });
+    host.addEventListener("pointermove", function (ev) {
+      if (!downValid) return;
+      var dx = (ev.clientX || 0) - sx, dy = (ev.clientY || 0) - sy;
+      if (dx * dx + dy * dy > 144) moved = true;
+    }, { passive: true });
+    function release() {
+      if (!story.active || !downValid) return;
+      downValid = false;
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var dur = now - downAt;
+      story.holding = false;
+      if (!moved && dur < 280) story.userPaused = !story.userPaused;
+      storyLabel(); storyPaint();
+    }
+    host.addEventListener("pointerup", release);
+    host.addEventListener("pointercancel", release);
+    var btn = $("r19StoryPause");
+    if (btn) btn.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!story.active) return;
+      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
+    });
+    var wrap = $("r19Story");
+    if (wrap) wrap.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("#r19StoryPause")) return;
+      if (!story.active) return;
+      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && story.active) storySetPaused(true);
+    });
+  })();
+
   $("stepCards").addEventListener("click", function (ev) {
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
       ev.stopPropagation();
+      storySetPaused(true); /* r19: pause the story while zooming the photo */
       var zc = zb.closest(".card");
       if (zc) openLightbox(zc);
       return;
@@ -1234,7 +1379,10 @@ body{letter-spacing:-.005em}
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    setTimeout(function () {
+    /* r19: after the .38s border sweep ring, the story-style progress bar fills for 4.5s, then the next photo (step) appears.
+       Tap the photo = pause/resume · hold = paused while pressed. */
+    storyStart(function () {
+      story.active = false;
       lock = false;
       if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
       var next = -1;
@@ -1245,7 +1393,7 @@ body{letter-spacing:-.005em}
       cur = next;
       renderStep();
       show("step");
-    }, 380); /* r18: 스윕 링 한 바퀴(.38s) 뒤 다음 단계 */
+    }, plane);
   });
 
    
@@ -1255,6 +1403,7 @@ body{letter-spacing:-.005em}
     if (zb) {
       ev.preventDefault();
       ev.stopPropagation();
+      storySetPaused(true); /* r19: pause the story while zooming the photo */
       var zc = zb.closest(".card");
       if (zc) openLightbox(zc);
       return;
@@ -1267,8 +1416,9 @@ body{letter-spacing:-.005em}
   });
 
   function jumpToStep(idx) {
-    if (lock) return;
+    if (lock && !story.active) return;
     if (isNaN(idx) || idx < 0 || idx > 5 || idx === cur) return;
+    if (story.active) { storyCancel(); lock = false; }
     fromResult = false;
     cur = idx;
     renderStep();
@@ -1287,7 +1437,8 @@ body{letter-spacing:-.005em}
   });
 
   $("backBtn").addEventListener("click", function () {
-    if (lock) return;
+    if (lock && !story.active) return;
+    if (story.active) { storyCancel(); lock = false; }
     if (fromResult) { fromResult = false; showResult(); return; }
     if (cur === 0) { setUrlCode(""); updateLocalHistory(); show("intro"); return; }
     cur -= 1;

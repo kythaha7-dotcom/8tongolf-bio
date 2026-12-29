@@ -42,10 +42,35 @@
     return out.join("");
   }
   function oxHtml(s) { var p = relSplit(s); return oxHas(p[0]) ? oxMainHtml(p[0]) + (p[1] ? '<span class="rel-en">' + esc(p[1]) + '</span>' : '') : relHtml(s); }
+  /* r19 (2026-12-29) — 카드 비교 포인트 핵심 차이 1~2단어만 굵게 (기존 문구 그대로 · 단어만 <strong class="r19-kw"> 로 감쌈) */
+  var R19_KWS = [
+    "정면 일자", "넓은 스탠스", "우측 기울임", "좁은 스탠스",
+    "손 두덩이 먼저", "헤드 약간 닫힘", "헤드 먼저", "살짝 열림",
+    "손 두덩이 등 뒤", "오른어깨 바깥선 기준", "오른귀~오른어깨", "오른어깨선 위쪽~귀", "레이오프", "크로스오버",
+    "구심력", "왼골반 뒤로", "원심력", "우→좌 체중 이동", "왼쪽 벽",
+    "인투인", "페이드", "인아웃(1시)", "드로우",
+    "낮게 안쪽 감김", "좌회전 완성", "높게 왼어깨(귀) 위", "시선 공에 오래"
+  ];
+  function r19Mark(html) {
+    var s = String(html == null ? "" : html);
+    for (var i = 0; i < R19_KWS.length; i++) {
+      var kw = esc(R19_KWS[i]);
+      var from = 0, idx = -1;
+      while (true) {
+        var j = s.indexOf(kw, from);
+        if (j < 0) break;
+        var lt = s.lastIndexOf("<", j), gt = s.lastIndexOf(">", j);
+        if (lt <= gt) { idx = j; break; } /* 태그 밖의 본문에서만 */
+        from = j + kw.length;
+      }
+      if (idx >= 0) s = s.slice(0, idx) + '<strong class="r19-kw">' + kw + '</strong>' + s.slice(idx + kw.length);
+    }
+    return s;
+  }
   function rowItHtml(cls, p) {
     var s = String(p == null ? "" : p), m = /^([OX]):(.*)$/.exec(s);
-    if (m) return '<span class="' + cls + ' oxrow ox-' + (m[1] === "O" ? "o" : "x") + '">' + oxBadge(m[1]) + '<span class="oxtx">' + relHtml(m[2]) + '</span></span>';
-    return '<span class="' + cls + '">' + relHtml(p) + '</span>';
+    if (m) return '<span class="' + cls + ' oxrow ox-' + (m[1] === "O" ? "o" : "x") + '">' + oxBadge(m[1]) + '<span class="oxtx">' + r19Mark(relHtml(m[2])) + '</span></span>';
+    return '<span class="' + cls + '">' + r19Mark(relHtml(p)) + '</span>';
   }
 
   /* 6단계 · 실제 동작 사진 24장(4:5 블러 최종본 · 720×900 · 정면·측면) + PDF 4쪽 혼합 미스/미스 사전 그대로 */
@@ -186,6 +211,11 @@
   var state = [null, null, null, null, null, null];
   var cur = 0;
   var lock = false;
+  /* r19 (2026-12-29) — 스토리식 진행 게이지 바: 카드 선택 뒤 다음 사진(단계)까지 4.5초 정지 + 터치/누름 일시정지
+     (QA 전용 ?story=0 이면 기존 r18 .38s 전환 그대로 — verify_invariants 레거시 플로우가 사용) */
+  var R19_STORY_MS = 4500;
+  try { if (paramOf("story") === "0") R19_STORY_MS = 380; } catch (e) {}
+  var story = { active: false, elapsed: 0, last: 0, raf: 0, userPaused: false, holding: false, token: 0, next: null };
   var fromResult = false;
   var lastCode = "";
   var testMode = "blind"; /* blind | photo | study */
@@ -384,6 +414,7 @@
   }
 
   function renderStep() {
+    storyCancel(); /* r19: 단계가 바뀌면 진행 바 닫기 */
     var s = STEPS[cur];
     var neutral = testMode !== "study";
     var photo = testMode === "photo";
@@ -448,11 +479,117 @@
     renderConf();
   });
 
+  /* ── r19 스토리식 진행 게이지 바 (4.5초 · 터치/누름 일시정지) ── */
+  function storyEls() { return { wrap: $("r19Story"), fill: $("r19StoryFill"), cap: $("r19StoryCap"), sec: $("r19StorySec"), btn: $("r19StoryPause") }; }
+  function storyPausedNow() { return !!(story.userPaused || story.holding); }
+  function storyLabel() {
+    var e = storyEls(); if (!e.wrap) return;
+    var pz = storyPausedNow();
+    e.wrap.classList.toggle("is-paused", pz);
+    if (e.btn) {
+      e.btn.textContent = pz ? T("▶ 계속 보기", "▶ Resume") : T("⏸ 일시정지", "⏸ Pause");
+      e.btn.setAttribute("aria-pressed", pz ? "true" : "false");
+    }
+    if (e.cap) e.cap.textContent = pz ? T("일시정지됨 · 사진을 눌러 계속", "Paused · tap the photo to continue") : T("다음 사진까지", "Next photo in");
+  }
+  function storyPaint() {
+    var e = storyEls(); if (!e.wrap) return;
+    var p = Math.max(0, Math.min(1, story.elapsed / R19_STORY_MS));
+    if (e.fill) e.fill.style.width = (p * 100).toFixed(2) + "%";
+    if (e.sec) e.sec.textContent = storyPausedNow() ? T("⏸", "⏸") : ((Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + T("초", "s"));
+    e.wrap.setAttribute("data-p", p.toFixed(3));
+  }
+  function storyLoop(ts) {
+    if (!story.active) return;
+    var dt = story.last ? Math.min(80, ts - story.last) : 0;
+    story.last = ts;
+    if (!storyPausedNow()) story.elapsed += dt;
+    storyPaint();
+    if (story.elapsed >= R19_STORY_MS) { storyFinish(); return; }
+    story.raf = requestAnimationFrame(storyLoop);
+  }
+  function storyCancel() {
+    var e = storyEls();
+    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
+  }
+  function storySetPaused(on) {
+    if (!story.active) return;
+    story.userPaused = !!on; storyLabel(); storyPaint();
+  }
+  function storyStart(next, plane) {
+    var e = storyEls();
+    if (!(R19_STORY_MS > 1000) || !e.wrap) { story.active = false; setTimeout(next, R19_STORY_MS); return; }
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    story.token++;
+    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.next = next;
+    e.wrap.hidden = false; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p");
+    e.wrap.setAttribute("data-plane", plane === "two" ? "two" : "one"); /* r19: 진행 바 색 = 고른 쪽(원플 #89CADC · 투플 #D4A72C) */
+    if (e.fill) e.fill.style.width = "0%";
+    storyLabel(); storyPaint();
+    story.raf = requestAnimationFrame(storyLoop);
+  }
+  function storyFinish() {
+    if (!story.active) return;
+    var next = story.next;
+    story.active = false; story.next = null;
+    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
+    var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
+    if (typeof next === "function") next();
+  }
+  /* 선택 후 4.5초 정지 중: 사진(카드) 짧게 탭 = 일시정지 토글 · 길게 누르는 동안 = 일시정지 (떼면 계속) */
+  (function () {
+    var host = $("stepCards");
+    if (!host) return;
+    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0;
+    host.addEventListener("pointerdown", function (ev) {
+      if (!story.active) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".zoom-btn, .pts-toggle")) { downValid = false; return; }
+      downValid = true; moved = false;
+      sx = ev.clientX || 0; sy = ev.clientY || 0;
+      downAt = (window.performance && performance.now) ? performance.now() : Date.now();
+      story.holding = true; storyLabel(); storyPaint();
+    }, { passive: true });
+    host.addEventListener("pointermove", function (ev) {
+      if (!downValid) return;
+      var dx = (ev.clientX || 0) - sx, dy = (ev.clientY || 0) - sy;
+      if (dx * dx + dy * dy > 144) moved = true; /* 12px 이상 끌면 스크롤로 보고 탭에서 제외 */
+    }, { passive: true });
+    function release() {
+      if (!story.active || !downValid) return;
+      downValid = false;
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var dur = now - downAt;
+      story.holding = false;
+      if (!moved && dur < 280) story.userPaused = !story.userPaused; /* 짧게 탭 = 일시정지 토글 · 길게 누름은 떼면 계속 */
+      storyLabel(); storyPaint();
+    }
+    host.addEventListener("pointerup", release);
+    host.addEventListener("pointercancel", release);
+    var btn = $("r19StoryPause");
+    if (btn) btn.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!story.active) return;
+      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
+    });
+    var wrap = $("r19Story");
+    if (wrap) wrap.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("#r19StoryPause")) return;
+      if (!story.active) return;
+      story.userPaused = !story.userPaused; storyLabel(); storyPaint();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && story.active) storySetPaused(true);
+    });
+  })();
+
   $("stepCards").addEventListener("click", function (ev) {
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
       ev.stopPropagation();
+      storySetPaused(true); /* r19: 사진 확대 중엔 스토리 정지 */
       var zc = zb.closest(".card");
       if (zc) openLightbox(zc);
       return;
@@ -480,7 +617,10 @@
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    setTimeout(function () {
+    /* r19: 선택 카드 테두리 스윕(.38s) 뒤 스토리식 진행 바가 4.5초 동안 차오른 다음 다음 사진(단계)으로 넘어간다.
+       진행 중 사진을 짧게 탭하면 일시정지/계속, 길게 누르면 누르는 동안 정지. */
+    storyStart(function () {
+      story.active = false;
       lock = false;
       if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
       var next = -1;
@@ -491,7 +631,7 @@
       cur = next;
       renderStep();
       show("step");
-    }, 380); /* r18: 스윕 링 한 바퀴(.38s) 뒤 다음 단계 */
+    }, plane);
   });
 
   /* 사진만 진단 모드 ‘설명 보기’ 토글 · Enter / Space 키보드 지원 (2026-12-23) */
@@ -513,8 +653,9 @@
   });
 
   function jumpToStep(idx) {
-    if (lock) return;
+    if (lock && !story.active) return;
     if (isNaN(idx) || idx < 0 || idx > 5 || idx === cur) return;
+    if (story.active) { storyCancel(); lock = false; }
     fromResult = false;
     cur = idx;
     renderStep();
@@ -533,7 +674,8 @@
   });
 
   $("backBtn").addEventListener("click", function () {
-    if (lock) return;
+    if (lock && !story.active) return;
+    if (story.active) { storyCancel(); lock = false; }
     if (fromResult) { fromResult = false; showResult(); return; }
     if (cur === 0) { setUrlCode(""); updateLocalHistory(); show("intro"); return; }
     cur -= 1;

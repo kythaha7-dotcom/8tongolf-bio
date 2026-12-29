@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261229r18" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261229r18")
-    check("check-app.css?v=20261229r18" in ko and "check-app.css?v=20261229r18" in en,
-          "check-app.css 캐시 버스터 = ?v=20261229r18 (ko/en)")
-    check("check-app-tail.js?v=20261229r18" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261229r18")
+    check("check-app.js?v=20261229r19" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261229r19")
+    check("check-app.css?v=20261229r19" in ko and "check-app.css?v=20261229r19" in en,
+          "check-app.css 캐시 버스터 = ?v=20261229r19 (ko/en)")
+    check("check-app-tail.js?v=20261229r19" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261229r19")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -371,8 +371,8 @@ def static_checks(root: Path):
               f"{name} cardHtml 에 스윕 링 요소(.card-sweep) 삽입")
         check('cards.classList.add("enter")' not in js,
               f"{name} renderStep 다음 카드 등장 애니메이션(.enter/cardIn) 제거")
-        check("}, 380);" in js,
-              f"{name} 카드 선택 후 전환 딜레이 380ms (스윕 1바퀴 .38s)")
+        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
+              f"{name} r19 카드 선택 후 스토리 진행 바 4.5초(4500ms) 뒤 다음 단계 (스윕 .38s 포함)")
         check("function pulseStep(dir) { /* no-op (r18) */ }" in js,
               f"{name} 단계 슬라이드·페이드(pulseStep) 무력화 — uxm-fwd/uxm-back 미부여")
         check('step.classList.add("dk-step-in")' not in js,
@@ -396,6 +396,60 @@ def static_checks(root: Path):
     # r17 결과 이펙트는 그대로 유지(이번 건은 질문 카드 선택→다음 단계 구간만)
     check("#screen-result.fx-shake{animation:fxShake" in css_txt and "#mixFxOverlay .fx-flash{" in css_txt,
           "r18 — 결과 화면 이펙트(혼합 번개·순수 축하) CSS 불변 유지")
+
+    # 13) r19 — 스토리식 진행 바(4.5초 · 터치 일시정지) + 모바일 글씨 14px↑ + 핵심 단어 굵게 + pdf.html 상단 저장 버튼
+    css_r19 = css_txt[css_txt.find("r19 (2026-12-29)"):] if "r19 (2026-12-29)" in css_txt else ""
+    check(bool(css_r19) and css_txt.find("r19 (2026-12-29)") > css_txt.find("r18 (2026-12-29)"),
+          "check-app.css r19 블록이 파일 끝(r18 뒤)에 존재")
+    check(".r19-story-track{" in css_r19 and ".r19-story-fill{" in css_r19 and ".r19-story-pause{" in css_r19
+          and '.r19-story[data-plane="two"] .r19-story-fill{background:#D4A72C;}' in css_r19
+          and ".r19-story-fill{display:block;height:100%;width:0%;border-radius:5px;background:#89CADC;}" in css_r19,
+          "check-app.css 스토리 진행 바(.r19-story-track/fill/pause · 원플 #89CADC · 투플 #D4A72C)")
+    check("#stepCards .pt strong.r19-kw" in css_r19 and "font-weight:800" in css_r19,
+          "check-app.css 핵심 단어 굵게(.r19-kw font-weight 800)")
+    check("@media (max-width:959.98px){" in css_r19 and "#stepCards .pt{font-size:15px !important" in css_r19
+          and "#screen-step .three{font-size:14px !important" in css_r19 and ".under-hint{font-size:14px !important" in css_r19
+          and "#stepGuide{font-size:14px !important" in css_r19 and ".flow-hint .fh-txt{font-size:14px !important" in css_r19,
+          "check-app.css r19 모바일 글씨 확대(불릿 15px · 3초 구분 14px · 하단 안내 14px · 흐름 힌트 14px)")
+    check(".credit-line{font-size:14px !important" in css_r19 and ".mode-note{font-size:14px !important" in css_r19
+          and ".fig-cap{font-size:14px !important" in css_r19 and ".start-sub{font-size:14px !important" in css_r19
+          and ".mg-badge{font-size:14px !important" in css_r19,
+          "check-app.css r19 인트로 글씨 확대(크레딧·모드 안내·캡션·시작 안내·배지 14px)")
+    check('id="r19-mobile-type-20261229"' in home and "@media (max-width:959.98px){" in home
+          and ".cmeta{font-size:14px" in home and ".loc{font-size:14px" in home and ".lsub{font-size:14px" in home
+          and ".cover-deck{font-size:14px" in home and ".ksub{font-size:14px" in home,
+          "홈 / r19 모바일 글씨 확대 스타일(카드 안내·위치·링크 설명·상단 소개·카톡 카드 부제 14px)")
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
+              f"{name} 스토리 진행 바 4.5초(4500ms) · storyStart")
+        check('paramOf("story") === "0"' in js and "R19_STORY_MS = 380" in js,
+              f"{name} QA ?story=0 → 기존 .38s 전환(레거시 verify 플로우 전용)")
+        check("story.userPaused = !story.userPaused" in js and "story.holding = true" in js and 'addEventListener("pointerdown"' in js,
+              f"{name} 사진 짧게 탭 = 일시정지 토글 · 길게 누름(hold) = 누르는 동안 정지")
+        check("r19Mark(" in js and "R19_KWS" in js and '<strong class="r19-kw">' in js,
+              f"{name} 카드 비교 포인트 핵심 단어 굵게 표시(r19Mark · .r19-kw)")
+        check("function storyCancel()" in js and "storyCancel(); /* r19" in js,
+              f"{name} 단계가 바뀌면 진행 바 닫기(renderStep → storyCancel)")
+    for name, html in (("/check/", ko), ("/check/en/", en)):
+        check('id="r19Story"' in html and 'id="r19StoryFill"' in html and 'id="r19StoryCap"' in html
+              and 'id="r19StorySec"' in html and 'id="r19StoryPause"' in html and html.count('id="r19Story"') == 1,
+              f"{name} 스토리 진행 바 DOM(#r19Story · #r19StoryFill · #r19StoryCap · #r19StorySec · #r19StoryPause)")
+    pdf_txt = (root / "pdf.html").read_text(encoding="utf-8") if (root / "pdf.html").exists() else ""
+    check('id="r19PdfSaveBtn"' in pdf_txt and "📥" in pdf_txt and "PDF 파일 저장" in pdf_txt,
+          "pdf.html 최상단 고정 📥 PDF 파일 저장 버튼(#r19PdfSaveBtn)")
+    check('id="r19PdfBackBtn"' in pdf_txt and "돌아가기" in pdf_txt,
+          "pdf.html ← 돌아가기 버튼(#r19PdfBackBtn)")
+    check(".r19-pdfbar{position:sticky;top:0" in pdf_txt and "min-height:48px" in pdf_txt and "background:#89CADC" in pdf_txt,
+          "pdf.html sticky 저장 바(.r19-pdfbar sticky top 0 · 버튼 min-height 48px · 스카이 #89CADC)")
+    check("navigator.canShare({ files: [pdfFile] })" in pdf_txt and "navigator.share({ files: [pdfFile], title: TITLE })" in pdf_txt
+          and 'new File([pdfBlob], FILE_NAME, { type: "application/pdf" })' in pdf_txt
+          and 'FILE_NAME = "8TONGOLF_4p_Guide.pdf"' in pdf_txt,
+          "pdf.html 저장 버튼 → 미리 받은 PDF File 로 navigator.share({files:[PDF]}) 즉시 호출")
+    check("function prefetch()" in pdf_txt and "prefetch();" in pdf_txt and "function downloadFallback()" in pdf_txt
+          and "a.download = FILE_NAME" in pdf_txt,
+          "pdf.html 로드 직후 PDF 미리 fetch + <a download> 폴백")
+    check("누르면 <b>'파일에 저장'</b> 창이 떠요" in pdf_txt and "공유(□↑) → 파일에 저장" in pdf_txt,
+          "pdf.html 1줄 안내 문구('파일에 저장' · 공유(□↑) → 파일에 저장)")
 
 
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -579,6 +633,45 @@ R18_SUM_JS = r"""() => {
 }"""
 
 
+R19_TRACK_JS = r"""() => {
+  window.__r19 = { log: [], done: false, t0: performance.now(), tChange: null, first: null, lastPush: 0 };
+  const snap = () => {
+    const st = document.getElementById("r19Story");
+    const fill = document.getElementById("r19StoryFill");
+    const cs = fill ? getComputedStyle(fill) : null;
+    const stepEl = document.getElementById("stepNo");
+    const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, bottom: b.bottom, top: b.top }; };
+    return { t: Math.round(performance.now() - window.__r19.t0),
+      hidden: st ? st.hidden : null, paused: st ? st.classList.contains("is-paused") : null,
+      p: st ? parseFloat(st.getAttribute("data-p") || "0") : null,
+      fillW: fill ? fill.style.width : null, fillBg: cs ? cs.backgroundColor : null,
+      step: stepEl ? stepEl.textContent : null,
+      sec: (document.getElementById("r19StorySec") || {}).textContent || null,
+      btn: (document.getElementById("r19StoryPause") || {}).textContent || null,
+      cap: (document.getElementById("r19StoryCap") || {}).textContent || null,
+      storyRect: st && !st.hidden ? r(st) : null,
+      cardsRect: r(document.getElementById("stepCards")) };
+  };
+  window.__r19.snap = snap;
+  const loop = () => {
+    const now = performance.now();
+    const s = snap();
+    if (window.__r19.first === null) window.__r19.first = s.step;
+    if (window.__r19.tChange === null && s.step !== window.__r19.first) window.__r19.tChange = Math.round(now - window.__r19.t0);
+    if (now - window.__r19.lastPush >= 70) { window.__r19.lastPush = now; window.__r19.log.push(s); }
+    if (now - window.__r19.t0 < 9000) requestAnimationFrame(loop); else { window.__r19.done = true; }
+  };
+  requestAnimationFrame(loop);
+  return true;
+}"""
+
+PDF_SHARE_STUB = """
+window.__shareCalls = [];
+navigator.canShare = function (d) { return !!(d && d.files && d.files.length && d.files[0].type === 'application/pdf'); };
+navigator.share = function (d) { window.__shareCalls.push({ title: d.title, n: d.files.length, name: d.files[0].name, type: d.files[0].type, size: d.files[0].size }); return Promise.resolve(); };
+"""
+
+
 def browser_checks(root: Path, base=None):
     print("== 브라우저 실측 불변 고정값 검사 == " + (base if base else "로컬 서버"))
     _SYSROOT = "/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu"
@@ -698,7 +791,7 @@ def browser_checks(root: Path, base=None):
             c.close()
 
         def flow(pg, pattern="111112", path="/check/"):
-            pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
             pg.wait_for_timeout(1200)
             pg.click("#startBtn", timeout=15000)
             pg.wait_for_timeout(500)
@@ -739,7 +832,7 @@ def browser_checks(root: Path, base=None):
 
         # ---- r17: 결과 이펙트 실측 (혼합 번개 · 순수 축하/도장 · 다시 재생 · reduced-motion) ----
         def effect_flow(pg, pattern, path, reduced=False):
-            pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
             pg.wait_for_timeout(1000)
             pg.click("#startBtn", timeout=15000)
             pg.wait_for_timeout(500)
@@ -981,12 +1074,12 @@ def browser_checks(root: Path, base=None):
                 pg = c.new_page()
                 errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-                pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+                pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                 try:
                     pg.wait_for_selector("#startBtn", timeout=8000)
                 except Exception:
                     pg.wait_for_timeout(1500)
-                    pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+                    pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
                     pg.wait_for_selector("#startBtn", timeout=20000)
                 pg.wait_for_timeout(1100)
                 pg.click("#startBtn", timeout=15000)
@@ -1033,6 +1126,234 @@ def browser_checks(root: Path, base=None):
                       f"{tagr} STEP 칸 2단계 완료(투플레인) = {'골드 채움' if mode == 'study' else '잉크 채움'} · 현재 칸 분리", str(pb[1] if len(pb) > 1 else None))
                 check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
                 c.close()
+
+        # ---- r19: 스토리식 진행 바 4.5초 + 터치/누름 일시정지 + 모바일 글씨 14px↑ + 핵심 단어 굵게 (ko/en) ----
+        def r19_open(pg, path, query="?notrack=1&reset=1"):
+            pg.goto(base + path + query, wait_until="load", timeout=60000)
+            try:
+                pg.wait_for_selector("#startBtn", timeout=8000)
+            except Exception:
+                pg.wait_for_timeout(1500)
+                pg.goto(base + path + query, wait_until="load", timeout=60000)
+                pg.wait_for_selector("#startBtn", timeout=20000)
+            pg.wait_for_timeout(1100)
+            pg.click("#startBtn", timeout=15000)
+            pg.wait_for_timeout(600)
+
+        def r19_last(pg):
+            return pg.evaluate("() => window.__r19.snap()")
+
+        for key, path, locale, cap_run, btn_run, btn_pause, pause_kw in (
+                ("ko", "/check/", "ko-KR", "다음 사진까지", "⏸ 일시정지", "▶ 계속 보기", "일시정지"),
+                ("en", "/check/en/", "en-US", "Next photo in", "⏸ Pause", "▶ Resume", "Paused")):
+            tagr = f"[r19 {key}]"
+
+            # A) 1번(원플) 선택 → #89CADC 진행 바가 4.5초 동안 차오른 뒤 다음 사진(단계)으로
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            r19_open(pg, path)
+            check(pg.evaluate("() => document.getElementById('r19Story').hidden") is True,
+                  f"{tagr} 선택 전에는 스토리 진행 바 숨김")
+            pg.evaluate(R19_TRACK_JS)
+            pg.click('#stepCards .card[data-plane="one"]')
+            pg.wait_for_timeout(1100)
+            s_mid = r19_last(pg)
+            check(s_mid["hidden"] is False and 0.08 <= (s_mid["p"] or 0) <= 0.45,
+                  f"{tagr} 카드 선택 직후 스토리 진행 바 표시 · 1.1초 시점 진행률", str({k: s_mid.get(k) for k in ("t", "p", "hidden", "fillW", "step")}))
+            check(s_mid["fillBg"] == "rgb(137, 202, 220)",
+                  f"{tagr} 진행 바 색 = 원플레인 선택 #89CADC(스카이)", str(s_mid.get("fillBg")))
+            check(s_mid["cap"] == cap_run and s_mid["btn"] == btn_run,
+                  f"{tagr} 진행 바 문구 = '{cap_run}' · 일시정지 버튼 '{btn_run}'", str((s_mid.get("cap"), s_mid.get("btn"))))
+            check(s_mid["step"] == "01",
+                  f"{tagr} 1.1초 시점에는 아직 다음 사진(단계)으로 넘어가지 않음", str(s_mid.get("step")))
+            check(s_mid["storyRect"] and s_mid["cardsRect"] and s_mid["storyRect"]["y"] >= s_mid["cardsRect"]["bottom"] - 1,
+                  f"{tagr} 진행 바가 카드(사진) 바로 아래에 위치", str((s_mid["storyRect"], s_mid["cardsRect"])))
+            pg.wait_for_function("() => window.__r19.tChange !== null", timeout=7000)
+            tA = pg.evaluate("() => window.__r19.tChange")
+            check(4300 <= tA <= 5600, f"{tagr} 카드 선택 → 4.5초 정지 뒤 다음 사진(단계) 전환", f"t={tA}ms")
+            mono = pg.evaluate("""() => { const L = window.__r19.log.filter(s => s.step === window.__r19.first);
+              let ok = true, prev = -1, n = 0; for (const s of L) { if (s.p === null) continue; n++; if (s.p < prev - 0.001) ok = false; prev = s.p; }
+              return { ok: ok, n: n, max: Math.max(...L.map(s => s.p || 0)) }; }""")
+            check(mono["ok"] and mono["n"] >= 10 and mono["max"] >= 0.9,
+                  f"{tagr} 진행 바 왼쪽→오른쪽 단조 증가(0→1)", str(mono))
+            after = pg.evaluate("() => ({ step: document.getElementById('stepNo').textContent, hidden: document.getElementById('r19Story').hidden })")
+            check(after["step"] == "02" and after["hidden"] is True,
+                  f"{tagr} 다음 단계 도착 후 진행 바 숨김", str(after))
+            check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
+            c.close()
+
+            # B) 2번(투플) 선택 → 골드 #D4A72C · 사진 짧게 탭 = 일시정지(진행 멈춤) · 길게 누름 = 누르는 동안 정지 · 버튼 = 재개
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            r19_open(pg, path)
+            pg.evaluate(R19_TRACK_JS)
+            pg.click('#stepCards .card[data-plane="two"]')
+            pg.wait_for_timeout(900)
+            s_two = r19_last(pg)
+            check(s_two["fillBg"] == "rgb(212, 167, 44)",
+                  f"{tagr} 진행 바 색 = 투플레인 선택 #D4A72C(골드)", str(s_two.get("fillBg")))
+            pg.click("#stepCards .card.chosen")          # 짧은 탭 = 일시정지 토글
+            pg.wait_for_timeout(350)
+            sp1 = r19_last(pg)
+            check(sp1["paused"] is True and sp1["btn"] == btn_pause and pause_kw in (sp1["cap"] or ""),
+                  f"{tagr} 사진을 짧게 탭 → 일시정지(바 멈춤 · '{btn_pause}')", str((sp1.get("paused"), sp1.get("btn"), sp1.get("cap"))))
+            pg.wait_for_timeout(900)
+            sp2 = r19_last(pg)
+            check(abs((sp2["p"] or 0) - (sp1["p"] or 0)) <= 0.02 and sp2["step"] == "01",
+                  f"{tagr} 일시정지 동안 진행률 고정(0.9초 변화 ≤0.02) · 단계 유지", f"{sp1.get('p')} -> {sp2.get('p')} step={sp2.get('step')}")
+            pg.click("#r19StoryPause")                   # 버튼 = 재개
+            pg.wait_for_timeout(450)
+            sp3 = r19_last(pg)
+            check(sp3["paused"] is False and (sp3["p"] or 0) > (sp2["p"] or 0) + 0.02,
+                  f"{tagr} '{btn_pause}' 버튼으로 재개 → 진행률 다시 증가", f"{sp2.get('p')} -> {sp3.get('p')}")
+            # 길게 누름(hold) = 누르는 동안만 정지, 떼면 계속
+            box = pg.evaluate("() => { const r = document.querySelector('#stepCards .card.chosen').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }")
+            pg.mouse.move(box["x"], box["y"])
+            pg.mouse.down()
+            pg.wait_for_timeout(420)
+            sh1 = r19_last(pg)
+            pg.wait_for_timeout(400)
+            sh2 = r19_last(pg)
+            pg.mouse.up()
+            pg.wait_for_timeout(250)
+            sh3 = r19_last(pg)
+            check(sh1["paused"] is True and abs((sh2["p"] or 0) - (sh1["p"] or 0)) <= 0.02,
+                  f"{tagr} 사진을 길게 누르는(hold) 동안 정지", f"{sh1.get('p')} -> {sh2.get('p')} paused={sh1.get('paused')}")
+            check(sh3["paused"] is False and (sh3["p"] or 0) > (sh2["p"] or 0) + 0.01,
+                  f"{tagr} 손을 떼면 다시 진행(hold 해제)", f"{sh2.get('p')} -> {sh3.get('p')}")
+            pg.wait_for_function("() => window.__r19.tChange !== null", timeout=9000)
+            tB = pg.evaluate("() => window.__r19.tChange")
+            check(5600 <= tB <= 9000,
+                  f"{tagr} 일시정지·누름 시간만큼 늦춰져 다음 단계 전환(4.5초 + 멈춘 시간)", f"t={tB}ms")
+            check(len(errs) == 0, f"{tagr}(일시정지) 콘솔/페이지 에러 0", str(errs[:2]))
+            c.close()
+
+        # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        pg = c.new_page()
+        pg.goto(base + "/?notrack=1", wait_until="load", timeout=60000)
+        pg.wait_for_timeout(1000)
+        fh = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
+          const sels = ['.cmeta', '.loc', '.lsub', '.cover-deck', '.ksub', '.tagline', '.quick-link', '.fig-tab'];
+          const o = {}; sels.forEach(s => o[s] = fs(s)); return o; }""")
+        check(all(v is not None and v >= 14 for v in fh.values()),
+              "[r19 홈] 모바일 읽기 글씨 실측 ≥ 14px (.cmeta·.loc·.lsub·.cover-deck·.ksub·.tagline·.quick-link·.fig-tab)", str(fh))
+        c.close()
+
+        for key, path, locale in (("ko", "/check/", "ko-KR"), ("en", "/check/en/", "en-US")):
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT)
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+            try:
+                pg.wait_for_selector("#startBtn", timeout=8000)
+            except Exception:
+                pg.wait_for_timeout(1500)
+                pg.goto(base + path + "?notrack=1&reset=1&story=0", wait_until="load", timeout=60000)
+                pg.wait_for_selector("#startBtn", timeout=20000)
+            pg.wait_for_timeout(1000)
+            intro = pg.evaluate("""() => { const fs = s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
+              const sels = ['.credit-line', '.mg-badge', '.mode-note', '.start-sub', '.fig-cap', '.mode-opt .mo-t', '.mode-opt .mo-s'];
+              const o = {}; sels.forEach(s => o[s] = fs(s));
+              o.docW = document.documentElement.scrollWidth; return o; }""")
+            check(all(intro[s] is not None and intro[s] >= 14 for s in ('.credit-line', '.mg-badge', '.mode-note', '.start-sub', '.fig-cap', '.mode-opt .mo-t', '.mode-opt .mo-s')),
+                  f"[r19 {key}] 인트로 읽기 글씨 실측 ≥ 14px", str(intro))
+            check(intro["docW"] <= 390, f"[r19 {key}] 인트로 가로 넘침 0", str(intro["docW"]))
+            pg.click("#startBtn", timeout=15000)
+            pg.wait_for_timeout(600)
+            st = pg.evaluate("""() => { const fs = e => e ? parseFloat(getComputedStyle(e).fontSize) : null; const q = s => document.querySelector(s);
+              const pts = [...document.querySelectorAll('#stepCards .pt')].map(fs);
+              const kws = [...document.querySelectorAll('#stepCards .pt .r19-kw')];
+              const txt = [...document.querySelectorAll('#stepCards .pt')].map(e => e.textContent);
+              const fh = q('#flowHintTxt');
+              return { pts: pts, three: fs(q('#stepThree')), under: fs(q('.under-hint')), tg: fs(q('#stepGuide .tg-txt') || q('.tg-txt')),
+                fhTxt: fs(fh), fhLeft: fs(q('#flowHintLeft')), kwN: kws.length, kwW: kws.length ? getComputedStyle(kws[0]).fontWeight : null,
+                kwTxt: kws.map(e => e.textContent), ptText: txt,
+                fhOver: fh ? [fh.scrollWidth, fh.clientWidth] : null, docW: document.documentElement.scrollWidth,
+                storyHidden: q('#r19Story').hidden }; }""")
+            check(len(st["pts"]) >= 2 and all(v >= 14.5 for v in st["pts"]),
+                  f"[r19 {key} STEP] 카드 비교 불릿 computed ≥ 14.5px", str(st["pts"]))
+            check(all(v is not None and v >= 14 for v in (st["three"], st["under"], st["tg"], st["fhTxt"], st["fhLeft"])),
+                  f"[r19 {key} STEP] 3초 구분·하단 안내·터치 안내·흐름 힌트 computed ≥ 14px",
+                  str({k: st[k] for k in ("three", "under", "tg", "fhTxt", "fhLeft")}))
+            check(st["kwN"] >= 4 and st["kwW"] == "800",
+                  f"[r19 {key} STEP] 카드 비교 포인트 핵심 단어 굵게(.r19-kw) ≥ 4개 · font-weight 800",
+                  f"n={st['kwN']} w={st['kwW']} {st['kwTxt'][:4]}")
+            check(all(k in "".join(st["ptText"]) for k in st["kwTxt"]) and st["kwN"] > 0,
+                  f"[r19 {key} STEP] 굵게 표시한 단어는 기존 문구 그대로(문구 변경 0)", str(st["kwTxt"][:3]))
+            check(st["fhOver"] and st["fhOver"][0] <= st["fhOver"][1] + 1 and st["docW"] <= 390,
+                  f"[r19 {key} STEP] 흐름 힌트 잘림 0 · 가로 넘침 0", str((st["fhOver"], st["docW"])))
+            check(st["storyHidden"] is True, f"[r19 {key} STEP] 선택 전 스토리 바 숨김(hidden)")
+            check(len(errs) == 0, f"[r19 {key} 글씨] 콘솔/페이지 에러 0", str(errs[:2]))
+            c.close()
+
+        # ---- r19: pdf.html 최상단 고정 📥 PDF 파일 저장 버튼 (390×844 · share stub / 폴백 / PC) ----
+        c = ctx_new(UA_IPHONE, 390, 844, True, PDF_SHARE_STUB)
+        pg = c.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        pg.wait_for_function("() => window.__r19Pdf && window.__r19Pdf.ready", timeout=15000)
+        p0 = pg.evaluate(r"""() => { const q = s => document.querySelector(s); const b = q('#r19PdfSaveBtn'), bar = q('#r19PdfBar'), back = q('#r19PdfBackBtn');
+          const r = e => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.width), h: Math.round(x.height), bottom: Math.round(x.bottom) }; };
+          return { btn: b ? r(b) : null, bar: bar ? r(bar) : null, back: back ? r(back) : null, btnText: b ? b.innerText.replace(/\s+/g, ' ').trim() : null,
+            backText: back ? back.innerText.replace(/\s+/g, ' ').trim() : null, note: (q('#r19PdfSaveNote') || {}).innerText || null,
+            pos: bar ? getComputedStyle(bar).position : null, bg: b ? getComputedStyle(b).backgroundColor : null,
+            fileReady: window.__r19Pdf.ready, canShare: window.__r19Pdf.canShare, name: window.__r19Pdf.name }; }""")
+        check(p0["btn"] and p0["btn"]["h"] >= 48 and p0["btn"]["w"] >= 180 and "PDF 파일 저장" in (p0["btnText"] or ""),
+              "[r19 pdf.html] 최상단 📥 PDF 파일 저장 버튼 · min-height ≥ 48px", str(p0["btn"]))
+        check(p0["pos"] == "sticky" and p0["bar"] and p0["bar"]["y"] == 0 and p0["bg"] == "rgb(137, 202, 220)",
+              "[r19 pdf.html] 저장 바 sticky top 0 · 스카이 #89CADC 버튼", str((p0["pos"], p0["bar"], p0["bg"])))
+        check("돌아가기" in (p0["backText"] or "") and p0["back"] and p0["back"]["h"] >= 44 and p0["back"]["x"] < (p0["btn"]["x"] + 1),
+              "[r19 pdf.html] ← 돌아가기 버튼이 저장 버튼 왼쪽", str((p0["backText"], p0["back"], p0["btn"])))
+        check(p0["fileReady"] and p0["canShare"] and p0["name"] == "8TONGOLF_4p_Guide.pdf",
+              "[r19 pdf.html] 로드 직후 PDF 미리 fetch 완료(File 8TONGOLF_4p_Guide.pdf · canShare true)", str((p0["fileReady"], p0["canShare"], p0["name"])))
+        check("파일에 저장" in (p0["note"] or ""), "[r19 pdf.html] 1줄 안내 = 누르면 '파일에 저장' 창이 떠요", str(p0["note"]))
+        pg.evaluate("() => window.scrollTo(0, 900)")
+        pg.wait_for_timeout(250)
+        sy = pg.evaluate("() => { const b = document.getElementById('r19PdfBar').getBoundingClientRect(); const bt = document.getElementById('r19PdfSaveBtn').getBoundingClientRect(); return { barY: Math.round(b.y), btnTop: Math.round(bt.y), btnBottom: Math.round(bt.bottom), vh: innerHeight }; }")
+        check(sy["barY"] == 0 and sy["btnTop"] >= 0 and sy["btnBottom"] <= sy["vh"],
+              "[r19 pdf.html] 스크롤 900px 뒤에도 저장 바가 화면 최상단에 고정(sticky)", str(sy))
+        pg.click("#r19PdfSaveBtn")
+        pg.wait_for_timeout(300)
+        calls = pg.evaluate("() => window.__shareCalls")
+        check(len(calls) == 1 and calls[0]["n"] == 1 and calls[0]["name"] == "8TONGOLF_4p_Guide.pdf"
+              and calls[0]["type"] == "application/pdf" and calls[0]["title"] == "8TONGOLF 4쪽 가이드" and calls[0]["size"] > 1000000,
+              "[r19 pdf.html] 📥 탭 → navigator.share({files:[PDF File]}) 즉시 호출(파일에 저장 시트)", str(calls))
+        note2 = pg.evaluate("() => document.getElementById('r19PdfSaveNote').innerText")
+        check("저장" in note2, "[r19 pdf.html] 공유 호출 뒤 안내 문구 갱신", str(note2))
+        check(len(errs) == 0, "[r19 pdf.html] 콘솔/페이지 에러 0", str(errs[:2]))
+        c.close()
+
+        # 폴백: navigator.share 없는 브라우저 → <a download> 로 PDF 저장 + 공유(□↑) 안내
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        pg = c.new_page(); dl = []
+        pg.on("download", lambda d: dl.append(d.suggested_filename))
+        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        pg.wait_for_function("() => window.__r19Pdf && window.__r19Pdf.ready", timeout=15000)
+        pg.wait_for_timeout(200)
+        note_fb = pg.evaluate("() => document.getElementById('r19PdfSaveNote').innerText")
+        pg.click("#r19PdfSaveBtn")
+        pg.wait_for_timeout(900)
+        check("공유(□↑)" in note_fb and any(n == "8TONGOLF_4p_Guide.pdf" for n in dl),
+              "[r19 pdf.html·폴백] share 미지원 → <a download> 로 PDF 저장 + '공유(□↑) → 파일에 저장' 안내", f"note={note_fb} dl={dl}")
+        c.close()
+
+        # PC 1440×900: 저장 바·버튼 존재 + 48px 이상
+        c = ctx_new(None, 1440, 900, False)
+        pg = c.new_page()
+        pg.goto(base + "/pdf.html?notrack=1", wait_until="load", timeout=60000)
+        pg.wait_for_timeout(1200)
+        pc = pg.evaluate("""() => { const q = s => document.querySelector(s); const b = q('#r19PdfSaveBtn'), bar = q('#r19PdfBar');
+          const r = e => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x), y: Math.round(x.y), w: Math.round(x.width), h: Math.round(x.height) }; };
+          return { btn: b ? r(b) : null, bar: bar ? r(bar) : null, pos: bar ? getComputedStyle(bar).position : null, docW: document.documentElement.scrollWidth }; }""")
+        check(pc["btn"] and pc["btn"]["h"] >= 48 and pc["pos"] == "sticky" and pc["docW"] <= 1440,
+              "[r19 pdf.html PC 1440] 저장 버튼 ≥ 48px · sticky 바 · 가로 넘침 0", str(pc))
+        c.close()
 
         br.close()
     if srv is not None:
