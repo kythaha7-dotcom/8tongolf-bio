@@ -3174,3 +3174,72 @@ html.dark .r9-cta .r17-btn.r17-pdf{background:#0E1114;border-color:#44505C;color
   #screen-result .spot-fig.fx-breathe.is-one .spot-half.left::before,
   #screen-result .spot-fig.fx-breathe.is-two .spot-half.right::before{animation:spotBreathe 1.7s ease-in-out 2 both !important}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   r18 (2026-12-29) — 카드 선택→다음 단계: 흔들림·번쩍임 0 · 선택 카드 테두리 스윕 링
+   · 선택·전환 중 카드/사진/화면의 scale·bounce·slide·fade·flash 전면 0
+   · 선택한 카드 테두리에만 한 바퀴 뺑글 도는 스윕 링 (원플레인 #89CADC · 투플레인 #D4A72C)
+   · 미선택 카드 opacity .72 (아직 안 눌린 느낌) · 상단 STEP 칸: 미완료 빈칸 / 완료 채움 선명
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 1) 전환 모션·번쩍임 제거 — 카드 바운스/등장(cardIn)/눌림 축소/선택 스윕 플래시/팝/단계 슬라이드·페이드 */
+#stepCards .card,
+#stepCards .card:active,
+#stepCards .card:active:not(.chosen),
+#stepCards .card.is-pressing,
+#stepCards .card.is-pressing:not(.chosen),
+#stepCards .card.chosen,
+#stepCards.enter .card,
+#stepCards.enter .card:nth-child(2),
+#stepCards.enter .card.chosen{animation:none !important;transition:none !important;transform:none !important;}
+#screen-step.uxm-fwd > .s-q, #screen-step.uxm-fwd > .s-cards, #screen-step.uxm-fwd > .s-rest,
+#screen-step.uxm-back > .s-q, #screen-step.uxm-back > .s-cards, #screen-step.uxm-back > .s-rest,
+#screen-step.dk-step-in .s-q, #screen-step.dk-step-in .s-rest, #screen-step.dk-step-in #stepCards .card,
+#screen-step .flow-hint.fh-updated,
+#stepCards .card .card-shot,
+#stepCards .card .card-shot img{animation:none !important;transition:none !important;}
+#stepCards .card.chosen::after{content:none !important;display:none !important;background:none !important;animation:none !important;}
+#stepCards .card.chosen .pick,
+#stepCards .card.chosen .check-badge{animation:none !important;}
+
+/* 2) 선택 상태 — 미선택은 얌전히(.72) · 선택 카드는 그대로 + 플레인 색 테두리 */
+#stepCards .card.one{--r18-ring:#89CADC;}
+#stepCards .card.two{--r18-ring:#D4A72C;}
+.cards.has-choice .card:not(.chosen){opacity:.72 !important;}
+#stepCards .card.chosen{opacity:1 !important;border-color:var(--r18-ring,#D4A72C) !important;box-shadow:0 0 0 1.5px rgba(20,23,26,.55), 0 0 0 3px var(--r18-ring,#D4A72C), 0 2px 12px rgba(20,23,26,.12) !important;z-index:2;}
+#stepCards .card.chosen .pick{background:#14171A !important;color:#FEFDE1 !important;}
+#screen-step:not(.blind) #stepCards .card.one.chosen{border-color:#89CADC !important;}
+#screen-step:not(.blind) #stepCards .card.two.chosen{border-color:#D4A72C !important;}
+
+/* 3) 스윕 링 — conic-gradient 마스크 테두리(3px) 한 바퀴 회전(.38s) 후 플레인 색 고정 테두리만 남김 */
+@property --r18-ring-a{syntax:"<angle>";inherits:false;initial-value:0deg;}
+@keyframes r18RingSpin{0%{--r18-ring-a:0deg;opacity:1;} 84%{opacity:1;} 100%{--r18-ring-a:360deg;opacity:0;}}
+#stepCards .card .card-sweep{
+  display:none;position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;padding:4px;
+  background:
+    conic-gradient(from var(--r18-ring-a,0deg), transparent 0deg 70deg, var(--r18-ring,#D4A72C) 150deg 210deg, #FFFFFF 270deg 340deg, var(--r18-ring,#D4A72C) 356deg, rgba(255,255,255,0) 360deg),
+    conic-gradient(rgba(20,23,26,.30) 0deg 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  filter:drop-shadow(0 0 1.5px rgba(20,23,26,.85));
+}
+#stepCards .card.chosen .card-sweep{display:block;animation:r18RingSpin .38s cubic-bezier(.33,.55,.3,1) both;}
+
+/* 4) 상단 STEP 01~06 칸 — 미완료=빈 칸(흰 바탕+얇은 테두리) · 완료=채움(비교학습: 원플 #89CADC / 투플 #D4A72C · 블라인드: 잉크) · 현재=골드 테두리 */
+#screen-step .progress .pg{
+  box-sizing:border-box !important;height:14px !important;padding:0 !important;border-radius:3px !important;
+  background:#FFFFFF !important;background-clip:border-box !important;
+  border:1.5px solid rgba(20,23,26,.40) !important;outline:0 !important;box-shadow:none !important;
+  animation:none !important;transform:none !important;transition:none !important;
+}
+#screen-step .progress .pg::after{content:none !important;animation:none !important;}
+#screen-step .progress .pg.done{background:#14171A !important;border-color:#14171A !important;}
+#screen-step:not(.blind) .progress .pg.done.one{background:#89CADC !important;border-color:#14171A !important;}
+#screen-step:not(.blind) .progress .pg.done.two{background:#D4A72C !important;border-color:#14171A !important;}
+#screen-step .progress .pg.now{background:#FFFFFF !important;border:2px solid #D4A72C !important;box-shadow:0 0 0 1px #14171A inset !important;}
+#screen-step .progress .pg.now.done{border-color:#D4A72C !important;box-shadow:0 0 0 1.5px #D4A72C !important;}
+@media (prefers-reduced-motion:reduce){
+  #stepCards .card.chosen .card-sweep{animation:none !important;opacity:0 !important;}
+}

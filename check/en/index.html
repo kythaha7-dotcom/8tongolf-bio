@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261229r17">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261229r18">
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -1115,6 +1115,7 @@ body{letter-spacing:-.005em}
         : '<span class="pts">' + pts + '</span>')
       + '<span class="tap">Tap to choose →</span>'
       + '<span class="pick">Chosen</span>'
+      + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
   }
 
@@ -1167,10 +1168,7 @@ body{letter-spacing:-.005em}
     cards.innerHTML = neutral
       ? cardHtml(s, leftP, true, "A") + cardHtml(s, rightP, true, "B")
       : cardHtml(s, "one") + cardHtml(s, "two");
-     
-    cards.classList.remove("enter");
-    void cards.offsetWidth;
-    cards.classList.add("enter");
+    /* r18: 다음 카드 등장 애니메이션(cardIn) 없음 — 흔들림·번쩍임 0으로 바로 표시 */
     $("stepExtra").innerHTML = extraHtml(s, neutral, leftP, rightP);
     var stepSec = $("screen-step");
     if (stepSec) stepSec.classList.toggle("blind", neutral);
@@ -1235,6 +1233,7 @@ body{letter-spacing:-.005em}
     try { saveState(); } catch (e) {}
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
+    try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
     setTimeout(function () {
       lock = false;
       if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
@@ -1246,7 +1245,7 @@ body{letter-spacing:-.005em}
       cur = next;
       renderStep();
       show("step");
-    }, 300);
+    }, 380); /* r18: 스윕 링 한 바퀴(.38s) 뒤 다음 단계 */
   });
 
    
@@ -7500,22 +7499,8 @@ body{letter-spacing:-.005em}
     if (MQ && MQ.addEventListener) MQ.addEventListener("change", applyCols);
   })();
 
-  /* step transition fade */
-  (function () {
-    var nm = document.getElementById("stepName");
-    var step = document.getElementById("screen-step");
-    if (!nm || !step || !window.MutationObserver) return;
-    var t = null;
-    var mo = new MutationObserver(function () {
-      if (!isDk()) return;
-      step.classList.remove("dk-step-in");
-      void step.offsetWidth;
-      step.classList.add("dk-step-in");
-      if (t) clearTimeout(t);
-      t = setTimeout(function () { step.classList.remove("dk-step-in"); }, 420);
-    });
-    mo.observe(nm, { childList: true, characterData: true, subtree: true });
-  })();
+  /* step transition fade — r18: PC 단계 전환 페이드(dk-step-in) 제거 */
+  (function () { /* no-op (r18) */ })();
 
   /* GA4 lightweight exception */
   function ex(desc) { try { if (typeof window.gtag === "function") window.gtag("event", "exception", { description: String(desc).slice(0, 140), fatal: false }); } catch (e) {} }
@@ -7562,17 +7547,8 @@ body{letter-spacing:-.005em}
     }
   };
 
-  function pulseStep(dir) {
-    if (!stepSec || RM) return;
-    stepSec.classList.remove("uxm-fwd", "uxm-back");
-    void stepSec.offsetWidth;
-    stepSec.classList.add(dir === "back" ? "uxm-back" : "uxm-fwd");
-    if (slideTimer) clearTimeout(slideTimer);
-    slideTimer = setTimeout(function () {
-      stepSec.classList.remove("uxm-fwd", "uxm-back");
-      slideTimer = null;
-    }, 300);
-  }
+  /* r18: 방향 슬라이드/페이드 제거 — 선택 후 다음 단계는 흔들림 0으로 바로 전환 */
+  function pulseStep(dir) { /* no-op (r18) */ }
 
   /* flow (tilt) hint — blind/photo modes never reveal the plane identity */
   function renderHint(animate) {

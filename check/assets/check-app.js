@@ -361,6 +361,7 @@
         : '<span class="pts">' + pts + '</span>')
       + '<span class="tap">터치해서 선택 →</span>'
       + '<span class="pick">이쪽 선택됨</span>'
+      + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
   }
 
@@ -413,10 +414,7 @@
     cards.innerHTML = neutral
       ? cardHtml(s, leftP, true, "A") + cardHtml(s, rightP, true, "B")
       : cardHtml(s, "one") + cardHtml(s, "two");
-    /* 다음 카드 슬라이드·페이드 업 */
-    cards.classList.remove("enter");
-    void cards.offsetWidth;
-    cards.classList.add("enter");
+    /* r18: 다음 카드 등장 애니메이션(cardIn) 없음 — 흔들림·번쩍임 0으로 바로 표시 */
     $("stepExtra").innerHTML = extraHtml(s, neutral, leftP, rightP);
     var stepSec = $("screen-step");
     if (stepSec) stepSec.classList.toggle("blind", neutral);
@@ -493,7 +491,7 @@
       cur = next;
       renderStep();
       show("step");
-    }, 300);
+    }, 380); /* r18: 스윕 링 한 바퀴(.38s) 뒤 다음 단계 */
   });
 
   /* 사진만 진단 모드 ‘설명 보기’ 토글 · Enter / Space 키보드 지원 (2026-12-23) */
@@ -6792,15 +6790,11 @@
     var step = document.getElementById("screen-step");
     if (!nm || !step || !window.MutationObserver) return;
     var t = null;
-    var mo = new MutationObserver(function () {
-      if (!isDk()) return;
-      step.classList.remove("dk-step-in");
-      void step.offsetWidth;
-      step.classList.add("dk-step-in");
-      if (t) clearTimeout(t);
-      t = setTimeout(function () { step.classList.remove("dk-step-in"); }, 420);
-    });
-    mo.observe(nm, { childList: true, characterData: true, subtree: true });
+    /* r18: PC 단계 전환 페이드(dk-step-in) 제거 — 다음 단계는 슬라이드·페이드 없이 안정 전환 */
+    if (false) {
+      var mo = new MutationObserver(function () { return; });
+      mo.observe(nm, { childList: true, characterData: true, subtree: true });
+    }
   })();
 
   /* #9 결과 링크 복사 + 토스트 */
@@ -7066,18 +7060,8 @@
     }
   };
 
-  /* 1) STEP 넘김 방향 슬라이드/페이드 */
-  function pulseStep(dir) {
-    if (!stepSec || RM) return;
-    stepSec.classList.remove("uxm-fwd", "uxm-back");
-    void stepSec.offsetWidth;
-    stepSec.classList.add(dir === "back" ? "uxm-back" : "uxm-fwd");
-    if (slideTimer) clearTimeout(slideTimer);
-    slideTimer = setTimeout(function () {
-      stepSec.classList.remove("uxm-fwd", "uxm-back");
-      slideTimer = null;
-    }, 300);
-  }
+  /* 1) STEP 넘김 — r18: 방향 슬라이드/페이드 제거 (선택 후 다음 단계는 흔들림 0으로 바로 전환) */
+  function pulseStep(dir) { /* no-op (r18) */ }
 
   /* 5) 흐름 힌트 렌더 */
   function renderHint(animate) {

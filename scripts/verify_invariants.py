@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261229r17" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261229r17")
-    check("check-app.css?v=20261229r17" in ko and "check-app.css?v=20261229r17" in en,
-          "check-app.css 캐시 버스터 = ?v=20261229r17 (ko/en)")
-    check("check-app-tail.js?v=20261229r17" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261229r17")
+    check("check-app.js?v=20261229r18" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261229r18")
+    check("check-app.css?v=20261229r18" in ko and "check-app.css?v=20261229r18" in en,
+          "check-app.css 캐시 버스터 = ?v=20261229r18 (ko/en)")
+    check("check-app-tail.js?v=20261229r18" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261229r18")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -362,6 +362,42 @@ def static_checks(root: Path):
           "이펙트 z-index: #mixFxOverlay 118(하단바 92 위) · #celebCanvas/#packConfettiCanvas 존재")
 
 
+    # 12) r18 — 카드 선택→다음 단계: 흔들림·번쩍임 0 + 선택 카드 테두리 스윕 링 · STEP 칸 구분
+    css_r18 = css_txt[css_txt.find("r18 (2026-12-29)"):] if "r18 (2026-12-29)" in css_txt else ""
+    check(bool(css_r18) and css_txt.find("r18 (2026-12-29)") > css_txt.find("#screen-result.fx-shake"),
+          "check-app.css r18 블록이 파일 끝(최종 덮어쓰기 위치)에 존재")
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("card-sweep" in js,
+              f"{name} cardHtml 에 스윕 링 요소(.card-sweep) 삽입")
+        check('cards.classList.add("enter")' not in js,
+              f"{name} renderStep 다음 카드 등장 애니메이션(.enter/cardIn) 제거")
+        check("}, 380);" in js,
+              f"{name} 카드 선택 후 전환 딜레이 380ms (스윕 1바퀴 .38s)")
+        check("function pulseStep(dir) { /* no-op (r18) */ }" in js,
+              f"{name} 단계 슬라이드·페이드(pulseStep) 무력화 — uxm-fwd/uxm-back 미부여")
+        check('step.classList.add("dk-step-in")' not in js,
+              f"{name} PC 단계 전환 페이드(dk-step-in) 제거")
+    check("@keyframes r18RingSpin" in css_r18 and "@property --r18-ring-a" in css_r18,
+          "check-app.css 스윕 링 회전 키프레임(@property --r18-ring-a · r18RingSpin)")
+    check("#stepCards .card .card-sweep{" in css_r18 and "mask-composite:exclude" in css_r18 and "conic-gradient(from var(--r18-ring-a,0deg)" in css_r18,
+          "check-app.css 스윕 링 = conic-gradient 마스크 테두리(안쪽 사진·텍스트 무변경)")
+    check("#stepCards .card.one{--r18-ring:#89CADC;}" in css_r18 and "#stepCards .card.two{--r18-ring:#D4A72C;}" in css_r18,
+          "check-app.css 스윕 링 색 = 원플레인 #89CADC · 투플레인 #D4A72C")
+    check(".cards.has-choice .card:not(.chosen){opacity:.72 !important;}" in css_r18,
+          "check-app.css 미선택 카드 opacity .72 (아직 안 눌린 느낌)")
+    check("#stepCards .card.chosen::after{content:none !important;display:none !important;background:none !important;animation:none !important;}" in css_r18,
+          "check-app.css 선택 카드 흰 번쩍 스윕(chosenSweep::after) 제거")
+    check("#stepCards .card,\n#stepCards .card:active," in css_r18 and "animation:none !important;transition:none !important;transform:none !important;" in css_r18,
+          "check-app.css 카드 바운스·눌림 축소·전환 모션 전면 차단(animation/transition/transform none)")
+    check("r18RingSpin .38s" in css_r18 and "#screen-step .progress .pg{" in css_r18 and "#screen-step .progress .pg.now{" in css_r18
+          and "#screen-step:not(.blind) .progress .pg.done.one{background:#89CADC" in css_r18
+          and "#screen-step:not(.blind) .progress .pg.done.two{background:#D4A72C" in css_r18,
+          "check-app.css STEP 01~06 칸: 미완료 빈칸/완료 채움(원플 #89CADC·투플 #D4A72C·블라인드 잉크)/현재 골드 테두리")
+    # r17 결과 이펙트는 그대로 유지(이번 건은 질문 카드 선택→다음 단계 구간만)
+    check("#screen-result.fx-shake{animation:fxShake" in css_txt and "#mixFxOverlay .fx-flash{" in css_txt,
+          "r18 — 결과 화면 이펙트(혼합 번개·순수 축하) CSS 불변 유지")
+
+
 # ────────────────────────────── browser checks ──────────────────────────────
 UA_IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1")
@@ -466,6 +502,81 @@ FX_SUM_JS = r"""() => { const L = window.__fxlog || []; const mx = k => L.reduce
   return { everBolts: mx('bolts'), maxBoltOp: mx('boltOp'), maxFlash: mx('flash'), everMspark: mx('mspark') > 0,
            everCeleb: L.some(o => o.celeb), everPack: L.some(o => o.pack), everCrest: L.some(o => o.crest),
            maxStamps: mx('stamps'), everSeal: L.some(o => o.seal) }; }"""
+
+
+R18_WATCH_JS = r"""() => {
+  const snap = (t) => {
+    const step = document.getElementById("screen-step");
+    const cards = [...document.querySelectorAll("#stepCards .card")];
+    const chosen = document.querySelector("#stepCards .card.chosen");
+    const csC = chosen ? getComputedStyle(chosen) : null;
+    const ca = chosen ? getComputedStyle(chosen, "::after") : null;
+    const sw = chosen ? chosen.querySelector(".card-sweep") : null;
+    const csS = sw ? getComputedStyle(sw) : null;
+    const rect = (el) => { const r = el.getBoundingClientRect(); return [+r.x.toFixed(2), +r.y.toFixed(2), +r.width.toFixed(2), +r.height.toFixed(2)]; };
+    const chosenShotEl = chosen ? chosen.querySelector(".card-shot img") : null;
+    const pgs = [...document.querySelectorAll("#progress .pg")].map(e => { const s = getComputedStyle(e); return { cls: e.className, bg: s.backgroundColor, bd: s.borderTopColor }; });
+    const fl = [...document.querySelectorAll("#mixFxOverlay, .uxm-flash, #packVignette, .fx-flash")].reduce((m, e) => Math.max(m, parseFloat(getComputedStyle(e).opacity || "0")), 0);
+    return {
+      t: t === null ? null : Math.round(t),
+      stepName: (document.getElementById("stepName") || {}).textContent,
+      stepClass: step ? step.className : "",
+      cardAnims: cards.map(c => getComputedStyle(c).animationName),
+      cardTfs: cards.map(c => getComputedStyle(c).transform),
+      cardOps: cards.map(c => getComputedStyle(c).opacity),
+      cardShots: cards.map(c => { const im = c.querySelector(".card-shot img"); return im ? rect(im) : null; }),
+      chosen: chosen ? { tf: csC.transform, op: csC.opacity, an: csC.animationName, afterAn: ca.animationName, afterBg: ca.backgroundImage,
+        border: csC.borderTopColor, shadow: csC.boxShadow, ring: csC.getPropertyValue("--r18-ring").trim() } : null,
+      chosenIdx: chosen ? cards.indexOf(chosen) : -1,
+      unchosenOp: cards.filter(c => !c.classList.contains("chosen")).map(c => getComputedStyle(c).opacity)[0] || null,
+      sweep: sw ? { op: csS.opacity, an: csS.animationName, disp: csS.display, ang: csS.getPropertyValue("--r18-ring-a").trim() } : null,
+      pgs: pgs, fl: fl,
+    };
+  };
+  window.__r18w = { f: [], done: false, snap: snap };
+  window.__r18w.base = snap(null);
+  const t0 = performance.now();
+  const loop = () => {
+    const t = performance.now() - t0;
+    window.__r18w.f.push(snap(t));
+    if (t < 1000) requestAnimationFrame(loop); else window.__r18w.done = true;
+  };
+  requestAnimationFrame(loop);
+  return true;
+}"""
+
+R18_SUM_JS = r"""() => {
+  const W = window.__r18w, F = W.f, B = W.base;
+  const step0 = B.stepName;
+  const pre = F.filter(f => f.stepName === step0 && f.chosen);
+  const iChange = F.findIndex(f => f.stepName !== step0);
+  const post = iChange >= 0 ? F.slice(iChange) : [];
+  const uniq = a => [...new Set(a)];
+  const spread = (arr, k) => arr.length ? +(Math.max(...arr.map(v => v[k])) - Math.min(...arr.map(v => v[k]))).toFixed(2) : null;
+  const chosenShots = pre.map(f => f.cardShots[f.chosenIdx]).filter(Boolean);
+  const chosenTfs = uniq(pre.map(f => f.chosen.tf));
+  const sweep = F.map(f => f.sweep).filter(Boolean);
+  const sweepsAn = uniq(sweep.map(s => s.an));
+  const sweepAngs = uniq(sweep.map(s => s.ang));
+  const postCardAnims = uniq(post.flatMap(f => f.cardAnims));
+  const anyStepFx = post.some(f => /uxm-fwd|uxm-back|dk-step-in/.test(f.stepClass));
+  const first = pre[0] || null;
+  return {
+    baseStep: step0, nFrames: F.length, preFrames: pre.length, stepChangeT: iChange >= 0 ? F[iChange].t : null,
+    chosenTfs: chosenTfs, chosenAnim: uniq(pre.map(f => f.chosen.an)),
+    afterAnims: uniq(pre.map(f => f.chosen.afterAn)), afterBgNone: pre.every(f => !f.chosen.afterBg || f.chosen.afterBg === "none"),
+    chosenBorder: first ? first.chosen.border : null, chosenRingVar: first ? first.chosen.ring : null,
+    chosenShadow: first ? first.chosen.shadow : null,
+    chosenShotSpread: [spread(chosenShots, 0), spread(chosenShots, 1), spread(chosenShots, 2), spread(chosenShots, 3)],
+    preCardAnims: uniq(pre.flatMap(f => f.cardAnims)), preCardTfs: uniq(pre.flatMap(f => f.cardTfs)),
+    preOps: uniq(pre.flatMap(f => f.cardOps)), unchosenOp: first ? first.unchosenOp : null, chosenOp: first ? first.chosen.op : null,
+    sweepFrames: sweep.length, sweepVisibleFrames: sweep.filter(s => s.disp !== "none" && parseFloat(s.op) > 0).length,
+    sweepAnims: sweepsAn, sweepAngles: sweepAngs.length,
+    maxFlash: Math.max(0, ...F.map(f => f.fl || 0)),
+    postCardAnims: postCardAnims, postAnyStepFx: anyStepFx, postMinOp: post.length ? Math.min(...post.flatMap(f => f.cardOps.map(Number))) : null,
+    pgsBefore: B.pgs, pgsAfter: iChange >= 0 ? (post[Math.min(post.length - 1, 2)] || post[0]).pgs : [],
+  };
+}"""
 
 
 def browser_checks(root: Path, base=None):
@@ -850,6 +961,72 @@ def browser_checks(root: Path, base=None):
         check(len(dl) >= 3 and sum(1 for n in dl if n.lower().endswith(".png")) == 2 and any(n.lower().endswith(".pdf") for n in dl),
               "[데스크톱 1440] 사진 2장 PNG 다운로드 + 4쪽 PDF 직접 다운로드 유지", str(dl))
         c.close()
+
+        # ---- r18: 카드 선택→다음 단계 흔들림·번쩍임 0 + 선택 테두리 스윕 링 + STEP 칸 구분 (ko/en · study/blind) ----
+        def r18_one(pg, plane, mode):
+            pg.evaluate(R18_WATCH_JS)
+            sel = f'#stepCards .card[data-plane="{plane}"]'
+            pg.click(sel)
+            pg.wait_for_function("() => window.__r18w && window.__r18w.done", timeout=5000)
+            s = pg.evaluate(R18_SUM_JS)
+            pg.wait_for_timeout(150)
+            return s
+
+        for key, path, locale in (("ko", "/check/", "ko-KR"), ("en", "/check/en/", "en-US")):
+            for mode in ("study", "blind"):
+                tagr = f"[r18 {key}·{mode}]"
+                init = "try { localStorage.setItem('8tg_check_mode', '%s'); } catch(e){}" % mode
+                c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+                c.add_init_script(INIT); c.add_init_script(init)
+                pg = c.new_page()
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+                pg.goto(base + path + "?notrack=1&reset=1", wait_until="load", timeout=60000)
+                pg.wait_for_timeout(1100)
+                pg.click("#startBtn", timeout=15000)
+                pg.wait_for_timeout(600)
+                # 1단계: 1번(one) 선택 → 스윕 링 스카이 블루 #89CADC + 전환 흔들림/번쩍임 0
+                s1 = r18_one(pg, "one", mode)
+                check(s1["preFrames"] > 0 and s1["chosenAnim"] == ["none"] and s1["preCardAnims"] == ["none"] and s1["preCardTfs"] == ["none"],
+                      f"{tagr} 선택 중 카드 animation/transform 0 (바운스·눌림 축소·등장 없음)", str(s1["preCardAnims"]) + " " + str(s1["preCardTfs"]))
+                check(s1["chosenShotSpread"] == [0, 0, 0, 0],
+                      f"{tagr} 선택~전환 전 사진(shot img) 위치·크기 변화 0px", str(s1["chosenShotSpread"]))
+                check(s1["afterAnims"] == ["none"] and s1["afterBgNone"],
+                      f"{tagr} 선택 카드 흰 번쩍 스윕(::after chosenSweep) 0", str(s1["afterAnims"]) + " bgNone=" + str(s1["afterBgNone"]))
+                check(s1["maxFlash"] == 0, f"{tagr} 전환 중 번쩍 오버레이 opacity 0", str(s1["maxFlash"]))
+                check(s1["sweepAnims"] == ["r18RingSpin"] and s1["sweepVisibleFrames"] >= 3 and s1["sweepAngles"] >= 2,
+                      f"{tagr} 선택 카드 테두리 스윕 링 동작(r18RingSpin · 회전각 변화)", f"frames={s1['sweepVisibleFrames']} angles={s1['sweepAngles']}")
+                check(s1["chosenRingVar"] == "#89CADC" and s1["chosenBorder"] == "rgb(137, 202, 220)",
+                      f"{tagr} 원플레인 선택 스윕/테두리 = #89CADC (스카이 블루)", str(s1["chosenRingVar"]) + " " + str(s1["chosenBorder"]))
+                check(s1["unchosenOp"] == "0.72" and s1["chosenOp"] == "1",
+                      f"{tagr} 미선택 카드 opacity .72 · 선택 카드 1 (안 눌린 느낌 구분)", f"unchosen={s1['unchosenOp']} chosen={s1['chosenOp']}")
+                check(s1["stepChangeT"] is not None and 320 <= s1["stepChangeT"] <= 650,
+                      f"{tagr} 스윕 한 바퀴(.38s) 뒤 다음 단계 전환", f"t={s1['stepChangeT']}ms")
+                check(not s1["postAnyStepFx"] and s1["postCardAnims"] == ["none"] and (s1["postMinOp"] or 0) >= 1,
+                      f"{tagr} 다음 단계 카드 슬라이드·페이드·플래시 0 (cardIn/uxm-fwd 없음 · opacity 1)", f"fx={s1['postAnyStepFx']} anims={s1['postCardAnims']} minOp={s1['postMinOp']}")
+                # STEP 칸: 1단계 완료(원플레인) · 현재 칸(골드 테두리+흰 바탕) · 나머지 빈 칸
+                pa = s1["pgsAfter"]
+                done_bg = "rgb(137, 202, 220)" if mode == "study" else "rgb(20, 23, 26)"
+                check(len(pa) == 6 and "done one" in pa[0]["cls"] and pa[0]["bg"] == done_bg,
+                      f"{tagr} STEP 칸 완료(1번) = {'스카이 채움' if mode == 'study' else '잉크 채움'} · 미완료와 구분", str(pa[0]))
+                check(len(pa) == 6 and pa[1]["cls"] == "pg now" and pa[1]["bg"] == "rgb(255, 255, 255)" and pa[1]["bd"] == "rgb(212, 167, 44)",
+                      f"{tagr} STEP 칸 현재 = 흰 바탕 + 골드 테두리", str(pa[1] if len(pa) > 1 else None))
+                check(len(pa) == 6 and all(pa[i]["bg"] == "rgb(255, 255, 255)" and pa[i]["bd"].startswith("rgba(20, 23, 26") for i in range(2, 6)),
+                      f"{tagr} STEP 칸 미완료 = 흰 바탕 + 회색 테두리 빈 칸", str(pa[2] if len(pa) > 2 else None))
+                # 2단계: 2번(two) 선택 → 스윕 링 골드 #D4A72C + 완료 칸 색 구분
+                pg.wait_for_timeout(200)
+                s2 = r18_one(pg, "two", mode)
+                check(s2["chosenRingVar"] == "#D4A72C" and s2["chosenBorder"] == "rgb(212, 167, 44)",
+                      f"{tagr} 투플레인 선택 스윕/테두리 = #D4A72C (골드 앰버)", str(s2["chosenRingVar"]) + " " + str(s2["chosenBorder"]))
+                check(s2["chosenShotSpread"] == [0, 0, 0, 0] and s2["maxFlash"] == 0 and s2["chosenAnim"] == ["none"]
+                      and s2["afterAnims"] == ["none"] and s2["preCardAnims"] == ["none"],
+                      f"{tagr} 2단계 선택도 흔들림·번쩍임 0 (사진 0px · 오버레이 0 · 애니메이션 0)", f"shot={s2['chosenShotSpread']} flash={s2['maxFlash']}")
+                pb = s2["pgsAfter"]
+                done_bg2 = "rgb(212, 167, 44)" if mode == "study" else "rgb(20, 23, 26)"
+                check(len(pb) == 6 and "done two" in pb[1]["cls"] and pb[1]["bg"] == done_bg2 and pb[2]["cls"] == "pg now",
+                      f"{tagr} STEP 칸 2단계 완료(투플레인) = {'골드 채움' if mode == 'study' else '잉크 채움'} · 현재 칸 분리", str(pb[1] if len(pb) > 1 else None))
+                check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
+                c.close()
 
         br.close()
     if srv is not None:
