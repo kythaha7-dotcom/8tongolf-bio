@@ -2102,6 +2102,17 @@
   };
   var PRACTICE_RULE = "연습법 구분 원칙: 기준 방향을 정했다면 반대쪽 연습법은 섞지 말고, 한쪽의 레슨만 받아들이며 배워 나가십시오.";
   var MIXED_COLLIDE = "따로 쓰면 완벽 · 섞이면 충돌!";
+  /* r20.3 (2026-12-30) — 02 교정 방법 주의점: [✕ 원플]/[✕ 투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구
+     (프로님 승인 표 = 투플레인 기준 '✕ 원플' 을 피함 · 원플 카드에선 자동 반전 '✕ 투플') */
+  var VER_MIX_BADGE = { one: "원플", two: "투플" };
+  var VER_MIX_AVOID = {
+    one: ["척추각·왼골반·스탠스", "손 두덩이 먼저·작은 아크", "오른어깨 바깥·낮은 탑", "구심력·왼발 차기", "Through(접어 감기)", "낮고 안쪽 피니시"],
+    two: ["우측 기울임·좁은 스탠스", "헤드 먼저·넓은 아크", "오른귀 안쪽·높은 탑", "원심력·우→좌 체중 이동", "Twist(돌려 감기)", "높은 왼어깨 피니시"]
+  };
+  var VER_MIX_RESULT = ["정반대 셋업 섞임", "출발 타이밍 꼬임", "탑 위치·라인 충돌", "체중 이동·회전 꼬임", "정반대 릴리스 충돌", "마무리 궤도 섞임"];
+  var VER_MIX_SUMMARY_A = "한 스윙에 원플·투플이 섞이면 ";
+  var VER_MIX_SUMMARY_B = "타이밍이 꼬이고 방향이 충돌합니다.";
+  var VER_MIX_SUMMARY = VER_MIX_SUMMARY_A + VER_MIX_SUMMARY_B;
 
   /* 6단계 원플 ↔ 투플 1:1 대조 — v4(2026-12-27) 정본 SWING_CANON_20261227.md 기준 리라이트 (한 줄 핵심 1포인트) */
   var VER_DIFF = [
@@ -3242,6 +3253,9 @@
 
     function paint(k, xg, padEx) {
       trace = []; photoTrace = [];
+      var mixRows = [];
+      window.__r203Mix = { summary: VER_MIX_SUMMARY, rows: mixRows };
+      window.__r203Summary = null;
       var i, ri;
       var sf = k;
       c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
@@ -3328,20 +3342,43 @@
         gb4.addColorStop(0, "#F3DC92"); gb4.addColorStop(0.52, "#D9AE38"); gb4.addColorStop(1, "#BE8F1B");
         c.fillStyle = gb4; rr(M + 14, bnY + 9, wq, 32, 5); c.fill();
         put(q1, M + 29, bnY + 31, "900 " + bFs2 + "px " + SANS, "#1A1408", "left", wq - 20, "dir-cur");
-        var dnoteTxt = "피해야 할 반대쪽: " + othPl + " · 섞으면 꼬이는 동작";
-        var dnoteFs = 20, dnoteMaxW = CW - 28 - wq - 16; c.font = "800 " + dnoteFs + "px " + SANS;
-        while (dnoteFs > 12 && c.measureText(dnoteTxt).width > dnoteMaxW) { dnoteFs -= 1; c.font = "800 " + dnoteFs + "px " + SANS; }
-        put(dnoteTxt, M + 14 + wq + 16, bnY + 31, "800 " + dnoteFs + "px " + SANS, QUIET, "left", dnoteMaxW, "dir-note");
+        /* r20.3 — 상단 요약 1줄 (혼합 경고): 한 스윙에 원플·투플이 섞이면 타이밍이 꼬이고 방향이 충돌합니다. */
+        var dnoteFs = 20, dnoteMaxW = CW - 28 - wq - 16;
+        var dnoteCombW = function (fs) {
+          c.font = "800 " + fs + "px " + SANS; var da = c.measureText(VER_MIX_SUMMARY_A).width;
+          c.font = "900 " + fs + "px " + SANS; return da + c.measureText(VER_MIX_SUMMARY_B).width;
+        };
+        while (dnoteFs > 12 && dnoteCombW(dnoteFs) > dnoteMaxW) dnoteFs -= 1;
+        var dnoteX = M + 14 + wq + 16, dnoteY = bnY + 31;
+        var dnoteW1 = put(VER_MIX_SUMMARY_A, dnoteX, dnoteY, "800 " + dnoteFs + "px " + SANS, INK, "left", dnoteMaxW, "dir-note");
+        put(VER_MIX_SUMMARY_B, dnoteX + dnoteW1, dnoteY, "900 " + dnoteFs + "px " + SANS, RED, "left", dnoteMaxW - dnoteW1, "dir-note");
       }
 
       /* 5b · 혼합형 상단 근거 박스 — 요약 바 바로 아래 (2026-12-25 #107580·#107592·#107608)
          4:2·5:1 → 1줄 · 3:3 → 03 탑(1순위)/06 피니시(2순위) 기준을 2~3문장으로 풀어 2~4줄 */
       var reasonBottom = bnY + bnH;
+      /* r20.3 — 혼합형 상단 요약 1줄 (방향 배너 바로 아래 · 근거 박스 위) */
+      if (isMixed) {
+        var mSumFs = Math.round(19 * sf), mSumMaxW = CW - 28;
+        var mSumCombW = function (fs) {
+          c.font = "800 " + fs + "px " + SANS; var sa = c.measureText(VER_MIX_SUMMARY_A).width;
+          c.font = "900 " + fs + "px " + SANS; return sa + c.measureText(VER_MIX_SUMMARY_B).width;
+        };
+        while (mSumFs > 12 && mSumCombW(mSumFs) > mSumMaxW) mSumFs -= 1;
+        var mSumY = reasonBottom + 4, mSumH = Math.round(mSumFs * 1.32) + 7;
+        c.fillStyle = "rgba(143,18,22,.07)"; rr(M, mSumY, CW, mSumH, 8); c.fill();
+        c.fillStyle = RED; rr(M, mSumY, 5, mSumH, 2.5); c.fill();
+        var mSumBase = mSumY + Math.round(mSumH / 2 + mSumFs * 0.36), mSumX = M + 16;
+        var mSumW1 = put(VER_MIX_SUMMARY_A, mSumX, mSumBase, "800 " + mSumFs + "px " + SANS, INK, "left", mSumMaxW, "c2-mix-summary");
+        put(VER_MIX_SUMMARY_B, mSumX + mSumW1, mSumBase, "900 " + mSumFs + "px " + SANS, RED, "left", mSumMaxW - mSumW1, "c2-mix-summary");
+        window.__r203Summary = { text: VER_MIX_SUMMARY, fs: mSumFs, h: mSumH, y: mSumY, band: { x: M, y: mSumY, w: CW, h: mSumH } };
+        reasonBottom = mSumY + mSumH;
+      }
       window.__resultCard02Reason = { drawn: false, kind: d.kind };
       if (isMixed) {
         var rTie = d.o === 3 && d.t === 3;
         var rParas = rTie ? mixedTieReasonLines(d) : [mixedReasonLine(d)];
-        var rBoxX = M, rBoxW = CW, rBoxTop = bnY + bnH + 6;
+        var rBoxX = M, rBoxW = CW, rBoxTop = reasonBottom + 6;
         var rPadX = 18, rPadY = rTie ? 8 : 10;
         var rMaxW = rBoxW - rPadX * 2 - 2;
         function wrapReason(fs) {
@@ -3495,6 +3532,42 @@
         }
       }
 
+      /* r20.3 — 02 교정 방법 주의점: [✕ 원플/투플] 크림슨 배지 + 동작 + 결과(섞임·꼬임·충돌) */
+      function mixLineMetrics(stepIdx, badSide, maxW) {
+        var bt = "✕ " + VER_MIX_BADGE[badSide], attr = VER_MIX_AVOID[badSide][stepIdx], res = VER_MIX_RESULT[stepIdx];
+        var badgeFs = Math.max(13, Math.round(17 * sf));
+        var attrFs = Math.max(14, Math.round(19.5 * sf));
+        var resFs = Math.max(13, Math.round(18.5 * sf));
+        function combW(bFs, aFs, rFs) {
+          c.font = "900 " + bFs + "px " + SANS; var bw = c.measureText(bt).width + 12;
+          c.font = "800 " + aFs + "px " + SANS; var aw = c.measureText(attr).width;
+          c.font = "900 " + rFs + "px " + SANS; var rw = c.measureText(res).width + 16;
+          return bw + 8 + aw + 24 + rw;
+        }
+        var tw = combW(badgeFs, attrFs, resFs);
+        while (tw > maxW && attrFs > 14) { attrFs -= 1; if (resFs > 13) resFs -= 1; tw = combW(badgeFs, attrFs, resFs); }
+        return { badgeFs: badgeFs, attrFs: attrFs, resFs: resFs, h: Math.max(badgeFs + 8, Math.round(attrFs * 1.15), resFs + 8), w: tw, maxW: maxW, fit: tw <= maxW };
+      }
+      function drawMixLine(x, yTop, m, stepIdx, badSide) {
+        var bt = "✕ " + VER_MIX_BADGE[badSide], attr = VER_MIX_AVOID[badSide][stepIdx], res = VER_MIX_RESULT[stepIdx];
+        var badgeH = m.badgeFs + 8, by = yTop + Math.round((m.h - badgeH) / 2), cy2 = yTop + Math.round(m.h / 2);
+        c.font = "900 " + m.badgeFs + "px " + SANS;
+        var bw = c.measureText(bt).width + 12;
+        c.fillStyle = RED; rr(x, by, bw, badgeH, 4); c.fill();
+        put(bt, x + 6, cy2 + Math.round(m.badgeFs * 0.36), "900 " + m.badgeFs + "px " + SANS, "#FEFDE1", "left", bw - 12, "c2-mix-badge");
+        c.font = "800 " + m.attrFs + "px " + SANS;
+        var aw = c.measureText(attr).width, attrX = x + bw + 8;
+        put(attr, attrX, cy2 + Math.round(m.attrFs * 0.36), "800 " + m.attrFs + "px " + SANS, INK, "left", m.maxW - (bw + 8), "c2-mix-attr");
+        arrowGlyph(attrX + aw + 12, cy2, 13, RED, 2.6);
+        var chipX = attrX + aw + 24;
+        c.font = "900 " + m.resFs + "px " + SANS;
+        var rw = c.measureText(res).width + 16, chipH = m.resFs + 8, chipY = yTop + Math.round((m.h - chipH) / 2);
+        c.fillStyle = "rgba(143,18,22,.10)"; rr(chipX, chipY, rw, chipH, 5); c.fill();
+        c.strokeStyle = "rgba(143,18,22,.38)"; c.lineWidth = 1.3; rr(chipX + 0.65, chipY + 0.65, rw - 1.3, chipH - 1.3, 5); c.stroke();
+        put(res, chipX + 8, cy2 + Math.round(m.resFs * 0.36), "900 " + m.resFs + "px " + SANS, RED, "left", rw - 16, "c2-mix-result");
+        mixRows.push({ step: stepIdx + 1, side: badSide, badge: bt, attr: attr, result: res, w: Math.round(m.w * 10) / 10, maxW: m.maxW, fit: m.fit, h: m.h, y: yTop, right: Math.round((chipX + rw) * 10) / 10, limit: Math.round((x + m.maxW) * 10) / 10 });
+        return m.w;
+      }
       if (isMixed) {
         var rowX = M, rowW = CW, padR = 16, cellGap = 44;
         var cellW = (CW - padR * 2 - cellGap) / 2;
@@ -3569,11 +3642,9 @@
           var bCur = mkBlocks(VER_3L[ix][curSide]), bTgt = mkBlocks(VER_3L[ix][tgtSide]);
           var nl = Math.max(blocksH(bCur), blocksH(bTgt));
           var cellH = 32 + Math.max(photoH, nl + 8) + 10;
-          var avTxt = "섞지 말아야 할 핵심 · " + VER_DIFF[ix].avoid;
-          var avFs = Math.round(17.5 * sf), avLH = Math.round(22 * sf);
-          c.font = "700 " + avFs + "px " + SANS;
-          var avl = wrap(avTxt, rowW - padR * 2 - 4);
-          var avH = avl.length * avLH;
+          /* r20.3 — [✕ 투플/원플] 배지 + 동작 + 결과(섞임·꼬임·충돌) · badSide = 지금(섞인) 쪽 */
+          var mxM = mixLineMetrics(ix, curSide, rowW - padR * 2 - 4);
+          var avH = mxM.h;
           var rowH = 6 + 30 + 6 + cellH + 4 + avH + 4 + padEx;
           c.fillStyle = WHITE; rr(rowX, rY, rowW, rowH, 12); c.fill();
           c.strokeStyle = LINE; c.lineWidth = 1.6; rr(rowX + 0.8, rY + 0.8, rowW - 1.6, rowH - 1.6, 12); c.stroke();
@@ -3605,7 +3676,7 @@
           c.beginPath(); c.arc(acx2, acy2, 17, 0, Math.PI * 2); c.fillStyle = GOLD; c.fill();
           arrowGlyph(acx2, acy2, 18, "#FFFFFF", 3.2);
           var avY0 = bodyY + cellH + 4 + Math.round(padEx / 2);
-          for (var ai = 0; ai < avl.length; ai++) put(avl[ai], rowX + padR, avY0 + Math.round(avFs * 0.95) + ai * avLH, "700 " + avFs + "px " + SANS, "#6A4B00", "left", rowW - padR * 2 - 4, "c2-avoid");
+          drawMixLine(rowX + padR, avY0, mxM, ix, curSide);
           rY += rowH + 6 + xg;
         }
         rowsBottom = mSteps.length ? rY - (6 + xg) : secY + 14;
@@ -3641,11 +3712,12 @@
           });
           var blEn = [];
           if (sbSplit[1]) { c.font = "700 " + enFsP + "px " + SANS; blEn = wrap(sbSplit[1], P_TEXT_W); }
-          c.font = "700 " + avFs2 + "px " + SANS;
-          var avl2 = wrap("피해야 할 반대쪽 · " + VER_DIFF[pi].avoid, P_TEXT_W);
+          /* r20.3 — [✕ 반대쪽] 배지 + 동작 + 결과 · 순수 카드는 내 스윙의 반대쪽을 자동 반전 표시 */
+          var badSideP = side === "one" ? "two" : "one";
+          var mxP = mixLineMetrics(pi, badSideP, P_TEXT_W);
           var briefH = bl.length * pLH;
           var enBlockH = blEn.length ? Math.round(enFsP * 0.82) + (blEn.length - 1) * enLHP + 4 : 0;
-          var avBlockH = avl2.length * avLH2;
+          var avBlockH = mxP.h;
           var avTop = py + rowPadT + briefH + enBlockH + (blEn.length ? 5 : 3);
           var rh = rowPadT + briefH + enBlockH + (blEn.length ? 5 : 3) + avBlockH + rowPadB + padEx;
           var pOff = Math.round(padEx / 2);
@@ -3678,7 +3750,7 @@
             }
           }
           for (var bi3 = 0; bi3 < blEn.length; bi3++) put(blEn[bi3], P_TEXT_X, py + rowPadT + pOff + briefH + Math.round(enFsP * 0.82) + bi3 * enLHP, "700 " + enFsP + "px " + SANS, "#5C6873", "left", P_TEXT_W, "c2-brief-en");
-          for (var ai2 = 0; ai2 < avl2.length; ai2++) put(avl2[ai2], P_TEXT_X, avTop + Math.round(avFs2 * 0.82) + ai2 * avLH2, "700 " + avFs2 + "px " + SANS, "#6A4B00", "left", P_TEXT_W, "c2-avoid");
+          drawMixLine(P_TEXT_X, avTop, mxP, pi, badSideP);
           py += rh + rowGap + xg;
         }
         rowsBottom = py - (rowGap + xg);
@@ -3806,7 +3878,7 @@
     /* 2026-12-25 — 프로님만 확대해서 보는 초소형 빌드 각인 (맨 왼쪽 아래 구석 · 평소엔 안 보임) */
     window.__resultBuildTagInfo = { card: 2, text: CARD_BUILD_TAG, drawn: false };
 
-    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG, strip: window.__r20Strip || null, sizes: window.__r20Sizes || null };
+    window.__resultPhotoCard2Info = { card: 2, w: W, h: H, kind: d.kind, o: d.o, t: d.t, identity: identity, xg: xg, k: k, padEx: padEx, bottom: bottom, footerTop: FOOT_TOP, trace: trace, photos: photoTrace, buildTag: CARD_BUILD_TAG, strip: window.__r20Strip || null, sizes: window.__r20Sizes || null, mix: window.__r203Mix || null, summaryBand: window.__r203Summary || null };
     return cv;
   }
 

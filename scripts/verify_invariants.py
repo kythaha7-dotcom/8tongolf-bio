@@ -191,12 +191,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r202" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r202 (r20.2)")
-    check("check-app.css?v=20261230r202" in ko and "check-app.css?v=20261230r202" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r202 (r20.2 · ko/en)")
-    check("check-app-tail.js?v=20261230r202" in ko,
-          "check-app-tail.js 캐시 버스터 = ?v=20261230r202 (r20.2)")
+    check("check-app.js?v=20261230r203" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r203 (r20.3)")
+    check("check-app.css?v=20261230r203" in ko and "check-app.css?v=20261230r203" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r203 (r20.3 · ko/en)")
+    check("check-app-tail.js?v=20261230r203" in ko,
+          "check-app-tail.js 캐시 버스터 = ?v=20261230r203 (r20.3)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -568,8 +568,39 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r202") == 3 and en.count("?v=20261230r202") == 1,
-          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r202")
+    check(ko.count("?v=20261230r203") == 3 and en.count("?v=20261230r203") == 1,
+          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r203 (r20.3)")
+    # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
+              and "var VER_MIX_SUMMARY_A" in js and "var VER_MIX_SUMMARY_B" in js,
+              f"{name} r20.3 배지·배합 문구 상수(VER_MIX_BADGE·AVOID·RESULT·SUMMARY)")
+        check("function mixLineMetrics(" in js and "function drawMixLine(" in js
+              and 'c2-mix-badge' in js and 'c2-mix-attr' in js and 'c2-mix-result' in js,
+              f"{name} r20.3 카드 02 배지 줄 렌더러(mixLineMetrics · drawMixLine · c2-mix-* trace)")
+        check('c.fillStyle = RED; rr(x, by, bw, badgeH, 4); c.fill();' in js
+              and '"rgba(143,18,22,.10)"' in js and 'c.strokeStyle = "rgba(143,18,22,.38)"' in js,
+              f"{name} r20.3 배지 = 크림슨 #8F1216 네모(radius 4) · 결과 = 크림슨 틴트 칩")
+        check("c2-mix-summary" in js and "window.__r203Mix" in js and "mix: window.__r203Mix || null" in js,
+              f"{name} r20.3 상단 요약 1줄 · 결과 정보(__r203Mix 기록)")
+        check("drawMixLine(P_TEXT_X, avTop, mxP, pi, badSideP);" in js and "drawMixLine(rowX + padR, avY0, mxM, ix, curSide);" in js,
+              f"{name} r20.3 순수 6행·혼합 행 모두 새 배지 줄로 교체")
+    check(all(s in js_ko for s in ("정반대 셋업 섞임", "출발 타이밍 꼬임", "탑 위치·라인 충돌", "체중 이동·회전 꼬임", "정반대 릴리스 충돌", "마무리 궤도 섞임",
+                                   "한 스윙에 원플·투플이 섞이면 ", "타이밍이 꼬이고 방향이 충돌합니다.",
+                                   "척추각·왼골반·스탠스", "손 두덩이 먼저·작은 아크", "오른어깨 바깥·낮은 탑", "구심력·왼발 차기", "Through(접어 감기)", "낮고 안쪽 피니시",
+                                   "우측 기울임·좁은 스탠스", "헤드 먼저·넓은 아크", "오른귀 안쪽·높은 탑", "원심력·우→좌 체중 이동", "Twist(돌려 감기)", "높은 왼어깨 피니시")),
+          "check-app.js r20.3 KO 배합 문구 6단계(섞임·꼬임·충돌) + 투플레인 기준·원플 반전 동작 문구 + 상단 요약 1줄")
+    check(all(s in js_en for s in ("Opposite setup mix", "Start timing tangle", "Top position clash", "Weight shift tangle", "Opposite release clash", "Finish arc mix",
+                                   "Mixing One & Two plane ", "tangles timing and clashes direction.",
+                                   "Spine·hip·stance", "Hands first·small arc", "Outside shoulder·low top", "Pull force·left push", "Through release", "Low inside finish",
+                                   "Right tilt·narrow stance", "Clubhead first·wide arc", "Inside ear·high top", "Centrifugal·right→left shift", "Twist release", "High left-shoulder finish")),
+          "/check/en/ r20.3 EN 배합 문구 6단계(mix·tangle·clash) + 원·투플 동작 문구 + 상단 요약 1줄")
+    check('"피해야 할 반대쪽 · " + VER_DIFF' not in js_ko and '"섞지 말아야 할 핵심 · " + VER_DIFF' not in js_ko,
+          "check-app.js r20.3 CARD 02 옛 '피해야 할 반대쪽 ·' / '섞지 말아야 할 핵심 ·' 주의 줄 제거(카드 02 렌더러)")
+    check('"Never mix in · " + VER_DIFF' not in js_en,
+          "/check/en/ r20.3 CARD 02 옛 'Never mix in ·' 주의 줄 제거(카드 02 렌더러)")
+    check("while (bottom0 > LIMIT && k > 0.60) {" in js_en and js_en.count("while (bottom0 > LIMIT && k > 0.60) {") >= 1,
+          "/check/en/ r20.3 CARD 02 자동 맞춤 하한 0.60(KO r2 와 동일 — 3:3 상단 요약·배지 줄로 LIMIT 침범 방지)")
 
 
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -1418,6 +1449,128 @@ def browser_checks(root: Path, base=None):
                   f"{tagr} r20.2 재개 뒤 남은 시간이 차면 정상적으로 다음 STEP 02 로 전환", str(p3.get("step")))
             check(len(errs) == 0, f"{tagr}(r20.2 일시정지 7초) 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
+
+        # ---- r20.3: 02 교정 방법 카드 — [✕ 원플/투플] 크림슨 배지 + 섞임·꼬임·충돌 문구 + 상단 요약 1줄 (KO/EN) ----
+        # 8케이스 모두 카드 렌더러가 같은 경로를 타도록 저장된 결과 상태(screen=result) 복원으로 빠르게 실측
+        # (마지막에 실제 6단계 클릭 흐름 1회 추가 — 별도 확인)
+        R203 = {
+            "ko": {
+                "avoid": {
+                    "one": ["척추각·왼골반·스탠스", "손 두덩이 먼저·작은 아크", "오른어깨 바깥·낮은 탑", "구심력·왼발 차기", "Through(접어 감기)", "낮고 안쪽 피니시"],
+                    "two": ["우측 기울임·좁은 스탠스", "헤드 먼저·넓은 아크", "오른귀 안쪽·높은 탑", "원심력·우→좌 체중 이동", "Twist(돌려 감기)", "높은 왼어깨 피니시"],
+                },
+                "res": ["정반대 셋업 섞임", "출발 타이밍 꼬임", "탑 위치·라인 충돌", "체중 이동·회전 꼬임", "정반대 릴리스 충돌", "마무리 궤도 섞임"],
+                "sum": "한 스윙에 원플·투플이 섞이면 타이밍이 꼬이고 방향이 충돌합니다.",
+                "badge": {"one": "✕ 원플", "two": "✕ 투플"},
+            },
+            "en": {
+                "avoid": {
+                    "one": ["Spine·hip·stance", "Hands first·small arc", "Outside shoulder·low top", "Pull force·left push", "Through release", "Low inside finish"],
+                    "two": ["Right tilt·narrow stance", "Clubhead first·wide arc", "Inside ear·high top", "Centrifugal·right→left shift", "Twist release", "High left-shoulder finish"],
+                },
+                "res": ["Opposite setup mix", "Start timing tangle", "Top position clash", "Weight shift tangle", "Opposite release clash", "Finish arc mix"],
+                "sum": "Mixing One & Two plane tangles timing and clashes direction.",
+                "badge": {"one": "✕ One", "two": "✕ Two"},
+            },
+        }
+        R203_CASES = [
+            ("ko", "/check/", "ko-KR", "pure_one", "111111", [(i + 1, "two") for i in range(6)]),
+            ("ko", "/check/", "ko-KR", "pure_two", "222222", [(i + 1, "one") for i in range(6)]),
+            ("ko", "/check/", "ko-KR", "mixed_3_3", "111222", [(4, "two"), (5, "two"), (6, "two")]),
+            ("ko", "/check/", "ko-KR", "mixed_1_5", "122222", [(1, "one")]),
+            ("en", "/check/en/", "en-US", "pure_one", "111111", [(i + 1, "two") for i in range(6)]),
+            ("en", "/check/en/", "en-US", "pure_two", "222222", [(i + 1, "one") for i in range(6)]),
+            ("en", "/check/en/", "en-US", "mixed_3_3", "111222", [(4, "two"), (5, "two"), (6, "two")]),
+            ("en", "/check/en/", "en-US", "mixed_1_5", "122222", [(1, "one")]),
+        ]
+        R203_EN_BASE_OVERFLOW = {("mixed_3_3", "tier-line"), ("mixed_3_3", "c2-name")}  # r20.2 부터 있던 EN 3:3 기존 2건 (신규 아님)
+
+        def r203_verify(tag3, lang, cname, exp_rows, info, errs):
+            spec = R203[lang]
+            c2i = info.get("c2") or {}
+            mix = info.get("mix") or (c2i.get("mix") or {})
+            rows = mix.get("rows") or []
+            check(bool(c2i) and c2i.get("card") == 2 and c2i.get("kind") is not None and len(rows) == len(exp_rows),
+                  f"{tag3} r20.3 배지 줄 {len(exp_rows)}행 기록", f"rows={len(rows)} kind={c2i.get('kind')} k={c2i.get('k')}")
+            good = len(rows) == len(exp_rows)
+            mism = []
+            if good:
+                for rw_, (stp, bside) in zip(rows, exp_rows):
+                    exp_badge = spec["badge"][bside]; exp_attr = spec["avoid"][bside][stp - 1]; exp_res = spec["res"][stp - 1]
+                    if not (rw_.get("step") == stp and rw_.get("side") == bside and rw_.get("badge") == exp_badge
+                            and rw_.get("attr") == exp_attr and rw_.get("result") == exp_res and rw_.get("fit") is True):
+                        mism.append((rw_.get("step"), rw_.get("badge"), rw_.get("attr"), rw_.get("result"), rw_.get("fit")))
+            check(good and not mism, f"{tag3} r20.3 [✕ 원플/투플] 배지 + 동작 + 결과 문구 1:1 일치",
+                  "" if (good and not mism) else f"mism={mism[:2]}")
+            tr = c2i.get("trace") or []
+            badges_tr = [t_ for t_ in tr if t_.get("tag") == "c2-mix-badge"]
+            check(len(badges_tr) == len(exp_rows) and [t_.get("text") for t_ in badges_tr] == [spec["badge"][bs] for _, bs in exp_rows],
+                  f"{tag3} r20.3 크림슨 배지 trace {len(exp_rows)}개 일치", str([t_.get("text") for t_ in badges_tr])[:120])
+            sum_tag = "dir-note" if cname.startswith("pure") else "c2-mix-summary"
+            sum_txt = "".join(t_.get("text", "") for t_ in tr if t_.get("tag") == sum_tag)
+            check(sum_txt == spec["sum"], f"{tag3} r20.3 상단 요약 1줄 = '{spec['sum']}'", sum_txt[:120])
+            old_av = [t_ for t_ in tr if t_.get("tag") == "c2-avoid"
+                      or ("피해야 할 반대쪽 · " in (t_.get("text") or "")) or ("섞지 말아야 할 핵심 · " in (t_.get("text") or "")) or ("Never mix in · " in (t_.get("text") or ""))]
+            check(len(old_av) == 0, f"{tag3} r20.3 옛 주의 문구 0건(전면 교체)", str(old_av[:1])[:120])
+            rows_ov = [r_ for r_ in rows if (r_.get("right", 0) > r_.get("limit", 0) + 0.5) or (r_.get("w", 0) > r_.get("maxW", 0) + 0.5)]
+            check(len(rows_ov) == 0, f"{tag3} r20.3 배지 줄 가로 넘침 0px", str(rows_ov[:1])[:140])
+            tr_new = [t_ for t_ in tr if t_.get("tag") in ("c2-mix-badge", "c2-mix-attr", "c2-mix-result", "c2-mix-summary", "dir-note")]
+            tr_new_ov = [t_ for t_ in tr_new if t_.get("maxW") and t_.get("w", 0) > t_.get("maxW") + 0.5]
+            check(len(tr_new_ov) == 0, f"{tag3} r20.3 신규 텍스트 trace 넘침 0px", str(tr_new_ov[:1])[:140])
+            tr_ov = [t_ for t_ in tr if t_.get("maxW") and t_.get("w", 0) > t_.get("maxW") + 0.5 and (cname, t_.get("tag")) not in R203_EN_BASE_OVERFLOW]
+            check(len(tr_ov) == 0, f"{tag3} r20.3 카드 전체 텍스트 넘침 0px (기존 EN 3:3 2건 제외)", str(tr_ov[:1])[:140])
+            check(c2i.get("bottom", 9999) <= (c2i.get("footerTop", 0) - 14) + 0.6 and (c2i.get("k") or 0) >= 0.60,
+                  f"{tag3} r20.3 CARD 02 LIMIT 이내(k ≥ 0.60 · 풋터 침범 0px)", f"k={c2i.get('k')} bottom={c2i.get('bottom')} footerTop={c2i.get('footerTop')}")
+            check(len(errs) == 0, f"{tag3} r20.3 콘솔/페이지 에러 0", str(errs[:2]))
+
+        for lang, path, locale, cname, pattern, exp_rows in R203_CASES:
+            tag3 = f"[r20.3 {lang} {cname}]"
+            state_js = "[" + ",".join('"one"' if ch == "1" else '"two"' for ch in pattern) + "]"
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT)
+            c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); localStorage.setItem('8tongolf_check_saved_state_v1', JSON.stringify({ v: 1, screen: 'result', state: " + state_js + ", confidence: [null,null,null,null,null,null], cur: 5, stepSwap: [false,false,false,false,false,false], testMode: 'study', ts: Date.now() })); } catch(e) {}")
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            goto_check(pg, base + path + "?notrack=1", None)
+            boot_wait(pg)
+            okflow = True
+            try:
+                pg.wait_for_function("() => { const i=document.getElementById('r17Thumb2'); return i && !i.hidden && i.naturalWidth === 1080; }", timeout=30000)
+                pg.wait_for_timeout(150)
+            except Exception as ex:
+                okflow = False
+                errs.append("flow:" + str(ex)[:160])
+            check(okflow, f"{tag3} 저장된 결과 복원 → CARD 02 렌더 완료(1080px)", "" if okflow else str(errs[:2]))
+            info = pg.evaluate("() => ({ c2: window.__resultPhotoCard2Info || null, mix: window.__r203Mix || null, sum: window.__r203Summary || null })")
+            r203_verify(tag3, lang, cname, exp_rows, info, errs)
+            c.close()
+
+        # r20.3 추가 1회 — 실제 6단계 클릭 흐름으로도 같은 카드가 나오는지 (KO 순수 원플)
+        c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ko-KR", user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+        c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+        pg = c.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        goto_check(pg, base + "/check/?notrack=1&reset=1&story=0", "#startBtn")
+        boot_wait(pg); pg.wait_for_timeout(250)
+        pg.click("#startBtn", timeout=15000); pg.wait_for_timeout(250)
+        okflow = True
+        try:
+            for i in range(6):
+                sel = '#stepCards .card[data-plane="one"]'
+                pg.wait_for_selector(sel, timeout=20000)
+                prev = pg.evaluate("() => (document.getElementById('stepNo')||{}).textContent")
+                pg.click(sel)
+                pg.wait_for_function("(p) => { const r=document.getElementById('screen-result'); if (r && !r.hidden) return true; const n=document.getElementById('stepNo'); return !!(n && n.textContent !== p); }", arg=prev, timeout=15000)
+            pg.wait_for_function("() => { const r=document.getElementById('screen-result'); return r && !r.hidden; }", timeout=25000)
+            pg.wait_for_function("() => { const i=document.getElementById('r17Thumb2'); return i && !i.hidden && i.naturalWidth === 1080; }", timeout=30000)
+            pg.wait_for_timeout(150)
+        except Exception as ex:
+            okflow = False
+            errs.append("flow:" + str(ex)[:160])
+        check(okflow, "[r20.3 ko pure_one 클릭흐름] 6단계 클릭 → 결과 → CARD 02 렌더 완료(1080px)", "" if okflow else str(errs[:2]))
+        info = pg.evaluate("() => ({ c2: window.__resultPhotoCard2Info || null, mix: window.__r203Mix || null, sum: window.__r203Summary || null })")
+        r203_verify("[r20.3 ko pure_one 클릭흐름]", "ko", "pure_one", [(i + 1, "two") for i in range(6)], info, errs)
+        c.close()
 
         # ---- r19: 모바일 글씨 14px↑ 실측 (홈 · /check/ · /check/en/) + 핵심 단어 굵게 ----
         c = ctx_new(UA_IPHONE, 390, 844, True)
