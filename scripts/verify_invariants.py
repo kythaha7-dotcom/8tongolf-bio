@@ -604,7 +604,7 @@ def browser_checks(root: Path, base=None):
         # ---- r17: 홈 375px 헤더 겹침 0 + GA lesson_kakao(header) ----
         c = ctx_new(UA_IPHONE, 375, 812, True)
         pg = c.new_page()
-        pg.goto(base + "/", wait_until="load", timeout=60000)
+        pg.goto(base + "/?notrack=1", wait_until="load", timeout=60000)
         pg.wait_for_timeout(1000)
         m375 = pg.evaluate(MEASURE_JS)
         lt375 = m375.get("lessonTop")
@@ -614,11 +614,12 @@ def browser_checks(root: Path, base=None):
               "[375] 홈 헤더 로고 · 1:1 레슨 문의 · EN 겹침 0 · 한 줄 · 넘침 0",
               f"logo.right={m375.get('rb1', {}).get('right')} lesson={lt375 and lt375['r']} lang={m375['ribbonLang'] and m375['ribbonLang'][0]['r']}")
         ga = pg.evaluate("""() => {
+          /* ?notrack=1 이라 실 GA 로 안 보내고, __8tEv 를 스텁해 발화 이름·매개변수만 캡처 */
+          window.__gaCapture = [];
+          window.__8tEv = function (n, p) { window.__gaCapture.push([n, p || {}]); };
           const a = document.getElementById('lessonTopBtn');
           if (a) { a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); }
-          const dl = window.dataLayer || [];
-          const hits = [];
-          for (let i = 0; i < dl.length; i++) { const it = dl[i]; if (it && it[0] === 'event' && it[1] === 'lesson_kakao') hits.push(it[2] || {}); }
+          const hits = window.__gaCapture.filter(h => h[0] === 'lesson_kakao').map(h => h[1]);
           return { n: hits.length, loc: hits.length ? hits[hits.length - 1].loc : null, page: hits.length ? hits[hits.length - 1].page : null };
         }""")
         check(ga["n"] >= 1 and ga["loc"] == "header" and ga["page"] == "bio",
