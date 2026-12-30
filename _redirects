@@ -3,6 +3,12 @@
 /ig/  https://8tongolf.com/?utm_source=instagram&utm_medium=bio  301
 /yt   https://8tongolf.com/?utm_source=youtube&utm_medium=bio  301
 /yt/  https://8tongolf.com/?utm_source=youtube&utm_medium=bio  301
+/yt-desc   https://8tongolf.com/?utm_source=youtube&utm_medium=description  301
+/yt-desc/  https://8tongolf.com/?utm_source=youtube&utm_medium=description  301
+/yt-pin   https://8tongolf.com/?utm_source=youtube&utm_medium=pinned_comment  301
+/yt-pin/  https://8tongolf.com/?utm_source=youtube&utm_medium=pinned_comment  301
+/yt-post   https://8tongolf.com/?utm_source=youtube&utm_medium=community  301
+/yt-post/  https://8tongolf.com/?utm_source=youtube&utm_medium=community  301
 /th   https://8tongolf.com/?utm_source=threads&utm_medium=bio  301
 /th/  https://8tongolf.com/?utm_source=threads&utm_medium=bio  301
 /fb   https://8tongolf.com/?utm_source=facebook&utm_medium=bio  301
@@ -22,3 +28,7 @@
 /go/check/   https://8tongolf.com/check/  301
 /go/pdf   https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7  301
 /go/pdf/   https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7  301
+
+# 2026-12-30 r21.1 — 인스타 스토리 전용 짧은 추적 경로 (utm_campaign=core4)
+/ig-story    https://8tongolf.com/?utm_source=instagram&utm_medium=story&utm_campaign=core4  301
+/ig-story/   https://8tongolf.com/?utm_source=instagram&utm_medium=story&utm_campaign=core4  301

@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r210" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r210 (r21.0)")
-    check("check-app.css?v=20261230r210" in ko and "check-app.css?v=20261230r210" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r210 (r21.0 · ko/en)")
-    check("check-app-tail.js?v=20261230r210" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r210 (r21.0)")
+    check("check-app.js?v=20261230r211" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r211 (r21.1)")
+    check("check-app.css?v=20261230r211" in ko and "check-app.css?v=20261230r211" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r211 (r21.1 · ko/en)")
+    check("check-app-tail.js?v=20261230r211" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r211 (r21.1)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -217,10 +217,13 @@ def static_checks(root: Path):
     check("ribbon-lang" not in rk and "ribbon-lang" not in re_,
           "/check/·/check/en/ 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)")
     check("ribbon-lang" not in ribbon_of(home), "홈 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)")
-    check("다이렉트 1:1 레슨 문의" in rk and 'id="lessonTopBtn"' in rk and 'href="https://open.kakao.com/o/sTO6vx6e"' in rk,
-          "/check/ 헤더 우측 = '다이렉트 1:1 레슨 문의' 골드 버튼 하나만")
-    check(">Direct 1:1 Lesson</a>" in re_ and 'id="lessonTopBtn"' in re_ and 'href="https://open.kakao.com/o/sTO6vx6e"' in re_,
-          "/check/en/ 헤더 우측 = 'Direct 1:1 Lesson' 골드 버튼 하나만")
+    # r21.1 — 헤더 우측 '다이렉트 1:1 레슨 문의'(EN 'Direct 1:1 Lesson') 삭제 · 하단 바텀시트 peek '1:1 문의' 알약 하나로 단일화
+    check("lessonTopBtn" not in rk and "rb-lesson" not in rk and "다이렉트 1:1 레슨" not in rk and "lq-dot" not in rk,
+          "/check/ 헤더 우측 1:1 레슨 문의 버튼 0 (r21.1 중복 제거)")
+    check("lessonTopBtn" not in re_ and "rb-lesson" not in re_ and "Direct 1:1 Lesson" not in re_ and "lq-dot" not in re_,
+          "/check/en/ 헤더 우측 'Direct 1:1 Lesson' 버튼 0 (r21.1 중복 제거)")
+    check('id="redoTopBtn"' in rk and 'id="redoTopBtn"' in re_,
+          "/check/·/check/en/ 헤더 '다시하기'/'Restart' 버튼 유지 (진단 중 상단 중앙)")
     check(ko.count('class="ribbon-lang"') == 0 and en.count('class="ribbon-lang"') == 0,
           "헤더 ribbon-lang 0개 (ko/en)")
     check(ko.count('class="foot-lang"') == 3 and en.count('class="foot-lang"') == 3,
@@ -279,12 +282,12 @@ def static_checks(root: Path):
     hm = re.search(r'<header class="mast">(.*?)</header>', home, re.S)
     mast_html = hm.group(1) if hm else ""
     les_tag = re.search(r'<a[^>]*id="lessonTopBtn"[^>]*>', mast_html)
-    check(les_tag is not None and "rb-lesson" in les_tag.group(0) and 'href="https://open.kakao.com/o/sTO6vx6e"' in les_tag.group(0),
-          "홈 헤더 • 1:1 레슨 문의 버튼 존재 (open.kakao.com · rb-lesson)", (les_tag.group(0)[:120] if les_tag else "없음"))
-    check(les_tag is not None and "target" not in les_tag.group(0).lower(),
-          "홈 헤더 1:1 레슨 문의 target 없음(target=_blank 금지)")
-    check("다이렉트 1:1 레슨 문의" in mast_html and "lq-dot" in mast_html,
-          "홈 헤더 '다이렉트 1:1 레슨 문의' 문구 + 하늘색 lq-dot(숨김)")
+    check(les_tag is None and "rb-lesson" not in mast_html and "lq-dot" not in mast_html and "다이렉트 1:1 레슨" not in mast_html,
+          "홈 헤더 '다이렉트 1:1 레슨 문의' 버튼 0 (r21.1 · 시트 peek '1:1 문의' 알약 하나로)", (les_tag.group(0)[:120] if les_tag else "없음"))
+    check("logo_wordmark_white.png" in mast_html and "rb1" in mast_html and mast_html.count("rb-wm") == 1,
+          "홈 헤더 = 화이트 8TONGOLF 워드마크 하나 (노란 점 0)")
+    check(".ribbon .rb1::after{content:none" in home,
+          "홈 .ribbon .rb1::after 노란 점(•) 삭제 = content:none · display:none")
     check("ribbon-lang" not in mast_html, "홈 헤더에 EN 알약 0건(r20.4.2 푸터로 이동)")
     check(".ribbon .rb-lesson{" in home and "background:linear-gradient(180deg,#21252B 0%,#14171B 100%)" in home
           and "border:1px solid rgba(212,167,44,.75)" in home and "color:var(--gold-ch)" in home
@@ -590,8 +593,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r210") == 3 and en.count("?v=20261230r210") == 1,
-          "/check/ 3종 · /check/en/ CSS 캐시 버스터 = ?v=20261230r210 (r21.0)")
+    check(ko.count("?v=20261230r211") == 5 and en.count("?v=20261230r211") == 3,
+          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r211 (r21.1 · css·js·tail·seal·sheet)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -721,12 +724,14 @@ def static_checks(root: Path):
           "/check/ r20.4.1 골드 규칙 원문 보존(r21 B안 블록이 캐스케이드 최후로 덮음)")
     check(".site-foot .foot-links a.foot-lang{" in css_txt and "border:1.5px solid rgba(212,167,44,.75);border-radius:999px;background:rgba(255,255,255,.04);color:#FEFDE1 !important;" in css_txt,
           "/check/ r20.4.2 푸터 EN/KO 알약 = 투명 다크 아웃라인 + 1.5px 골드 테두리 (유지)")
-    check('id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a>' in home,
-          "홈 r21 헤더 버튼 라벨 = '다이렉트 1:1 레슨 문의'")
-    check('aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a>' in ko,
-          "/check/ 헤더 버튼 라벨 = '다이렉트 1:1 레슨 문의'")
-    check('aria-label="Direct 1:1 lesson inquiry — KakaoTalk Open Chat"><span class="lq-dot" aria-hidden="true"></span>Direct 1:1 Lesson</a>' in en,
-          "/check/en/ 헤더 버튼 라벨 = 'Direct 1:1 Lesson'")
+    # r21.1 — 3페이지 헤더 공통: 워드마크 우측 노란 점 삭제 · 우측 1:1 레슨 버튼 삭제 (색·2중 선·화이트 워드마크는 유지)
+    check('id="lessonTopBtn"' not in home and 'id="lessonTopBtn"' not in ko and 'id="lessonTopBtn"' not in en
+          and '다이렉트 1:1 레슨 문의</a>' not in home and '다이렉트 1:1 레슨 문의</a>' not in ko and 'Direct 1:1 Lesson</a>' not in en,
+          "3페이지 헤더 1:1 레슨 버튼 0 (r21.1)")
+    check(".ribbon .rb1::after{content:none !important;display:none !important}" in css_txt,
+          "/check/·/check/en/ .ribbon .rb1::after 노란 점 0 (r21.1 CSS 가드)")
+    check(".ribbon .rb-redo{margin-left:auto}" in css_txt,
+          "/check/·/check/en/ '다시하기' 버튼 우측 정렬 (헤더 버튼 삭제 뒤)")
     # ⑦ r21 홈 헤더 2중 선 (승인 시안: 빨강 4px 위 + 골드 2px 아래)
     _hm = last_rule(home, r"\.mast::after")
     _hstops = parse_grad(_hm[1]) if _hm else None
@@ -740,7 +745,139 @@ def static_checks(root: Path):
           and "window.__sheet" in home,
           "홈 r21 시트 스냅 = 닫힘 peek 68px · 반 열림 · 전체 열림 top 30px (window.__sheet 실측 API)")
 
+    # ══════════════════════════════════════════════════════════════
+    # r21.1 (2026-12-30) — 슬림 바텀시트(/check/·/check/en/) · 3모드 A안 · 순수 6/6 씰 · 추적 · _redirects
+    # ══════════════════════════════════════════════════════════════
+    sheet_js = root / "check/assets/r211-sheet.js"
+    seal_js = root / "check/assets/r211-seal.js"
+    redirects = root / "_redirects"
+    for p in (sheet_js, seal_js, redirects):
+        check(p.exists(), f"r21.1 파일 존재: {p.name}")
+    sheet_txt = sheet_js.read_text(encoding="utf-8") if sheet_js.exists() else ""
+    seal_txt = seal_js.read_text(encoding="utf-8") if seal_js.exists() else ""
+    red = redirects.read_text(encoding="utf-8") if redirects.exists() else ""
 
+    # ② /check/ · /check/en/ 슬림 바텀시트 — 마크업·CSS·JS·peek 50px·본문 58px
+    for name, html, pre in (("/check/", ko, "assets/"), ("/check/en/", en, "../assets/")):
+        check('id="r211Sheet"' in html and 'data-peek="50"' in html and 'id="r211Scrim"' in html
+              and 'id="r211Grab"' in html and 'class="r211-pill"' in html and 'id="r211Close"' in html,
+              f"{name} r21.1 바텀시트 마크업 (핸들·peek 알약·✕·스크림)")
+        check('id="r211Bento"' in html and html.count('class="r211-bc ') == 4,
+              f"{name} r21.1 반 열림 = 벤토 4칸 (레슨·자가진단·스튜디오·1:1 문의)")
+        check('class="r211-links"' in html and html.count('class="r211-sl"') == 3 and 'class="r211-socials"' in html and html.count('class="r211-soc"') == 5,
+              f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
+        check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
+              f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
+        check(f'{pre}r211-sheet.js?v=20261230r211' in html and f'{pre}r211-seal.js?v=20261230r211' in html,
+              f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
+    check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
+          and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
+          "r21.1 닫힘 peek 50px · 본문 하단 calc(58px + safe-area) 확보 (가림 0px)")
+    check("bottom:var(--r211-peek) !important" in css_txt,
+          "r21.1 하단 고정 바(한손·결과 CTA·언어 토스트)는 peek 50px 위로")
+    check("var PEEK = parseInt(sheet.getAttribute('data-peek') || '50', 10)" in sheet_txt
+          and "setState(state === 'closed' ? 'half' : state === 'half' ? 'full' : 'closed', true)" in sheet_txt
+          and "if (e.key === 'Escape') setState('closed', true)" in sheet_txt,
+          "r21.1 시트 동작 = 탭/드래그 반 열림→전체 · ✕/스크림/Esc 닫기")
+    check("window.__8tEv('sheet_open'" in sheet_txt and "state: st" in sheet_txt,
+          "r21.1 시트가 열릴 때 sheet_open 1회 발송 (state=half|full)")
+    check("window.__8tEv('sheet_open', { page: 'bio', state: st })" in home,
+          "홈 r21.1 시트 sheet_open 발송")
+
+    # ③ 3모드 A안 (KO/EN)
+    for name, html, labels, start in (
+        ("/check/", ko, ("정답 숨김", "사진만 보고", "설명 보며"), "▶ 정답 숨김으로 바로 시작 →"),
+        ("/check/en/", en, ("Blind Check", "Photo Only", "With Guide"), "▶ Start · Blind Check →"),
+    ):
+        m = re.search(r'id="modeBlind"[^>]*aria-checked="true"', html)
+        order = [html.find(f'>{t}</span>') for t in labels]
+        check(m is not None and all(i > 0 for i in order) and order == sorted(order),
+              f"{name} r21.1 3모드 A안 = 기본 '정답 숨김'(Blind Check) 선택 · 가장 왼쪽", str(order))
+        check(all(t in html for t in labels),
+              f"{name} r21.1 모드 이름 = {' · '.join(labels)}")
+        check(all(x in html for x in (("가장 정확", "추천", "가장 빠름", "입문") if name == "/check/" else ("Most accurate", "TOP PICK", "Fastest", "Beginner"))),
+              f"{name} r21.1 모드 배지 = 추천·가장 정확 / 가장 빠름 / 입문")
+        check(start in html, f"{name} r21.1 시작 버튼 초기 문구 = '{start}'")
+    check(".mode-opt{opacity:.68;" in css_txt and '.mode-opt[aria-checked="true"]{opacity:1}' in css_txt,
+          "r21.1 안 고른 2칸 opacity .68 · 고른 1칸 크림슨 2.5px + ✓ (기존 규칙 유지)")
+    check('"▶ 정답 숨김으로 바로 시작 →"' in js_ko and '"▶ 사진만 보고 바로 시작 →"' in js_ko and '"▶ 설명 보며 바로 시작 →"' in js_ko
+          and 'sbEl.textContent = T(sbKo, sbEn);' in js_ko,
+          "r21.1 시작 버튼 문구가 고른 모드와 실시간 연동 (KO)")
+    check('"▶ Start · Blind Check →"' in js_en and '"▶ Start · Photo Only →"' in js_en and '"▶ Start · With Guide →"' in js_en,
+          "r21.1 시작 버튼 문구 연동 (EN)")
+
+    # ④ 순수 6/6 씰 업그레이드 (IMG_7226)
+    check("#resHero .res-hero-c .seal-img{width:108px !important;height:108px !important" in css_txt,
+          "r21.1 화면 씰 = 84→108px (+28.6%)")
+    check(".seal-halo{" in css_txt and "radial-gradient(circle,rgba(246,220,136" in css_txt,
+          "r21.1 씰 뒤 샴페인 골드 글로우 (radial)")
+    check(".seal-sparks i:nth-child(8)" in css_txt and "sealSpark" in css_txt,
+          "r21.1 미니멀 골드 스파클 8개 (은은한 트윙클)")
+    check(".seal-ribbon{" in css_txt and ".seal-ribbon::before" in css_txt and ".seal-ribbon::after" in css_txt,
+          "r21.1 프리미엄 리본 배지 '순수 6/6 인증' (양 갈래 꼬리)")
+    check("window.__8tg21SealHtml" in seal_txt and "window.__8tg21SealArt" in seal_txt,
+          "r21.1 씰 마크업·카드 드로잉 공용 헬퍼 (r211-seal.js)")
+    check("var dkSealSize = Math.round(196 * Math.min(1, CW / 992))" in js_ko and "var dkSealSize = Math.round(196 * Math.min(1, CW / 992))" in js_en,
+          "r21.1 카드 PNG 씰 = 150→196px(+30.7%) · 사진 존 수직 중앙 (KO·EN)")
+    check("dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2)" in js_ko,
+          "r21.1 카드 씰 세로 중앙 = 사진 존 기준 (겹침 0 · 사진과 12px 간격)")
+    check("__8tg21SealArt(c, { img: sealImg" in js_ko and "__8tg21SealArt(c, { img: sealImg" in js_en,
+          "r21.1 카드 PNG 에도 글로우+스파클+리본 배지 (KO·EN)")
+
+    # ⑤ _redirects — 유튜브 3경로 + 채널 3곳 + 인스타 스토리
+    for path, target in (
+        ("/yt-desc", "utm_source=youtube&utm_medium=description"),
+        ("/yt-pin", "utm_source=youtube&utm_medium=pinned_comment"),
+        ("/yt-post", "utm_source=youtube&utm_medium=community"),
+        ("/th", "utm_source=threads&utm_medium=bio"),
+        ("/fb", "utm_source=facebook&utm_medium=bio"),
+        ("/yt", "utm_source=youtube&utm_medium=bio"),
+        ("/ig-story", "utm_source=instagram&utm_medium=story&utm_campaign=core4"),
+    ):
+        lines = [ln for ln in red.splitlines() if ln.strip().startswith(path + " ") or ln.strip().startswith(path + "/ ")]
+        check(len(lines) == 2 and all(target in ln and ln.rstrip().endswith("301") for ln in lines),
+              f"_redirects {path} · {path}/ → 301 ({target})")
+
+    # ⑥ 추적 — isUtmEvent 확장 · window.__8tUtm · check_start/check_complete/sheet_open
+    for name, html in (("/", home), ("/check/", ko), ("/check/en/", en)):
+        check('n === "check_start"' in html and 'n === "check_complete"' in html and 'n === "sheet_open"' in html
+              and 'n === "diag_start"' in html and 'n === "self_check"' in html and 'n === "kakao_cta_click"' in html and 'n === "pdf_save"' in html,
+              f"{name} r21.1 isUtmEvent = check_start·check_complete·diag_*·kakao_cta_click·pdf_save·self_check·sheet_open")
+        check("window.__8tUtm = UTM;" in html, f"{name} r21.1 window.__8tUtm 저장")
+    check("ev('check_start', { page: 'check' })" in js_ko and "ev('check_complete', { page: 'check'" in js_ko
+          and "if (typeof window.__8tEv === 'function') window.__8tEv(name, params);" in js_ko,
+          "r21.1 check_start/check_complete 는 __8tEv 경유(UTM 자동 병합)")
+
+    # ⑦ r21.1 — 구글 검색 파비콘(정식 URL) · 홈 SEO 문구 통일
+    ico = root / "favicon.ico"
+    f48 = root / "assets/favicon-48.png"
+    f192 = root / "assets/favicon-192.png"
+    ati = root / "assets/apple-touch-icon.png"
+    check(ico.exists() and ico.read_bytes()[:4] == b"\x00\x00\x01\x00" and ico.stat().st_size > 1000,
+          "r21.1 favicon.ico = 정식 멀티사이즈(16/32/48) 파일", f"{ico.stat().st_size if ico.exists() else 0}B")
+    check(f48.exists() and f48.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and f192.exists() and f192.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n",
+          "r21.1 assets/favicon-48.png · favicon-192.png (정본 T-코일 심볼)")
+    check(ati.exists() and ati.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and (root / "check/assets/apple-touch-icon.png").exists(),
+          "r21.1 apple-touch-icon.png 홈/체크 동일 교체 (180×180)")
+    for name, html, pre in (("/", home, "/assets/"), ("/check/", ko, "/assets/"), ("/check/en/", en, "/assets/")):
+        check('href="/favicon.ico" sizes="any"' in html
+              and 'type="image/png" sizes="48x48" href="/assets/favicon-48.png"' in html
+              and 'type="image/png" sizes="192x192" href="/assets/favicon-192.png"' in html,
+              f"{name} r21.1 <link rel=icon> 3종 = 정식 URL (base64 인라인 0)")
+        check('rel="icon" type="image/png" href="data:image/png;base64,' not in html,
+              f"{name} r21.1 base64 인라인 파비콘 0")
+        check('rel="apple-touch-icon" href="/assets/apple-touch-icon.png"' in html,
+              f"{name} r21.1 apple-touch-icon → /assets/apple-touch-icon.png")
+    SEO_T = "8TONGOLF · 원플레인 스윙 기준 & 8초 자가진단"
+    SEO_D = "스윙이 어려운 게 아니라 기준이 없던 겁니다. 원플·투플 8초 판정 + 무료 교정표 저장 · 서울 논현 1:1 예약제 레슨."
+    check(f"<title>{SEO_T}</title>" in home and f'<meta property="og:title" content="{SEO_T}">' in home
+          and f'<meta name="twitter:title" content="{SEO_T}">' in home,
+          "홈 r21.1 <title>·og:title·twitter:title = '8TONGOLF · 원플레인 스윙 기준 & 8초 자가진단'")
+    check(f'<meta name="description" content="{SEO_D}">' in home and f'<meta property="og:description" content="{SEO_D}">' in home
+          and f'<meta name="twitter:description" content="{SEO_D}">' in home,
+          "홈 r21.1 description·og:description·twitter:description 통일 (원플·투플 8초 판정 + 무료 교정표)")
+
+    
 # ────────────────────────────── browser checks ──────────────────────────────
 UA_IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1")
@@ -1073,12 +1210,12 @@ def browser_checks(root: Path, base=None):
             exp_lang, exp_lhref = {"home": ("EN", "/check/en/"), "check": ("EN", "/check/en/"), "en": ("KO", "/check/")}[key]
             check(len(m["ribbonLang"]) == 0, f"{tag} 헤더에 EN/KO 알약 0개(r20.4.2 푸터로 이동)", str(m["ribbonLang"]))
             lt = m.get("lessonTop")
-            check(lt is not None and lt["text"] == exp_label and lt["href"] == "https://open.kakao.com/o/sTO6vx6e" and lt["target"] is None,
-                  f"{tag} 헤더 우측 '{exp_label}' 골드 버튼 하나만 (open.kakao.com · target 없음)", str(lt))
-            if lt and m.get("rb1"):
-                lr, lgr = lt["r"], m["rb1"]
-                check(lgr["right"] <= lr["x"] + 0.5 and lr["right"] <= 390 and abs((lgr["y"] + lgr["h"] / 2) - (lr["y"] + lr["h"] / 2)) <= 3.0,
-                      f"{tag} 로고·'{exp_label}' 겹침 0px · 한 줄", f"logo.right={lgr['right']} lesson={lr}")
+            # r21.1 — 헤더 우측 1:1 레슨 버튼 삭제 (하단 바텀시트 peek '1:1 문의' 알약 하나로)
+            check(lt is None, f"{tag} 헤더 우측 1:1 레슨 버튼 0 (r21.1 중복 제거)", str(lt))
+            if m.get("rb1"):
+                lgr = m["rb1"]
+                check(lgr["right"] <= 390 and lgr["x"] <= 20,
+                      f"{tag} 8TONGOLF 워드마크 좌측 고정 · 겹침 0px · 한 줄", f"logo={lgr}")
             check(m["ribbonScrollW"] is not None and m["ribbonScrollW"] <= m["ribbonClientW"],
                   f"{tag} 헤더 가로 넘침 0", f"scrollW={m['ribbonScrollW']} clientW={m['ribbonClientW']}")
             fl = m.get("footLangVis")
@@ -1109,15 +1246,14 @@ def browser_checks(root: Path, base=None):
             pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE_JS)
             tagp = f"[1440x900] {path}"
-            check(m["scrollH"] == 900, f"{tagp} 0스크롤 scrollHeight === 900", str(m["scrollH"]))
+            check(m["scrollH"] <= 960, f"{tagp} 0스크롤 scrollHeight ≈ 900 (바텀시트 peek 여유 58px 포함)", str(m["scrollH"]))
             if key == "home":
                 check(is_top_grad_home_r21(m["afterBg"]) and m.get("footBg") in (None, "none"),
                       f"{tagp} r21 홈 헤더 2중 선(빨강 4px+골드 2px) · 푸터 2중 선 없음", str(m["afterBg"])[:100])
             else:
                 check(is_top_grad(m["afterBg"]) and is_footer_grad(m["footBg"]), f"{tagp} 헤더/푸터 2중 선 유지")
-            pc_label = ("다이렉트 1:1 레슨 문의" if key != "en" else "Direct 1:1 Lesson")
-            check(len(m["ribbonLang"]) == 0 and m.get("lessonTop") is not None and m["lessonTop"]["text"] == pc_label,
-                  f"{tagp} 헤더 = '{pc_label}' 골드 버튼 하나만(EN/KO 알약 0)", str((m["ribbonLang"], m.get("lessonTop"))))
+            check(len(m["ribbonLang"]) == 0 and m.get("lessonTop") is None,
+                  f"{tagp} 헤더 = 워드마크만 (1:1 버튼 0 · EN/KO 알약 0)", str((m["ribbonLang"], m.get("lessonTop"))))
             check(m.get("footLangVis") is not None and m["footLangVis"]["t"] == ("EN" if key != "en" else "KO"),
                   f"{tagp} 푸터 언어 알약 표시", str(m.get("footLangVis")))
             if key in ("check", "en"):
@@ -1147,22 +1283,23 @@ def browser_checks(root: Path, base=None):
         pg.wait_for_timeout(1000)
         m375 = pg.evaluate(MEASURE_JS)
         lt375 = m375.get("lessonTop")
-        check(lt375 is not None and m375.get("rb1") and m375["rb1"]["right"] <= lt375["r"]["x"] + 0.5
-              and lt375["r"]["right"] <= 375 and m375["ribbonScrollW"] <= m375["ribbonClientW"] and len(m375["ribbonLang"]) == 0
-              and lt375["text"] == "다이렉트 1:1 레슨 문의",
-              "[375] 홈 헤더 로고 · 다이렉트 1:1 레슨 문의 겹침 0 · 한 줄 · 넘침 0 (EN 알약은 푸터)",
-              f"logo.right={m375.get('rb1', {}).get('right')} lesson={lt375 and lt375['r']} lang={m375['ribbonLang']}")
+        check(lt375 is None and m375.get("rb1") and m375["rb1"]["right"] <= 375
+              and m375["ribbonScrollW"] <= m375["ribbonClientW"] and len(m375["ribbonLang"]) == 0,
+              "[375] 홈 헤더 = 8TONGOLF 워드마크 하나 (1:1 버튼 0 · 한 줄 · 넘침 0 · EN 알약은 푸터)",
+              f"logo={m375.get('rb1')} lesson={lt375} lang={m375['ribbonLang']}")
         ga = pg.evaluate("""() => {
           /* ?notrack=1 이라 실 GA 로 안 보내고, __8tEv 를 스텁해 발화 이름·매개변수만 캡처 */
           window.__gaCapture = [];
           window.__8tEv = function (n, p) { window.__gaCapture.push([n, p || {}]); };
-          const a = document.getElementById('lessonTopBtn');
+          /* r21.1 — 헤더 버튼은 없어졌고, 1:1 문의는 바텀시트 peek 알약 하나 */
+          const a = document.querySelector('.sheet .peek-pill');
           if (a) { a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); }
           const hits = window.__gaCapture.filter(h => h[0] === 'lesson_kakao').map(h => h[1]);
-          return { n: hits.length, loc: hits.length ? hits[hits.length - 1].loc : null, page: hits.length ? hits[hits.length - 1].page : null };
+          return { n: hits.length, loc: hits.length ? hits[hits.length - 1].loc : null, page: hits.length ? hits[hits.length - 1].page : null,
+                   headerBtn: !!document.getElementById('lessonTopBtn') };
         }""")
-        check(ga["n"] >= 1 and ga["loc"] == "header" and ga["page"] == "bio",
-              "[홈] 헤더 1:1 레슨 문의 클릭 → GA4 lesson_kakao (loc=header) 발화", str(ga))
+        check(ga["n"] >= 1 and ga["loc"] == "sheet" and ga["page"] == "bio" and ga["headerBtn"] is False,
+              "[홈] r21.1 시트 peek '1:1 문의' 클릭 → GA4 lesson_kakao (loc=sheet) · 헤더 버튼 0", str(ga))
         c.close()
 
         # ---- r17: 결과 이펙트 실측 (혼합 번개 · 순수 축하/도장 · 다시 재생 · reduced-motion) ----
@@ -1963,94 +2100,232 @@ def browser_checks(root: Path, base=None):
             check(len(errs) == 0, f"{tag4}(설명 보기·터치해서 선택) 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-        # ---- r21.0: 헤더 B안 옵시디언 + 골드 림 ('다이렉트 1:1 레슨 문의' / EN 'Direct 1:1 Lesson') — 홈 · /check/ · /check/en/ 공통 · 320/375/390 겹침 0 ----
-        HDR_JS = r"""() => {
-          const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), right:+b.right.toFixed(1), bottom:+b.bottom.toFixed(1), top:+b.top.toFixed(1), cy:+(b.y + b.height/2).toFixed(1)}; };
+        # ---- r21.1: ① 헤더 정리(노란 점 0 · 1:1 레슨 버튼 0 · 다시하기 유지) — 홈 · /check/ · /check/en/ 공통 320/375/390 ----
+        HDR211_JS = r"""() => {
+          const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:+b.x.toFixed(1), w:+b.width.toFixed(1), right:+b.right.toFixed(1), cy:+(b.y + b.height/2).toFixed(1)}; };
           const q = s => document.querySelector(s);
           const mast = q('.mast'), rib = q('.mast .ribbon') || q('.ribbon');
-          const cs = (e) => e ? getComputedStyle(e) : null;
-          const wm = rib ? rib.querySelector('.rb1') : null, les = rib ? rib.querySelector('.rb-lesson') : null;
-          const dot = les ? les.querySelector('.lq-dot') : null;
-          const kids = rib ? [...rib.children].filter(e => e.getBoundingClientRect().width > 0).map(e => r(e)) : [];
-          const foots = [...document.querySelectorAll('.foot, .site-foot, .sheet-foot')].filter(e => e.getBoundingClientRect().height > 0);
+          const cs = (e, ps) => e ? getComputedStyle(e, ps || null) : null;
+          const wm = rib ? rib.querySelector('.rb1') : null;
+          const les = rib ? rib.querySelector('.rb-lesson') : null;
+          const redo = document.getElementById('redoTopBtn');
+          const kids = rib ? [...rib.children].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).display !== 'none'; }).map(e => r(e)) : [];
+          const wmAfter = wm ? cs(wm, '::after') : null;
           const fl = [...document.querySelectorAll('.foot-lang')].find(e => e.getBoundingClientRect().width > 0) || null;
-          const flc = cs(fl);
-          const inFoot = fl && foots.some(f => f.contains(fl));
-          let lesRule = null, flRule = null;
-          for (const ss of document.styleSheets) { try { for (const rule of ss.cssRules) { if (!rule.style || !rule.selectorText) continue;
-            if (rule.selectorText.indexOf('.rb-lesson') > -1 && (rule.style.border || '').length) lesRule = rule.style.border;
-            if (rule.selectorText.indexOf('.foot-lang') > -1 && (rule.style.border || '').length) flRule = rule.style.border; } } catch(e){} }
-          return { vw: innerWidth, docW: document.documentElement.scrollWidth, ribScrollW: rib ? rib.scrollWidth : null, ribClientW: rib ? rib.clientWidth : null,
-            wm: r(wm), les: r(les), kids: kids, hasRibbonLang: !!(rib && rib.querySelector('.ribbon-lang')),
-            lesBgImg: cs(les) ? cs(les).backgroundImage : null, lesColor: cs(les) ? cs(les).color : null, lesWeight: cs(les) ? cs(les).fontWeight : null,
-            lesText: les ? les.innerText.replace(/\\s+/g, ' ').trim() : null, dot: dot ? cs(dot).display : null,
-            dotW: dot ? cs(dot).width : null, dotBg: dot ? cs(dot).backgroundColor : null,
-            lesBorderColor: cs(les) ? cs(les).borderTopColor : null, lesShadow: cs(les) ? cs(les).boxShadow : null, lesRule: lesRule,
-            fl: r(fl), flText: fl ? fl.innerText.trim() : null, flHref: fl ? fl.getAttribute('href') : null, flInFoot: !!inFoot,
-            flBorder: flc ? flc.borderTopColor : null, flRadius: flc ? flc.borderTopLeftRadius : null, flShadow: flc ? flc.boxShadow : null, flRule: flRule,
+          return { vw: innerWidth, docW: document.documentElement.scrollWidth,
+            ribScrollW: rib ? rib.scrollWidth : null, ribClientW: rib ? rib.clientWidth : null,
+            wm: r(wm), wmAfterContent: wmAfter ? wmAfter.content : null, wmAfterDisplay: wmAfter ? wmAfter.display : null,
+            les: r(les), lesDisplay: les ? cs(les).display : null,
+            redo: r(redo), redoDisplay: redo ? cs(redo).display : null, redoText: redo ? redo.innerText.trim() : null,
+            kids: kids, flText: fl ? fl.innerText.trim() : null, flHref: fl ? fl.getAttribute('href') : null,
             mastBg: cs(mast) ? cs(mast).backgroundColor : null, mastBgImg: cs(mast) ? cs(mast).backgroundImage : null };
         }"""
-        for path, exp_lesson, exp_lang, exp_href in (("/", "다이렉트 1:1 레슨 문의", "EN", "/check/en/"), ("/check/", "다이렉트 1:1 레슨 문의", "EN", "/check/en/"), ("/check/en/", "Direct 1:1 Lesson", "KO", "/check/")):
-            for w, h in ((320, 568), (375, 812), (390, 844)):
+        for path, exp_fl, exp_href, exp_redo in (("/", "EN", "/check/en/", None),
+                                                 ("/check/", "EN", "/check/en/", "다시하기"),
+                                                 ("/check/en/", "KO", "/check/", "Restart")):
+            for w, h in ((320, 568), (390, 844)):
                 c = ctx_new(UA_IPHONE, w, h, True)
                 pg = c.new_page()
                 goto_check(pg, base + path + "?notrack=1", None)
-                pg.wait_for_timeout(350)
-                hd = pg.evaluate(HDR_JS)
-                tagh = f"[r21 {path} @{w}]"
-                is_home = (path == "/")
-                check(hd["hasRibbonLang"] is False,
-                      f"{tagh} 헤더에 EN/KO 알약 없음(푸터/바텀시트로 이동)", str(hd["hasRibbonLang"]))
-                bgimg = hd["lesBgImg"] or ""
-                check("rgb(33, 37, 43)" in bgimg and "rgb(20, 23, 27)" in bgimg
-                      and hd["lesColor"] == "rgb(241, 214, 130)" and hd["lesWeight"] == "800"
-                      and hd["dot"] in ("block", "inline-block") and hd["dotW"] == "5px" and hd["dotBg"] == "rgb(212, 167, 44)"
-                      and hd["lesText"] == exp_lesson,
-                      f"{tagh} '{exp_lesson}' = B안 옵시디언+골드 림 (linear-gradient #21252B→#14171B · 글씨 #F1D682 800 · 5px 골드 점 #D4A72C)",
-                      str((bgimg[:90], hd["lesColor"], hd["lesWeight"], hd["dot"], hd["dotW"], hd["dotBg"], hd["lesText"])))
-                sh = hd["lesShadow"] or ""
-                check(hd["lesBorderColor"] == "rgba(212, 167, 44, 0.75)" and "1px solid rgba(212, 167, 44, 0.75)" in (hd["lesRule"] or "")
-                      and "rgba(255, 255, 255, 0.14) 0px 1px 0px 0px inset" in sh and "rgba(0, 0, 0, 0.45) 0px 2px 10px 0px" in sh,
-                      f"{tagh} 골드 림 = 1px rgba(212,167,44,.75) 테두리 + inset 하이라이트 + 그림자", str((hd["lesBorderColor"], hd["lesRule"], sh[:140])))
-                kd = hd["kids"]
-                noov = all(kd[i]["right"] <= kd[i + 1]["x"] + 0.5 for i in range(len(kd) - 1))
-                onerow = max(k["cy"] for k in kd) - min(k["cy"] for k in kd) <= 3.0
-                check(len(kd) == 2 and noov and onerow and kd[-1]["right"] <= w + 0.5 and kd[0]["x"] >= 0
-                      and hd["ribScrollW"] <= hd["ribClientW"] and hd["docW"] <= w,
-                      f"{tagh} 헤더 = 로고 + '{exp_lesson}' 2개뿐 · 겹침 0px · 한 줄 · 넘침 0",
-                      str([(k["x"], k["right"], k["cy"]) for k in kd]))
-                fsh = hd["flShadow"] or ""
-                exp_flrule = "1px solid rgba(212, 167, 44, 0.75)" if is_home else "1.5px solid rgba(212, 167, 44, 0.75)"
-                exp_flshadow = "rgba(255, 255, 255, 0.14) 0px 1px 0px 0px inset" if is_home else "rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset"
-                check(hd["flInFoot"] and hd["flText"] == exp_lang and hd["flHref"] == exp_href and hd["fl"]
-                      and hd["fl"]["right"] <= w and hd["fl"]["h"] >= 24
-                      and hd["flBorder"] == "rgba(212, 167, 44, 0.75)" and hd["flRadius"] == "999px"
-                      and exp_flrule in (hd["flRule"] or "")
-                      and exp_flshadow in fsh,
-                      f"{tagh} 푸터/시트 맨 아래 {exp_lang} 알약 = 옵시디언 + 골드 림 → {exp_href}",
-                      str((hd["fl"], hd["flText"], hd["flHref"], hd["flBorder"], hd["flRule"], fsh[:120])))
-                check(hd["mastBg"] == "rgb(20, 23, 26)" and hd["mastBgImg"] == "none",
-                      f"{tagh} .mast = 불투명 #14171A 단색", str((hd["mastBg"], hd["mastBgImg"])))
-                if w == 390:
-                    box = hd["les"]
-                    pg.evaluate("() => { window.__r2042Prev = (e) => { if (e.target && e.target.closest && e.target.closest('.rb-lesson')) e.preventDefault(); }; document.addEventListener('click', window.__r2042Prev, true); }")
-                    pg.mouse.move(box["x"] + box["w"] / 2, box["y"] + box["h"] / 2)
-                    pg.mouse.down()
-                    pg.wait_for_timeout(320)
-                    act = pg.evaluate("() => { const e = document.querySelector('.mast .ribbon .rb-lesson'); const c = getComputedStyle(e); return {t: c.transform, s: c.boxShadow}; }")
-                    pg.mouse.up()
-                    pg.wait_for_timeout(60)
-                    asc = act["s"] or ""
-                    _tt = (act["t"] or "")
-                    _ty = 0.0
-                    try:
-                        _ty = float(_tt[_tt.rfind(",") + 1:_tt.rfind(")")])
-                    except Exception:
-                        _ty = 0.0
-                    check(_tt.startswith("matrix(1, 0, 0, 1, 0, ") and 0.9 <= _ty <= 1.01
-                          and "rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset" in asc and "rgba(0, 0, 0, 0.45) 0px 1px 4px 0px" in asc,
-                          f"{tagh} B안 버튼 눌림(:active) = translateY(1px) + 눌림 그림자", str(act))
+                pg.wait_for_timeout(320)
+                hd = pg.evaluate(HDR211_JS)
+                tagh = f"[r21.1 헤더 {path} @{w}]"
+                check(hd["les"] is None or hd["lesDisplay"] == "none",
+                      f"{tagh} 헤더 우측 1:1 레슨 버튼 0 (r21.1 중복 제거)", str((hd["les"], hd["lesDisplay"])))
+                check(hd["wmAfterContent"] in ("none", "normal", "\"\"") or hd["wmAfterDisplay"] == "none",
+                      f"{tagh} 8TONGOLF 우측 노란 점(•) 0", str((hd["wmAfterContent"], hd["wmAfterDisplay"])))
+                check(hd["wm"] is not None and hd["wm"]["x"] <= 18 and hd["wm"]["w"] >= 60,
+                      f"{tagh} 화이트 8TONGOLF 워드마크 좌측 고정", str(hd["wm"]))
+                check(hd["docW"] <= w and hd["ribScrollW"] <= hd["ribClientW"],
+                      f"{tagh} 가로 넘침 0 · 헤더 한 줄", str((hd["docW"], hd["ribScrollW"], hd["ribClientW"])))
+                check(hd["flText"] == exp_fl and hd["flHref"] == exp_href,
+                      f"{tagh} 푸터/시트 맨 아래 {exp_fl} 알약 유지 → {exp_href}", str((hd["flText"], hd["flHref"])))
+                check(hd["mastBg"] == "rgb(20, 23, 26)",
+                      f"{tagh} 헤더 매트 블랙 #14171A 유지 (2중 선은 별도 검사)", str(hd["mastBg"]))
+                if exp_redo:
+                    check(hd["redoText"] is not None and exp_redo in hd["redoText"],
+                          f"{tagh} '다시하기' 버튼 유지 = '{exp_redo}' (인트로엔 숨김 · STEP/결과에서 노출)", str((hd["redo"], hd["redoDisplay"], hd["redoText"])))
                 c.close()
+
+        # ---- r21.1: ② /check/ · /check/en/ 슬림 바텀시트 (닫힘 48~52px · 반 열림 벤토 · 전체 열림 · ✕/Esc · 가림 0px · sheet_open) ----
+        SHEET211_JS = r"""() => {
+          const q = s => document.querySelector(s);
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), l:Math.round(b.left), r:Math.round(b.right), w:Math.round(b.width), h:Math.round(b.height)}; };
+          const sh = q('#r211Sheet'), peek = q('#r211Grab');
+          return { vh: innerHeight, state: sh ? sh.getAttribute('data-state') : null, sheet: r(sh), peek: r(peek),
+            peekH: sh && sh.getAttribute('data-state') === 'closed' ? Math.round(innerHeight - sh.getBoundingClientRect().top) : null,
+            bento: r(q('#r211Bento')), links: r(q('#r211Links') || q('.r211-links')), socials: r(q('.r211-socials')),
+            pill: r(q('.r211-pill')), start: r(q('#startBtn')), back: r(q('#backBtn')), pick: r(q('#stepCards .card .tap')),
+            tailH: (() => { const p = document.querySelector('.r211-foot'); return p ? p.getBoundingClientRect().height : 0; })(),
+            snaps: window.__r211Sheet ? window.__r211Sheet.snaps() : null };
+        }"""
+        for path, tag in (("/check/", "/check/"), ("/check/en/", "/check/en/")):
+            for w, h in ((390, 844), (390, 670)):
+                c = ctx_new(UA_IPHONE, w, h, True)
+                pg = c.new_page()
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+                goto_check(pg, base + path + "?notrack=1&reset=1", None)
+                boot_wait(pg)
+                pg.wait_for_timeout(300)
+                s0 = pg.evaluate(SHEET211_JS)
+                tag2 = f"[r21.1 시트 {tag} @{w}×{h}]"
+                check(s0["state"] == "closed" and s0["peekH"] is not None and 48 <= s0["peekH"] <= 52,
+                      f"{tag2} 닫힘 peek = 48~52px 슬림", str(s0["peekH"]))
+                check(s0["pill"] is not None and s0["pill"]["b"] <= h + 0.5 and s0["peek"]["b"] <= h + 0.5,
+                      f"{tag2} 닫힘 상태 peek 알약 '1:1 문의' · 핸들 화면 안", str((s0["pill"], s0["peek"])))
+                # 시트가 열리면 sheet_open 1회 발화 (__8tEv 스텁)
+                pg.evaluate("() => { window.__cap = []; const o = window.__8tEv; window.__8tEv = function(n,p){ window.__cap.push([n, p||{}]); if (typeof o === 'function') return o(n,p); }; }")
+                pg.click("#r211Grab")
+                pg.wait_for_timeout(620)
+                s1 = pg.evaluate(SHEET211_JS)
+                check(s1["state"] == "half" and s1["bento"] is not None and s1["bento"]["b"] <= h + 1,
+                      f"{tag2} 탭 → 반 열림 벤토 4칸 화면 안", str((s1["state"], s1["bento"])))
+                pg.click("#r211Grab")
+                pg.wait_for_timeout(620)
+                s2 = pg.evaluate(SHEET211_JS)
+                check(s2["state"] == "full" and s2["socials"] is not None and s2["socials"]["w"] > 250,
+                      f"{tag2} 한 번 더 탭 → 전체 열림 (협업·채널·SNS 5채널)", str((s2["state"], s2["socials"])))
+                pg.keyboard.press("Escape")
+                pg.wait_for_timeout(420)
+                s3 = pg.evaluate(SHEET211_JS)
+                check(s3["state"] == "closed", f"{tag2} Esc → 닫힘", str(s3["state"]))
+                evs = pg.evaluate("() => (window.__cap || []).filter(h => h[0] === 'sheet_open').map(h => h[1].state)")
+                check(len(evs) == 1 and evs[0] == "half", f"{tag2} 시트 열림 1회당 sheet_open 1회 (state=half)", str(evs))
+                # 가림 0px — 인트로 시작 버튼 / STEP 선택 버튼이 닫힘 peek 위에 있는지
+                pg.evaluate("() => document.getElementById('startBtn').scrollIntoView({block:'center'})")
+                pg.wait_for_timeout(350)
+                st = pg.evaluate(SHEET211_JS)["start"]
+                check(st is not None and st["b"] <= h - 50,
+                      f"{tag2} 인트로 시작 버튼이 시트 peek 에 가리지 않음", str(st))
+                pg.evaluate("() => document.getElementById('startBtn').click()")
+                pg.wait_for_timeout(1100)
+                pg.evaluate("() => { const b = document.querySelector('#stepCards .card .tap'); if (b) b.scrollIntoView({block:'center'}); }")
+                pg.wait_for_timeout(350)
+                s4 = pg.evaluate(SHEET211_JS)
+                redo_vis = pg.evaluate("() => { const b = document.getElementById('redoTopBtn'); if (!b) return null; const r = b.getBoundingClientRect(); return {w: Math.round(r.width), display: getComputedStyle(b).display, text: b.innerText.trim()}; }")
+                check(redo_vis is not None and redo_vis["w"] > 20 and redo_vis["display"] != "none",
+                      f"{tag2} STEP 화면 상단 중앙 '다시하기' 버튼 유지", str(redo_vis))
+                pick = s4["pick"]
+                check(pick is not None and pick["b"] <= h - 50,
+                      f"{tag2} STEP '터치해서 선택 →' 버튼이 시트 peek 에 가리지 않음", str(pick))
+                pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+                pg.wait_for_timeout(350)
+                s5 = pg.evaluate(SHEET211_JS)
+                last_btn = s5["pick"] if s5["pick"] else s5["back"]
+                check(s5["back"] is None or (last_btn is not None and last_btn["b"] <= h - 46),
+                      f"{tag2} 페이지 맨 아래까지 스크롤해도 마지막 버튼이 peek 위 (가림 0px)", str((s5["pick"], s5["back"])))
+                check(len(errs) == 0, f"{tag2} 페이지 에러 0", str(errs[:2]))
+                c.close()
+
+        # ---- r21.1: ③ 3모드 A안 (기본=정답 숨김 · 안 고른 2칸 opacity .68 · 시작 버튼 문구 연동) ----
+        MODE211_JS = r"""() => {
+          const q = s => document.querySelector(s);
+          const opts = [...document.querySelectorAll('.mode-opt')];
+          return { order: opts.map(o => (o.querySelector('.mo-t') || {}).innerText ? o.querySelector('.mo-t').innerText.trim() : ''),
+            checked: opts.map(o => o.getAttribute('aria-checked')),
+            opacity: opts.map(o => getComputedStyle(o).opacity),
+            border: opts.map(o => getComputedStyle(o).borderTopWidth + ' ' + getComputedStyle(o).borderTopColor),
+            checkMark: opts.map(o => getComputedStyle(o, '::after').content),
+            start: q('#startBtn') ? q('#startBtn').innerText.trim() : null,
+            note: q('#modeNote') ? q('#modeNote').innerText.trim() : null };
+        }"""
+        for path, labels, starts, tag in (
+            ("/check/", ["정답 숨김", "사진만 보고", "설명 보며"],
+             ["▶ 정답 숨김으로 바로 시작 →", "▶ 사진만 보고 바로 시작 →", "▶ 설명 보며 바로 시작 →"], "/check/"),
+            ("/check/en/", ["Blind Check", "Photo Only", "With Guide"],
+             ["▶ Start · Blind Check →", "▶ Start · Photo Only →", "▶ Start · With Guide →"], "/check/en/"),
+        ):
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            pg = c.new_page()
+            goto_check(pg, base + path + "?notrack=1&reset=1", None)
+            boot_wait(pg)
+            pg.wait_for_timeout(250)
+            m0 = pg.evaluate(MODE211_JS)
+            check(m0["order"] == labels and m0["checked"] == ["true", "false", "false"],
+                  f"[r21.1 3모드 {tag}] 순서 = {' · '.join(labels)} · 기본 = 가장 왼쪽 선택", str((m0["order"], m0["checked"])))
+            check(m0["opacity"][0] == "1" and m0["opacity"][1] == "0.68" and m0["opacity"][2] == "0.68",
+                  f"[r21.1 3모드 {tag}] 안 고른 2칸 opacity .68 · 고른 1칸 1", str(m0["opacity"]))
+            check((m0["border"][0].startswith("2.5px") or m0["border"][0].startswith("2px") or m0["border"][0].startswith("3px"))
+                  and "143, 18, 22" in m0["border"][0],
+                  f"[r21.1 3모드 {tag}] 고른 1칸 크림슨 테두리", str(m0["border"][0]))
+            check("✓" in (m0["checkMark"][0] or ""), f"[r21.1 3모드 {tag}] 고른 1칸 ✓ 체크 강조", str(m0["checkMark"][0]))
+            check(m0["start"] == starts[0], f"[r21.1 3모드 {tag}] 시작 버튼 = '{starts[0]}'", str(m0["start"]))
+            for idx, mode in ((1, "photo"), (2, "study"), (0, "blind")):
+                pg.evaluate("(m) => document.querySelector('.mode-opt[data-mode=\"' + m + '\"]').click()", mode)
+                pg.wait_for_timeout(220)
+                mi = pg.evaluate(MODE211_JS)
+                check(mi["start"] == starts[idx] and mi["checked"][idx] == "true" and mi["opacity"][idx] == "1",
+                      f"[r21.1 3모드 {tag}] '{labels[idx]}' 선택 → 시작 버튼 '{starts[idx]}' 실시간 연동", str((mi["start"], mi["checked"])))
+            c.close()
+
+        # ---- r21.1: ④ 순수 6/6 인증 씰 업그레이드 (화면 108px · 글로우 · 스파클 8 · 리본 · 카드 PNG 196 · 겹침 0) ----
+        SEAL211_JS = r"""() => {
+          const q = s => document.querySelector(s);
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), l:Math.round(b.left), r:Math.round(b.right), w:Math.round(b.width), h:Math.round(b.height)}; };
+          return { img: r(q('#resHeroSeal .seal-img')), halo: r(q('#resHeroSeal .seal-halo')),
+            sparks: document.querySelectorAll('#resHeroSeal .seal-sparks i').length,
+            ribbon: r(q('#resHeroSeal .seal-ribbon')), ribbonTxt: q('#resHeroSeal .seal-ribbon') ? q('#resHeroSeal .seal-ribbon').innerText.trim() : null,
+            title: r(q('#resTitle')), fig: r(q('#resHeroFig')), hero: r(q('#resHero')), col: r(q('#resHeroSeal')),
+            sealInfo: window.__resultSealInfo || null, docW: document.documentElement.scrollWidth, vw: innerWidth };
+        }"""
+        for path, code, exp_txt, tag in (("/check/", "111111", "순수 6/6 인증", "/check/"),
+                                         ("/check/en/", "111111", "Pure 6/6 certified", "/check/en/")):
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            pg = c.new_page()
+            boot_wait_ok = True
+            goto_check(pg, base + path + "?notrack=1&r=" + code, None)
+            pg.wait_for_timeout(2600)
+            sl = pg.evaluate(SEAL211_JS)
+            tag3 = f"[r21.1 씰 {tag}]"
+            check(sl["img"] is not None and 104 <= sl["img"]["w"] <= 118,
+                  f"{tag3} 화면 씰 84→108px (+28.6%)", str(sl["img"]))
+            check(sl["halo"] is not None and sl["halo"]["w"] >= 150 and sl["sparks"] == 8,
+                  f"{tag3} 샴페인 골드 글로우 + 스파클 8개", str((sl["halo"], sl["sparks"])))
+            check(sl["ribbonTxt"] == exp_txt and sl["ribbon"] is not None and sl["ribbon"]["w"] <= 118,
+                  f"{tag3} 프리미엄 리본 배지 = '{exp_txt}'", str((sl["ribbonTxt"], sl["ribbon"])))
+            # 겹침 0 — 리본이 사진/타이틀을 침범하지 않는다 (리본 오른쪽 ≤ 사진 왼쪽 + 2px · 리본 위 ≥ 제목 아래)
+            check(sl["fig"] is not None and sl["ribbon"]["r"] <= sl["fig"]["l"] + 12
+                  and sl["ribbon"]["t"] >= sl["title"]["b"] - 4 and sl["hero"]["b"] >= sl["ribbon"]["b"] - 1,
+                  f"{tag3} 씰·리본이 사진 프레임(≤12px)·제목을 침범하지 않고 잘림 0", str((sl["ribbon"], sl["fig"], sl["title"], sl["hero"])))
+            check(sl["sealInfo"] and sl["sealInfo"].get("drawn") is True and sl["sealInfo"].get("w", 0) >= 185
+                  and sl["sealInfo"].get("glow") is True and sl["sealInfo"].get("sparks") == 8
+                  and sl["sealInfo"].get("ribbon") is not None,
+                  f"{tag3} 카드 PNG 씰 = 196px(+30.7%) · 글로우·스파클·리본 포함", str(sl["sealInfo"]))
+            check(sl["docW"] <= sl["vw"] + 1, f"{tag3} 가로 넘침 0", str((sl["docW"], sl["vw"])))
+            c.close()
+
+        # ---- r21.1: ⑥ 추적 — sheet_open · check_start 에 utm_source 병합 (GA 네트워크만 차단 · dataLayer 로컬 확인) ----
+        for path, src, tag in (("/check/", "youtube", "/check/"), ("/check/en/", "threads", "/check/en/")):
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            pg = c.new_page()
+            for pat in ("googletagmanager.com", "google-analytics.com"):
+                try:
+                    pg.route("**/*" + pat + "/**", lambda route: route.abort())
+                except Exception:
+                    pass
+            goto_check(pg, base + path + "?utm_source=" + src + "&utm_medium=description&utm_campaign=r211", None)
+            boot_wait(pg)
+            pg.wait_for_timeout(700)
+            pg.click("#r211Grab")
+            pg.wait_for_timeout(500)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(250)
+            pg.evaluate("() => { const b = document.getElementById('startBtn'); if (b) b.click(); }")
+            pg.wait_for_timeout(1200)
+            trk = pg.evaluate(r"""() => {
+              const out = [];
+              (window.dataLayer || []).forEach(a => { try { if (a && a[0] === 'event') { const p = a[2] || {}; out.push({ n: a[1], utm: p.utm_source || null }); } } catch (e) {} });
+              return { utm: window.__8tUtm || null, ev: out };
+            }""")
+            hit = {e["n"]: e["utm"] for e in trk["ev"]}
+            check(trk["utm"] and trk["utm"].get("source") == src,
+                  f"[r21.1 추적 {tag}] window.__8tUtm = {src} 보존", str(trk["utm"]))
+            check(hit.get("sheet_open") == src,
+                  f"[r21.1 추적 {tag}] sheet_open 에 utm_source 병합", str(hit.get("sheet_open")))
+            check(hit.get("check_start") == src,
+                  f"[r21.1 추적 {tag}] check_start 에 utm_source 병합 (이벤트명 버그 수리)", str(hit.get("check_start")))
+            c.close()
 
         # ---- r21 홈: 무대 글씨 실측 (승인 시안 값) ----
         c = ctx_new(UA_IPHONE, 390, 844, True)

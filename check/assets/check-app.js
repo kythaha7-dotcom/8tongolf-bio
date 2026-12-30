@@ -337,10 +337,18 @@
     if (hp) hp.hidden = testMode !== "photo";
     if (hs) hs.hidden = testMode !== "study";
     if (note) note.textContent = testMode === "blind"
-      ? T("원플·투플을 가린 블라인드 A/B 진단 · 6단계 후 정체 공개", "Blind A/B check (planes hidden) · names revealed after step 6")
+      ? T("정답을 숨긴 A/B 진단 · 가장 정확 · 6단계 후 정체 공개", "Blind A/B check · most accurate · names revealed after step 6")
       : (testMode === "photo"
-        ? T("사진만 보고 A·B 선택 · 설명은 ‘설명 보기’로 펼침 · 6단계 후 정체 공개", "Photos only · tap ‘Show notes’ for details · names revealed after step 6")
-        : T("1번 One plane · 2번 Two plane을 나란히 비교하며 학습", "Compare No.1 One plane vs No.2 Two plane side by side"));
+        ? T("사진만 보고 A·B 선택 · 가장 빠름 · 6단계 후 정체 공개", "Photos only · fastest · names revealed after step 6")
+        : T("1번 One plane · 2번 Two plane을 설명과 함께 비교", "Compare No.1 One plane vs No.2 Two plane with notes"));
+    /* r21.1 A안 — 아래 메인 시작 버튼 문구를 고른 모드와 실시간 연동 */
+    var sbEl = $("startBtn");
+    if (sbEl) {
+      var sbKo = testMode === "blind" ? "▶ 정답 숨김으로 바로 시작 →" : (testMode === "photo" ? "▶ 사진만 보고 바로 시작 →" : "▶ 설명 보며 바로 시작 →");
+      var sbEn = testMode === "blind" ? "▶ Start · Blind Check →" : (testMode === "photo" ? "▶ Start · Photo Only →" : "▶ Start · With Guide →");
+      sbEl.textContent = T(sbKo, sbEn);
+      sbEl.setAttribute("data-en", sbEn);
+    }
   }
   function setMode(m, fromUser) {
     testMode = (m === "photo" || m === "study") ? m : "blind";
@@ -1212,7 +1220,11 @@
       if (d.kind === "pure-one" || d.kind === "pure-two") {
         var sSide = d.kind === "pure-one" ? "one" : "two";
         sealCol.className = "res-hero-c pure-" + sSide;
-        sealCol.innerHTML = '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-tag">순수 6/6 인증</span>';
+        /* r21.1 (IMG_7226) — 씰 +30% · 샴페인 골드 글로우 + 스파클 8 + 프리미엄 리본 배지 */
+        window.__8tg21Asset = 'assets/';
+        sealCol.innerHTML = (window.__8tg21SealHtml
+          ? window.__8tg21SealHtml(sSide, '순수 6/6 인증')
+          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -2830,7 +2842,8 @@
 
       /* 4 · 히어로 — 왼쪽 타이틀 / 오른쪽 스플릿 스포트라이트 */
       var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two");
-      var dkSealSize = 150, dkSealX = FIGX - 12 - dkSealSize, dkSealY = 314;
+      /* r21.1 (IMG_7226) — 150 → 196(+30.7%) · 사진 존에 수직 중앙 정렬 · 사진과 12px 간격 유지(겹침 0) */
+      var dkSealSize = Math.round(196 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2);
       var leftW = dkPureSeal ? (dkSealX - M - 14) : (FIGX - M - 24);
       var titleKo = d.kind === "pure-one" ? "순수 원플레인" : (d.kind === "pure-two" ? "순수 투플레인" : "혼합형");
       var scoreTxt = isMixed ? "(원플 " + d.o + " · 투플 " + d.t + ")" : "(6/6)";
@@ -2896,8 +2909,18 @@
                 /* 2026-12-25 순수 6/6: 공식 8TONGOLF 럭셔리 인증 씰 — 좌측 빈 공간(412,302,200,200) · 혼합형에는 절대 그리지 않음 */
         var sealImg = (d.kind === "pure-one" || d.kind === "pure-two") && marks ? marks.seal : null;
         if (sealImg && sealImg.complete && sealImg.naturalWidth > 0) {
-          try { c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize); window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize }; } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
-          /* 2026-12-25 사용자 #107554: 인장 스티커처럼 씰 바로 아래 중앙에 미니 인증 태그 — 순수 6/6 전용, 혼합형은 절대 안 그림 */
+          try {
+            /* r21.1 (IMG_7226) — 글로우 + 스파클 8 + 프리미엄 리본 배지 '순수 6/6 인증' */
+            var sealArt = null;
+            if (window.__8tg21SealArt) {
+              sealArt = window.__8tg21SealArt(c, { img: sealImg, x: dkSealX, y: dkSealY, size: dkSealSize, kind: d.kind,
+                text: "순수 6/6 인증", font: "900 " + Math.round(22 * (dkSealSize / 196)) + "px " + SANS });
+            } else {
+              c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize);
+            }
+            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: true, sparks: 8, ribbon: sealArt ? sealArt.ribbon : null };
+          } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
+          /* r21.1 — 예전 미니 알약 태그는 프리미엄 리본 배지(__8tg21SealArt)로 대체 · 좌표 기록만 유지 */
           try {
             var tagTxt = "순수 6/6 인증";
             var tagFs = 15, tagH = 25, tagPadX = 13;
@@ -2906,12 +2929,14 @@
             var tagCx = dkSealX + dkSealSize / 2, tagX = Math.round(tagCx - tagW / 2), tagY = dkSealY + dkSealSize + 2; /* 씰(dkSealX..) 바로 아래 · 구분선 위 */
             var tagBg = d.kind === "pure-one" ? "#1E5F72" : "#B8A054";
             var tagFg = d.kind === "pure-one" ? "#F8E094" : "#221D10";
-            c.save();
-            c.shadowColor = "rgba(20,23,26,.22)"; c.shadowBlur = 4; c.shadowOffsetY = 1.5;
-            c.fillStyle = tagBg; rr(tagX, tagY, tagW, tagH, tagH / 2); c.fill();
-            c.restore();
-            c.strokeStyle = tagFg; c.lineWidth = 1.6; rr(tagX + 0.8, tagY + 0.8, tagW - 1.6, tagH - 1.6, (tagH - 1.6) / 2); c.stroke();
-            put(tagTxt, tagCx, tagY + 17.4, "900 " + tagFs + "px " + SANS, tagFg, "center", tagW - 8, "seal-tag");
+            if (!window.__8tg21SealArt) {
+              c.save();
+              c.shadowColor = "rgba(20,23,26,.22)"; c.shadowBlur = 4; c.shadowOffsetY = 1.5;
+              c.fillStyle = tagBg; rr(tagX, tagY, tagW, tagH, tagH / 2); c.fill();
+              c.restore();
+              c.strokeStyle = tagFg; c.lineWidth = 1.6; rr(tagX + 0.8, tagY + 0.8, tagW - 1.6, tagH - 1.6, (tagH - 1.6) / 2); c.stroke();
+              put(tagTxt, tagCx, tagY + 17.4, "900 " + tagFs + "px " + SANS, tagFg, "center", tagW - 8, "seal-tag");
+            }
             window.__resultSealTagInfo = { kind: d.kind, drawn: true, text: tagTxt, x: tagX, y: tagY, w: tagW, h: tagH, cx: tagCx, bg: tagBg, fg: tagFg, sealDrawBottom: dkSealY + dkSealSize, dividerY: FIGY + FIGH + CAPH + 12 };
           } catch (e2) { window.__resultSealTagInfo = { kind: d.kind, drawn: false, error: String(e2) }; }
         } else {

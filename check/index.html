@@ -23,8 +23,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8tongolf.com/check/assets/og-cover.jpg?v=r20">
-<link rel="icon" type="image/png" href="assets/mark_oneplane.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="8TONGOLF 스윙 타입">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261230r210">
+<link rel="stylesheet" href="assets/check-app.css?v=20261230r211">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -92,7 +94,8 @@
     return { source: "", medium: "", campaign: "" };
   })();
   window.__8tUtm = UTM;
-  function isUtmEvent(n){ return n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save"; }
+  /* r21.1 — 실제 발송 이벤트명(check_start·check_complete·sheet_open 등)까지 UTM 병합 */
+  function isUtmEvent(n){ return n === "check_start" || n === "check_complete" || n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save" || n === "self_check" || n === "sheet_open"; }
   window.__8tGa = { page: PAGE, blocked: BLOCKED, visit_count: visitCount, is_returning: visitCount > 1, in_app_browser_type: BROWSER, shared: SHARED };
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(){ if (!BLOCKED) window.dataLayer.push(arguments); };
@@ -152,7 +155,7 @@
 <div class="app" id="app">
 
   <header class="mast">
-    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="8TONGOLF 홈으로 이동"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="진단 다시하기"><span aria-hidden="true">↺</span> 다시하기</button><a class="util-btn rb-lesson" id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="다이렉트 1:1 레슨 문의 카카오톡 오픈채팅"><span class="lq-dot" aria-hidden="true"></span>다이렉트 1:1 레슨 문의</a></div>
+    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="8TONGOLF 홈으로 이동"><img class="rb-wm" src="assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="진단 다시하기"><span aria-hidden="true">↺</span> 다시하기</button></div>
     <div class="mast-sub"><span data-en="SWING ANALYSIS SPECIAL">스윙분석 특집</span><span class="ms-r">SWING FUNDAMENTALS · VOL. 01</span></div>
     <div class="util-bar" id="utilBar">
       <span class="offline-badge on" id="offlineBadge" role="status" aria-live="polite">● 온라인</span>
@@ -208,11 +211,11 @@
       <div class="dwrap i-ract">
       <div class="mode-guide" id="modeGuide"><span class="mg-badge" data-en="Pick 1 check method below">진단 방식 선택 · 1가지를 누르세요</span></div>
       <div class="mode-toggle" id="modeToggle" role="radiogroup" aria-label="진단 모드 선택">
-        <button type="button" class="mode-opt" id="modeBlind" role="radio" aria-checked="true" data-mode="blind"><span class="mo-top"><span class="mo-rec" data-en="BEST">추천</span><span class="mo-diff mid" data-en="Med">보통</span></span><span class="mo-t" data-en="Blind check">블라인드 진단</span><span class="mo-s" data-en="Hide A·B names">A·B 정체 숨김</span></button>
-        <button type="button" class="mode-opt" id="modePhoto" role="radio" aria-checked="false" data-mode="photo"><span class="mo-top"><span class="mo-diff hard" data-en="Hard">어려움</span></span><span class="mo-t" data-en="Photo only">사진만 진단</span><span class="mo-s" data-en="Compare photos">사진으로만 비교</span></button>
-        <button type="button" class="mode-opt" id="modeStudy" role="radio" aria-checked="false" data-mode="study"><span class="mo-top"><span class="mo-diff easy" data-en="Easy">쉬움</span></span><span class="mo-t" data-en="Study compare">비교 학습</span><span class="mo-s" data-en="One vs Two">원플·투플 비교</span></button>
+        <button type="button" class="mode-opt" id="modeBlind" role="radio" aria-checked="true" data-mode="blind"><span class="mo-top"><span class="mo-rec" data-en="TOP PICK">추천</span><span class="mo-diff mid" data-en="Most accurate">가장 정확</span></span><span class="mo-t" data-en="Blind Check">정답 숨김</span><span class="mo-s" data-en="A·B names hidden">A·B 정체 숨김</span></button>
+        <button type="button" class="mode-opt" id="modePhoto" role="radio" aria-checked="false" data-mode="photo"><span class="mo-top"><span class="mo-diff hard" data-en="Fastest">가장 빠름</span></span><span class="mo-t" data-en="Photo Only">사진만 보고</span><span class="mo-s" data-en="Photos only">사진으로만 비교</span></button>
+        <button type="button" class="mode-opt" id="modeStudy" role="radio" aria-checked="false" data-mode="study"><span class="mo-top"><span class="mo-diff easy" data-en="Beginner">입문</span></span><span class="mo-t" data-en="With Guide">설명 보며</span><span class="mo-s" data-en="Read the notes">설명 펼쳐 비교</span></button>
       </div>
-      <p class="mode-note" id="modeNote">원플·투플을 가린 블라인드 A/B 진단 · 6단계 후 정체 공개</p>
+      <p class="mode-note" id="modeNote">정답을 숨긴 A/B 진단 · 가장 정확 · 6단계 후 정체 공개</p>
       <div class="preview-strip" id="previewStrip" aria-label="진단 미리보기 3장">
         <div class="ps-track" id="psTrack">
           <button type="button" class="ps-card" data-ps="0">
@@ -234,7 +237,7 @@
           <button type="button" class="ps-dot" data-dot="2" aria-label="3번 카드 미리보기" aria-current="false"></button>
         </div>
       </div>
-      <button type="button" class="start-btn" id="startBtn" data-en="▶ Tap to start · 6-step self check →" style="margin:10px 0 14px;">▶ 눌러서 바로 시작 · 6단계 자가 진단 →</button>
+      <button type="button" class="start-btn" id="startBtn" data-en="▶ Start · Blind Check →" style="margin:10px 0 14px;">▶ 정답 숨김으로 바로 시작 →</button>
       <p class="local-hist" id="localHistory" hidden></p>
       <div class="intro-tools">
         <button type="button" class="intro-tool-btn" id="qrOpenBtn" data-en="📷 Studio / Range QR (large)">📷 연습장·레슨실 QR 크게 보기</button>
@@ -723,7 +726,8 @@
 
 <!-- r21 (#10) — 해외(영어권) 브라우저에서만 노출 · 한국어 폰은 hidden 0px -->
 <a class="lang-toast" id="langToast" href="/check/en/" hreflang="en" lang="en" hidden>English version? <span aria-hidden="true">→</span></a>
-<script src="assets/check-app.js?v=20261230r210"></script>
+<script src="assets/r211-seal.js?v=20261230r211"></script>
+<script src="assets/check-app.js?v=20261230r211"></script>
 
 
 
@@ -758,9 +762,95 @@
 
 
 
-<script src="assets/check-app-tail.js?v=20261230r210"></script>
+<script src="assets/check-app-tail.js?v=20261230r211"></script>
 
 
 
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     r21.1 (2026-12-30) — 하단 리퀴드 글래스 바텀시트 (홈과 동일 3상태 · /check/ 전 단계 공통)
+     닫힘 peek 50px · 반 열림(벤토 4칸) · 전체 열림(협업·채널·SNS·EN/KO) · ✕/스크림/Esc 닫기
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="r211-scrim" id="r211Scrim" aria-hidden="true"></div>
+<section class="r211-sheet" id="r211Sheet" data-state="closed" data-peek="50" aria-label="레슨 안내 · 스튜디오 · 채널">
+  <div class="r211-grab" id="r211Grab" role="button" tabindex="0" aria-label="레슨 안내 · 스튜디오 · 채널 시트 열기 · 드래그 또는 탭">
+    <span class="r211-bar" aria-hidden="true"></span>
+    <div class="r211-peek">
+      <span class="r211-peek-t">레슨 안내 · 스튜디오 · 채널 <span class="r211-arrow" aria-hidden="true">↑</span></span>
+      <a class="r211-pill" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener"><i aria-hidden="true"></i>1:1 문의</a>
+    </div>
+  </div>
+  <div class="r211-body">
+    <div class="r211-head" id="r211Head">
+      <div class="r211-kick"><span class="r211-tab">MENU</span><span class="r211-kline" aria-hidden="true"></span><span class="r211-kr">LESSON · STUDIO · CHANNELS</span></div>
+      <button class="r211-x" id="r211Close" type="button" aria-label="시트 닫기">✕</button>
+    </div>
+    <div class="r211-bento" id="r211Bento">
+      <a class="r211-bc r211-bc-a" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener">
+        <span class="r211-ba-top"><span class="r211-numbox">02</span><span class="r211-klab">PRIVATE LESSON</span><span class="r211-ba-badge">1:1</span></span>
+        <span class="r211-ba-title">1:1 원플레인 바디스윙 레슨</span>
+        <span class="r211-ba-sub">혼자 헷갈리는 내 스윙, 정확히 구분해 드립니다</span>
+        <span class="r211-ba-cta"><span class="r211-ba-cta-t">카카오톡 오픈채팅 문의</span><span class="r211-kgo" aria-hidden="true">↗</span></span>
+      </a>
+      <div class="r211-bc r211-bc-b">
+        <div class="r211-bb-media">
+          <img src="assets/og-cover.jpg" alt="8TONGOLF 4쪽 화보형 가이드 미리보기" width="1080" height="1350" loading="lazy" decoding="async">
+          <div class="r211-bb-pills">
+            <a class="r211-bpill" href="/pdf.html" target="_blank" rel="noopener" aria-label="PDF">PDF</a>
+            <button class="r211-bpill" type="button" id="r211ShareGuide" aria-label="공유">공유</button>
+          </div>
+        </div>
+        <div class="r211-bb-body">
+          <span class="r211-klab r211-bb-lab">SELF CHECK</span>
+          <a class="r211-bb-title" href="https://8tongolf.com/check/?start=1">6단계 <em>8초</em> 자가진단 →</a>
+          <span class="r211-bb-sub">4쪽 화보형 PDF 포함</span>
+        </div>
+      </div>
+      <div class="r211-bc r211-bc-c">
+        <span class="r211-klab r211-bc-lab">STUDIO</span>
+        <span class="r211-bc-title">예약제 프라이빗 스튜디오</span>
+        <span class="r211-bc-sub"><span class="r211-loc" aria-hidden="true"></span>강남 · 논현</span>
+      </div>
+      <a class="r211-bc r211-bc-d" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener">
+        <span class="r211-bd-k">월 15명 한정</span>
+        <span class="r211-bd-t">다이렉트 1:1 문의</span>
+        <span class="r211-bd-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="r211-links">
+      <a class="r211-sl" href="mailto:kythaha7@gmail.com?subject=%5B8TONGOLF%5D%20%EA%B4%91%EA%B3%A0%20%C2%B7%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98">
+        <span class="r211-numbox">03</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">협업 · 문의</span><span class="r211-mbadge">BUSINESS · EMAIL / DM</span></span><span class="r211-ltitle">광고 · 브랜드 협업 문의</span></span>
+        <span class="r211-go" aria-hidden="true">›</span>
+      </a>
+      <a class="r211-sl" href="https://www.youtube.com/@8TonGolf/join" target="_blank" rel="noopener">
+        <span class="r211-numbox">04</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">유튜브</span><span class="r211-mbadge">YOUTUBE · 구독</span></span><span class="r211-ltitle">8TONGOLF 공식 채널</span></span>
+        <span class="r211-go" aria-hidden="true">↗</span>
+      </a>
+      <a class="r211-sl" href="https://smartstore.naver.com/8tongolf" target="_blank" rel="noopener">
+        <span class="r211-numbox">05</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">스마트스토어</span><span class="r211-mbadge">NAVER · 공식 스토어</span></span><span class="r211-ltitle">8TONGOLF 공식 스토어</span></span>
+        <span class="r211-go" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="r211-follow">
+      <div class="r211-fk"><span class="r211-tab">FOLLOW</span><span class="r211-kline" aria-hidden="true"></span><span class="r211-fkr">@8tongolf · 5채널</span></div>
+      <div class="r211-socials">
+            <a class="r211-soc" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener" aria-label="IG 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+            <a class="r211-soc" href="https://www.youtube.com/@8TonGolf/join" target="_blank" rel="noopener" aria-label="YT 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.5 15.6V8.4L15.8 12l-6.3 3.6Z"/></svg></a>
+            <a class="r211-soc" href="https://www.tiktok.com/@8tongolf" target="_blank" rel="noopener" aria-label="TT 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 0c1.3 0 2.6 0 3.9 0 .1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.3-4.2-1-.6-.3-1.1-.6-1.6-.9 0 2.9 0 5.8 0 8.7-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.6-5.7-.1-.5 0-1 0-1.5.2-1.9 1.1-3.7 2.6-4.9 1.7-1.5 4-2.1 6.1-1.7v4.1c-.9-.3-2-.2-2.8.3-.6.4-1 1-1.2 1.7-.1.5-.1 1.1 0 1.6.3 1.3 1.5 2.3 2.9 2.3.8 0 1.6-.3 2.1-.9.4-.4.6-1 .6-1.6.1-1 .1-2 .1-3V0Z"/></svg></a>
+            <a class="r211-soc" href="https://www.threads.com/@8tongolf" target="_blank" rel="noopener" aria-label="TH 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 24c-3.6 0-6.3-1.2-8.2-3.5C2.3 18.4 1.5 15.6 1.5 12S2.4 5.6 4 3.5C5.8 1.2 8.6 0 12.2 0c2.7 0 5 .7 6.8 2.1 1.7 1.3 2.9 3.1 3.5 5.5l-2 .6c-1.1-4-3.9-6-8.3-6-2.9 0-5.1.9-6.5 2.7-1.3 1.7-2 4.1-2 7.1s.7 5.4 2 7.1c1.4 1.8 3.6 2.7 6.5 2.7 3.5 0 5.9-1.3 6.7-3.7.6-1.8.2-3.5-1-4.7-1-1-2.5-1.6-4.2-1.7.2-1.4.9-2.6 2-3.4 1.3-.9 3-1.2 4.6-.7 2.4.7 4 2.7 4 5.4 0 1.4-.5 2.8-1.3 3.9-1.6 2.2-4.3 3.4-7.8 3.4Zm-.4-9.1c-1.2 0-2.2.3-3 .9-1.1.8-1.6 2-1.6 3.3 0 1.2.4 2.2 1.2 2.9.8.7 1.9 1 3.2 1 1.6 0 2.9-.5 3.8-1.4.9-.9 1.3-2 1.3-3.3 0-1.2-.4-2.2-1.2-2.9-.8-.7-1.9-1-3.1-1Zm.4 6.2c.6 0 1.1-.1 1.5-.4.4-.2.7-.5.9-.9.2-.4.3-.8.3-1.2 0-.5-.2-1-.5-1.3-.4-.4-.9-.6-1.6-.6-.8 0-1.4.2-1.9.6-.4.4-.6.9-.6 1.5 0 .6.2 1.1.5 1.5.4.4.9.6 1.4.6Z"/></svg></a>
+            <a class="r211-soc" href="https://www.facebook.com/profile.php?id=100084164521040" target="_blank" rel="noopener" aria-label="FB 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 23.7v-8H6.6v-3.7h2.5V10.4c0-4.1 1.8-6 5.8-6 .4 0 1 0 1.5.1.4 0 .8.1 1.1.2v3.3a8 8 0 0 0-.7 0c-.3 0-.5 0-.7 0-.7 0-1.3.1-1.7.3-.3.2-.5.4-.7.6-.3.4-.4 1-.4 1.8v1.3h3.9l-.4 2.1-.3 1.6h-3.2v8.2C20.5 23.2 24 18.3 24 12.6 24 6.2 18.6 1 12 1S0 6.2 0 12.6c0 5.4 3.5 9.9 8.3 11.1Z"/></svg></a>
+      </div>
+    </div>
+    <div class="r211-foot">
+      <a class="r211-legal" href="/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>
+      <span class="r211-copy">© 2026 8TONGOLF · ALL RIGHTS RESERVED</span>
+      <a class="r211-lang" href="/check/en/" hreflang="en" aria-label="Switch to English">EN</a>
+    </div>
+  </div>
+</section>
+<script src="assets/r211-sheet.js?v=20261230r211"></script>
 </body>
 </html>

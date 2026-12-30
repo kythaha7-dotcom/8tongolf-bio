@@ -28,8 +28,10 @@
 <meta name="twitter:title" content="One Plane vs. Two Plane · Find Your Swing Type">
 <meta name="twitter:description" content="See which set of conditions your swing already follows. 6 steps · about 8 seconds.">
 <meta name="twitter:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=r20">
-<link rel="icon" type="image/png" href="../assets/mark_oneplane.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="../assets/compare_swing_original.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +39,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r210">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r211">
+<script src="../assets/r211-seal.js?v=20261230r211"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -178,7 +181,8 @@ body{letter-spacing:-.005em}
     return { source: "", medium: "", campaign: "" };
   })();
   window.__8tUtm = UTM;
-  function isUtmEvent(n){ return n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save"; }
+  /* r21.1 — 실제 발송 이벤트명(check_start·check_complete·sheet_open 등)까지 UTM 병합 */
+  function isUtmEvent(n){ return n === "check_start" || n === "check_complete" || n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save" || n === "self_check" || n === "sheet_open"; }
   window.__8tGa = { page: PAGE, blocked: BLOCKED, visit_count: visitCount, is_returning: visitCount > 1, in_app_browser_type: BROWSER, shared: SHARED };
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(){ if (!BLOCKED) window.dataLayer.push(arguments); };
@@ -221,7 +225,7 @@ body{letter-spacing:-.005em}
 <div class="app" id="app">
 
   <header class="mast">
-    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button><a class="util-btn rb-lesson" id="lessonTopBtn" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener" aria-label="Direct 1:1 lesson inquiry — KakaoTalk Open Chat"><span class="lq-dot" aria-hidden="true"></span>Direct 1:1 Lesson</a></div>
+    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button></div>
     <div class="mast-sub"><span>SWING ANALYSIS SPECIAL</span><span class="ms-r">SWING FUNDAMENTALS · VOL. 01</span></div>
     <div class="util-bar" id="utilBar">
       <span class="offline-badge on" id="offlineBadge" role="status" aria-live="polite">● Online</span>
@@ -273,11 +277,11 @@ body{letter-spacing:-.005em}
       <div class="dwrap i-ract">
       <div class="mode-guide" id="modeGuide"><span class="mg-badge">Pick 1 check method below</span></div>
       <div class="mode-toggle" id="modeToggle" role="radiogroup" aria-label="Choose how to check">
-        <button type="button" class="mode-opt" id="modeBlind" role="radio" aria-checked="true" data-mode="blind"><span class="mo-top"><span class="mo-rec">BEST</span><span class="mo-diff mid">Med</span></span><span class="mo-t">Blind check</span><span class="mo-s">Hide A·B names</span></button>
-        <button type="button" class="mode-opt" id="modePhoto" role="radio" aria-checked="false" data-mode="photo"><span class="mo-top"><span class="mo-diff hard">Hard</span></span><span class="mo-t">Photo only</span><span class="mo-s">Compare photos</span></button>
-        <button type="button" class="mode-opt" id="modeStudy" role="radio" aria-checked="false" data-mode="study"><span class="mo-top"><span class="mo-diff easy">Easy</span></span><span class="mo-t">Study compare</span><span class="mo-s">One vs Two</span></button>
+        <button type="button" class="mode-opt" id="modeBlind" role="radio" aria-checked="true" data-mode="blind"><span class="mo-top"><span class="mo-rec">TOP PICK</span><span class="mo-diff mid">Most accurate</span></span><span class="mo-t">Blind Check</span><span class="mo-s">A·B names hidden</span></button>
+        <button type="button" class="mode-opt" id="modePhoto" role="radio" aria-checked="false" data-mode="photo"><span class="mo-top"><span class="mo-diff hard">Fastest</span></span><span class="mo-t">Photo Only</span><span class="mo-s">Photos only</span></button>
+        <button type="button" class="mode-opt" id="modeStudy" role="radio" aria-checked="false" data-mode="study"><span class="mo-top"><span class="mo-diff easy">Beginner</span></span><span class="mo-t">With Guide</span><span class="mo-s">Read the notes</span></button>
       </div>
-      <p class="mode-note" id="modeNote">Blind A/B check (planes hidden) · names revealed after step 6</p>
+      <p class="mode-note" id="modeNote">Blind A/B check · most accurate · names revealed after step 6</p>
       <div class="preview-strip" id="previewStrip" aria-label="Preview of the check">
         <div class="ps-track" id="psTrack">
           <button type="button" class="ps-card" data-ps="0">
@@ -1091,10 +1095,16 @@ body{letter-spacing:-.005em}
     if (hp) hp.hidden = testMode !== "photo";
     if (hs) hs.hidden = testMode !== "study";
     if (note) note.textContent = testMode === "blind"
-      ? T("Blind A/B check (planes hidden) · names revealed after step 6", "Blind A/B check (planes hidden) · names revealed after step 6")
+      ? T("Blind A/B check · most accurate · names revealed after step 6", "Blind A/B check · most accurate · names revealed after step 6")
       : (testMode === "photo"
-        ? T("Photos only · tap ‘Show notes’ for details · names revealed after step 6", "Photos only · tap ‘Show notes’ for details · names revealed after step 6")
-        : T("Compare No.1 One plane vs No.2 Two plane side by side", "Compare No.1 One plane vs No.2 Two plane side by side"));
+        ? T("Photos only · fastest · names revealed after step 6", "Photos only · fastest · names revealed after step 6")
+        : T("Compare No.1 One plane vs No.2 Two plane with notes", "Compare No.1 One plane vs No.2 Two plane with notes"));
+    /* r21.1 A안 — 아래 메인 시작 버튼 문구를 고른 모드와 실시간 연동 */
+    var sbEl = $("startBtn");
+    if (sbEl) {
+      var sbEn2 = testMode === "blind" ? "▶ Start · Blind Check →" : (testMode === "photo" ? "▶ Start · Photo Only →" : "▶ Start · With Guide →");
+      sbEl.textContent = sbEn2;
+    }
   }
   function setMode(m, fromUser) {
     testMode = (m === "photo" || m === "study") ? m : "blind";
@@ -1969,7 +1979,11 @@ body{letter-spacing:-.005em}
       if (d.kind === "pure-one" || d.kind === "pure-two") {
         var sSide = d.kind === "pure-one" ? "one" : "two";
         sealCol.className = "res-hero-c pure-" + sSide;
-        sealCol.innerHTML = '<img class="seal-img" src="../assets/seal_pure_' + sSide + '.png" alt="Pure 6/6 certified seal" width="512" height="512" loading="eager" decoding="async"><span class="seal-tag">Pure 6/6 certified</span>';
+        /* r21.1 (IMG_7226) — 씰 +30% · 샴페인 골드 글로우 + 스파클 8 + 프리미엄 리본 배지 */
+        window.__8tg21Asset = '../assets/';
+        sealCol.innerHTML = (window.__8tg21SealHtml
+          ? window.__8tg21SealHtml(sSide, 'Pure 6/6 certified')
+          : '<img class="seal-img" src="../assets/seal_pure_' + sSide + '.png" alt="Pure 6/6 certified seal" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">Pure 6/6 certified</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -3578,7 +3592,8 @@ body{letter-spacing:-.005em}
 
        
       var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two");
-      var dkSealSize = 150, dkSealX = FIGX - 12 - dkSealSize, dkSealY = 314;
+      /* r21.1 (IMG_7226) — 150 → 196(+30.7%) · 사진 존에 수직 중앙 정렬 · 사진과 12px 간격 유지(겹침 0) */
+      var dkSealSize = Math.round(196 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2);
       var leftW = dkPureSeal ? (dkSealX - M - 14) : (FIGX - M - 24);
       var titleKo = d.kind === "pure-one" ? "Pure One Plane" : (d.kind === "pure-two" ? "Pure Two Plane" : "Mixed");
       var scoreTxt = isMixed ? "(One Plane " + d.o + " · Two Plane " + d.t + ")" : "(6/6)";
@@ -3646,7 +3661,17 @@ body{letter-spacing:-.005em}
                  
         var sealImg = (d.kind === "pure-one" || d.kind === "pure-two") && marks ? marks.seal : null;
         if (sealImg && sealImg.complete && sealImg.naturalWidth > 0) {
-          try { c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize); window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize }; } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
+          try {
+            /* r21.1 (IMG_7226) — 글로우 + 스파클 8 + 프리미엄 리본 배지 '순수 6/6 인증' */
+            var sealArt = null;
+            if (window.__8tg21SealArt) {
+              sealArt = window.__8tg21SealArt(c, { img: sealImg, x: dkSealX, y: dkSealY, size: dkSealSize, kind: d.kind,
+                text: "Pure 6/6 certified", font: "900 " + Math.round(22 * (dkSealSize / 196)) + "px " + SANS });
+            } else {
+              c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize);
+            }
+            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: true, sparks: 8, ribbon: sealArt ? sealArt.ribbon : null };
+          } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
            
           try {
             var tagTxt = "Pure 6/6 certified";
@@ -3656,12 +3681,14 @@ body{letter-spacing:-.005em}
             var tagCx = dkSealX + dkSealSize / 2, tagX = Math.round(tagCx - tagW / 2), tagY = dkSealY + dkSealSize + 2;  
             var tagBg = d.kind === "pure-one" ? "#1E5F72" : "#B8A054";
             var tagFg = d.kind === "pure-one" ? "#F8E094" : "#221D10";
+            if (!window.__8tg21SealArt) {
             c.save();
             c.shadowColor = "rgba(20,23,26,.22)"; c.shadowBlur = 4; c.shadowOffsetY = 1.5;
             c.fillStyle = tagBg; rr(tagX, tagY, tagW, tagH, tagH / 2); c.fill();
             c.restore();
             c.strokeStyle = tagFg; c.lineWidth = 1.6; rr(tagX + 0.8, tagY + 0.8, tagW - 1.6, tagH - 1.6, (tagH - 1.6) / 2); c.stroke();
             put(tagTxt, tagCx, tagY + 17.4, "900 " + tagFs + "px " + SANS, tagFg, "center", tagW - 8, "seal-tag");
+            }
             window.__resultSealTagInfo = { kind: d.kind, drawn: true, text: tagTxt, x: tagX, y: tagY, w: tagW, h: tagH, cx: tagCx, bg: tagBg, fg: tagFg, sealDrawBottom: dkSealY + dkSealSize, dividerY: FIGY + FIGH + CAPH + 12 };
           } catch (e2) { window.__resultSealTagInfo = { kind: d.kind, drawn: false, error: String(e2) }; }
         } else {
@@ -8398,5 +8425,91 @@ body{letter-spacing:-.005em}
 })();
 </script>
 
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     r21.1 (2026-12-30) — 하단 리퀴드 글래스 바텀시트 (홈과 동일 3상태 · /check/ 전 단계 공통)
+     닫힘 peek 50px · 반 열림(벤토 4칸) · 전체 열림(협업·채널·SNS·EN/KO) · ✕/스크림/Esc 닫기
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="r211-scrim" id="r211Scrim" aria-hidden="true"></div>
+<section class="r211-sheet" id="r211Sheet" data-state="closed" data-peek="50" aria-label="Lesson · Studio · Channel">
+  <div class="r211-grab" id="r211Grab" role="button" tabindex="0" aria-label="Open the lesson · studio · channel sheet — drag or tap">
+    <span class="r211-bar" aria-hidden="true"></span>
+    <div class="r211-peek">
+      <span class="r211-peek-t">Lesson · Studio · Channel <span class="r211-arrow" aria-hidden="true">↑</span></span>
+      <a class="r211-pill" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener"><i aria-hidden="true"></i>1:1 Chat</a>
+    </div>
+  </div>
+  <div class="r211-body">
+    <div class="r211-head" id="r211Head">
+      <div class="r211-kick"><span class="r211-tab">MENU</span><span class="r211-kline" aria-hidden="true"></span><span class="r211-kr">LESSON · STUDIO · CHANNELS</span></div>
+      <button class="r211-x" id="r211Close" type="button" aria-label="Close sheet">✕</button>
+    </div>
+    <div class="r211-bento" id="r211Bento">
+      <a class="r211-bc r211-bc-a" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener">
+        <span class="r211-ba-top"><span class="r211-numbox">02</span><span class="r211-klab">PRIVATE LESSON</span><span class="r211-ba-badge">1:1</span></span>
+        <span class="r211-ba-title">1:1 One-plane body swing lesson</span>
+        <span class="r211-ba-sub">Get your own swing sorted out, precisely.</span>
+        <span class="r211-ba-cta"><span class="r211-ba-cta-t">KakaoTalk open chat</span><span class="r211-kgo" aria-hidden="true">↗</span></span>
+      </a>
+      <div class="r211-bc r211-bc-b">
+        <div class="r211-bb-media">
+          <img src="../assets/og-cover.jpg" alt="8TONGOLF four-page guide preview" width="1080" height="1350" loading="lazy" decoding="async">
+          <div class="r211-bb-pills">
+            <a class="r211-bpill" href="/pdf.html" target="_blank" rel="noopener" aria-label="PDF">PDF</a>
+            <button class="r211-bpill" type="button" id="r211ShareGuide" aria-label="Share">Share</button>
+          </div>
+        </div>
+        <div class="r211-bb-body">
+          <span class="r211-klab r211-bb-lab">SELF CHECK</span>
+          <a class="r211-bb-title" href="https://8tongolf.com/check/?start=1">6-step <em>8s</em> self check →</a>
+          <span class="r211-bb-sub">4-page PDF included</span>
+        </div>
+      </div>
+      <div class="r211-bc r211-bc-c">
+        <span class="r211-klab r211-bc-lab">STUDIO</span>
+        <span class="r211-bc-title">Private studio, by appointment</span>
+        <span class="r211-bc-sub"><span class="r211-loc" aria-hidden="true"></span>Gangnam · Nonhyeon</span>
+      </div>
+      <a class="r211-bc r211-bc-d" href="https://open.kakao.com/o/sTO6vx6e" rel="noopener">
+        <span class="r211-bd-k">15 students a month</span>
+        <span class="r211-bd-t">Direct 1:1 inquiry</span>
+        <span class="r211-bd-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="r211-links">
+      <a class="r211-sl" href="mailto:kythaha7@gmail.com?subject=%5B8TONGOLF%5D%20%EA%B4%91%EA%B3%A0%20%C2%B7%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98">
+        <span class="r211-numbox">03</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">Business</span><span class="r211-mbadge">BUSINESS · EMAIL / DM</span></span><span class="r211-ltitle">Ads · brand collaboration</span></span>
+        <span class="r211-go" aria-hidden="true">›</span>
+      </a>
+      <a class="r211-sl" href="https://www.youtube.com/@8TonGolf/join" target="_blank" rel="noopener">
+        <span class="r211-numbox">04</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">YouTube</span><span class="r211-mbadge">YOUTUBE · subscribe</span></span><span class="r211-ltitle">8TONGOLF official channel</span></span>
+        <span class="r211-go" aria-hidden="true">↗</span>
+      </a>
+      <a class="r211-sl" href="https://smartstore.naver.com/8tongolf" target="_blank" rel="noopener">
+        <span class="r211-numbox">05</span>
+        <span class="r211-sltxt"><span class="r211-lhead"><span class="r211-lab">Smart Store</span><span class="r211-mbadge">NAVER · official store</span></span><span class="r211-ltitle">8TONGOLF official store</span></span>
+        <span class="r211-go" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="r211-follow">
+      <div class="r211-fk"><span class="r211-tab">FOLLOW</span><span class="r211-kline" aria-hidden="true"></span><span class="r211-fkr">@8tongolf · 5 channels</span></div>
+      <div class="r211-socials">
+            <a class="r211-soc" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener" aria-label="IG 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+            <a class="r211-soc" href="https://www.youtube.com/@8TonGolf/join" target="_blank" rel="noopener" aria-label="YT 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.5 15.6V8.4L15.8 12l-6.3 3.6Z"/></svg></a>
+            <a class="r211-soc" href="https://www.tiktok.com/@8tongolf" target="_blank" rel="noopener" aria-label="TT 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 0c1.3 0 2.6 0 3.9 0 .1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.3-4.2-1-.6-.3-1.1-.6-1.6-.9 0 2.9 0 5.8 0 8.7-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.6-5.7-.1-.5 0-1 0-1.5.2-1.9 1.1-3.7 2.6-4.9 1.7-1.5 4-2.1 6.1-1.7v4.1c-.9-.3-2-.2-2.8.3-.6.4-1 1-1.2 1.7-.1.5-.1 1.1 0 1.6.3 1.3 1.5 2.3 2.9 2.3.8 0 1.6-.3 2.1-.9.4-.4.6-1 .6-1.6.1-1 .1-2 .1-3V0Z"/></svg></a>
+            <a class="r211-soc" href="https://www.threads.com/@8tongolf" target="_blank" rel="noopener" aria-label="TH 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 24c-3.6 0-6.3-1.2-8.2-3.5C2.3 18.4 1.5 15.6 1.5 12S2.4 5.6 4 3.5C5.8 1.2 8.6 0 12.2 0c2.7 0 5 .7 6.8 2.1 1.7 1.3 2.9 3.1 3.5 5.5l-2 .6c-1.1-4-3.9-6-8.3-6-2.9 0-5.1.9-6.5 2.7-1.3 1.7-2 4.1-2 7.1s.7 5.4 2 7.1c1.4 1.8 3.6 2.7 6.5 2.7 3.5 0 5.9-1.3 6.7-3.7.6-1.8.2-3.5-1-4.7-1-1-2.5-1.6-4.2-1.7.2-1.4.9-2.6 2-3.4 1.3-.9 3-1.2 4.6-.7 2.4.7 4 2.7 4 5.4 0 1.4-.5 2.8-1.3 3.9-1.6 2.2-4.3 3.4-7.8 3.4Zm-.4-9.1c-1.2 0-2.2.3-3 .9-1.1.8-1.6 2-1.6 3.3 0 1.2.4 2.2 1.2 2.9.8.7 1.9 1 3.2 1 1.6 0 2.9-.5 3.8-1.4.9-.9 1.3-2 1.3-3.3 0-1.2-.4-2.2-1.2-2.9-.8-.7-1.9-1-3.1-1Zm.4 6.2c.6 0 1.1-.1 1.5-.4.4-.2.7-.5.9-.9.2-.4.3-.8.3-1.2 0-.5-.2-1-.5-1.3-.4-.4-.9-.6-1.6-.6-.8 0-1.4.2-1.9.6-.4.4-.6.9-.6 1.5 0 .6.2 1.1.5 1.5.4.4.9.6 1.4.6Z"/></svg></a>
+            <a class="r211-soc" href="https://www.facebook.com/profile.php?id=100084164521040" target="_blank" rel="noopener" aria-label="FB 8TONGOLF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 23.7v-8H6.6v-3.7h2.5V10.4c0-4.1 1.8-6 5.8-6 .4 0 1 0 1.5.1.4 0 .8.1 1.1.2v3.3a8 8 0 0 0-.7 0c-.3 0-.5 0-.7 0-.7 0-1.3.1-1.7.3-.3.2-.5.4-.7.6-.3.4-.4 1-.4 1.8v1.3h3.9l-.4 2.1-.3 1.6h-3.2v8.2C20.5 23.2 24 18.3 24 12.6 24 6.2 18.6 1 12 1S0 6.2 0 12.6c0 5.4 3.5 9.9 8.3 11.1Z"/></svg></a>
+      </div>
+    </div>
+    <div class="r211-foot">
+      <a class="r211-legal" href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
+      <span class="r211-copy">© 2026 8TONGOLF · ALL RIGHTS RESERVED</span>
+      <a class="r211-lang" href="/check/" hreflang="ko" aria-label="한국어로 보기">KO</a>
+    </div>
+  </div>
+</section>
+<script src="../assets/r211-sheet.js?v=20261230r211"></script>
 </body>
 </html>
