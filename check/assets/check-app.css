@@ -3724,3 +3724,156 @@ html[lang="en"] #screen-step .three{min-height:66px}
   #stepCards.photo .card .pts-toggle{min-height:36px !important;margin-top:4px !important;padding:3px 8px !important}
   #screen-step .under{margin-top:5px}
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.2b (2026-12-30) — 프로님 IMG_7247 지시 반영
+   ① 어절 쪼개짐 0 (word-break: keep-all · overflow-wrap: break-word) — 질문·카드 설명·O/X·하단 안내
+   ② 스토리 게이지 복원 + 일시정지 (사진 탭/롱프레스 · ⏸ 버튼 · '일시정지됨' 라벨)
+   ③ '🔍 크게 보기' → 1번·2번 2장 동시 비교 모달 (열려 있는 동안 게이지 자동 일시정지)
+   ══════════════════════════════════════════════════════════════════ */
+html body, #app, #screen-step, #screen-result, #stepCards, .card, .card-top, .card-meta, .meta, .pt, .pts, .pts-toggle,
+.qbox, .qtext, .three, .step-head, .step-bar, #stepGuide, .under-hint, .flow-hint, .fh-txt, .back-btn,
+.lightbox, .lb2-tag, .lb-title, .lb-cap, .extra-box, .rec-guide, .rec-line, .rec-card, .mix-summary, .tie-reason, .miss-chip,
+.mode-opt, .mode-note, .start-sub, .credit-line, .fig-cap{word-break:keep-all;overflow-wrap:break-word}
+
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.lb-title{min-width:0;color:#FEFDE1;font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.lb-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(20,23,26,.82);color:#FFFFFF;font-size:15px;font-weight:900;line-height:1;cursor:pointer}
+.lb2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.lb2-f{margin:0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.lb2-tag{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;border-radius:8px;font-size:12.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb2-tag.one{background:#89CADC;color:#14171A;border:1px solid #66B2C7}
+.lb2-tag.two{background:#FEFDE1;color:#14171A;border:1px solid #DDD8A8}
+.lb2-tag .lb2-n{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:900;letter-spacing:-.02em}
+.lb2-tag.one .lb2-n{background:#14171A;color:#FEFDE1}
+.lb2-tag.two .lb2-n{background:#14171A;color:#FEFDE1}
+.lb2 img{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;border-radius:8px;background:#0E1114;border:1px solid rgba(255,255,255,.25)}
+@media (max-height:720px){ .lb2 img{max-height:50vh} .lb-title{font-size:12.5px} }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.2c (2026-12-30) — 프로님 IMG_7248 지시 [불변 고정값 · verify_invariants 강제]
+   ① 화면 씰 108 → 84px (-22%) · margin 0 · 컬럼 gap 10px → 우측 사진 겹침 0px · 혼합형 실루엣 동일 크기
+   ② 방사형 글로우·후광·스파클 100% 삭제 · 타이트한 접촉 그림자 1개만 (drop-shadow 0 3px 6px rgba(20,23,26,.22))
+   ③ 스탬프 모션 = 3D 스핀 낙하(rotateY 0→720deg · rotateZ -14→0) → scale 2.3 → 0.92 착지(0.62s)
+      → 1.035 반동 → 1.0 · 0.95s · 얇고 선명한 충격파 링 1회 · 착지 흔들림 2~3px
+   ④ prefers-reduced-motion: reduce → 정적 표시 (애니메이션 0)
+   ══════════════════════════════════════════════════════════════════ */
+#resHero.res-hero{column-gap:10px !important;gap:0 10px !important}
+#resHero .res-hero-c{perspective:520px;transform-style:preserve-3d}
+#resHero .res-hero-c .seal-img{width:84px !important;height:84px !important;margin:0 !important;filter:drop-shadow(0 3px 6px rgba(20,23,26,.22)) !important}
+@media (min-width:960px){
+  #resHero .res-hero-c .seal-img{width:clamp(84px,7.2vw,124px) !important;height:clamp(84px,7.2vw,124px) !important}
+}
+#resHero .res-hero-c .seal-halo{display:none !important;background:none !important;box-shadow:none !important}
+#resHero .res-hero-c .seal-sparks{display:none !important}
+#resHero .res-hero-c .seal-ghost{width:84px !important;height:84px !important;margin:0 !important}
+@media (min-width:960px){
+  #resHero .res-hero-c .seal-ghost{width:clamp(84px,7.2vw,124px) !important;height:clamp(84px,7.2vw,124px) !important}
+}
+#resHero .res-hero-c.is-pending::after{top:42px;width:92px;height:92px;margin:-46px 0 0 -46px}
+#resHero .res-hero-c .seal-ribbon{max-width:100%;min-height:19px;padding:0 9px;font-size:9px;letter-spacing:-.03em}
+#resHero .res-hero-c .seal-ribbon::before,#resHero .res-hero-c .seal-ribbon::after{width:8px;height:8px}
+#resHero .res-hero-c .seal-ribbon::before{left:-6px}
+#resHero .res-hero-c .seal-ribbon::after{right:-6px}
+/* ② 번짐 0 — 결과 화면 순수 배경 글로우(radial) 제거 · 스탬프 글로우/링 그림자 제거 */
+#screen-result.fx-pure-one::before,#screen-result.fx-pure-two::before{background:none !important;content:none !important;display:none !important}
+#resHero .res-hero-c .uxm-seal-glow{display:none !important;background:none !important;opacity:0 !important}
+#resHero .res-hero-c .uxm-seal-ring{box-shadow:none !important;background:none !important;border:1.5px solid rgba(212,167,44,.92) !important}
+#resHero .res-hero-c .seal-ribbon.is-pending{box-shadow:none !important}
+/* ③ 3D 스핀 낙하 → 쾅! 착지 (0.95s · 착지 0.62s) */
+@keyframes uxmSealDrop3D{
+  0%{opacity:0;transform:translate3d(34px,-46px,0) scale(2.3) rotateY(0deg) rotateZ(-14deg)}
+  10%{opacity:1}
+  30%{opacity:1;transform:translate3d(22px,-30px,0) scale(2.12) rotateY(210deg) rotateZ(-10deg)}
+  52%{opacity:1;transform:translate3d(6px,-9px,0) scale(1.25) rotateY(560deg) rotateZ(-3.5deg)}
+  65%{opacity:1;transform:translate3d(0,0,0) scale(.92) rotateY(720deg) rotateZ(0deg)}
+  74%{transform:translate3d(0,0,0) scale(1.035) rotateY(720deg) rotateZ(1.1deg)}
+  85%{transform:translate3d(0,0,0) scale(.994) rotateY(720deg) rotateZ(-.4deg)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotateY(720deg) rotateZ(0deg)}
+}
+@keyframes uxmSealRing2{0%{opacity:0;transform:scale(.62)}18%{opacity:.95}100%{opacity:0;transform:scale(1.86)}}
+@keyframes uxmSealHit2{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(0,2.6px,0)}55%{transform:translate3d(0,-1.6px,0)}80%{transform:translate3d(0,.6px,0)}}
+@media (prefers-reduced-motion:no-preference){
+  #resHeroSeal.uxm-seal-stamp .seal-img{animation:uxmSealDrop3D .95s cubic-bezier(.2,.9,.25,1) both !important}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:uxmSealRing2 .52s cubic-bezier(.2,.7,.3,1) .62s both !important}
+  #resHero.uxm-seal-hit{animation:uxmSealHit2 .3s ease-out .62s both !important}
+}
+@media (prefers-reduced-motion:reduce){
+  #resHeroSeal.uxm-seal-stamp .seal-img{animation:none !important;opacity:1 !important}
+  #resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:none !important;opacity:0 !important}
+  #resHero.uxm-seal-hit{animation:none !important}
+}
+
+
+/* r21.2d — '🔍 크게 보기' 4장(2×2) 비교 모달: 390×670 한 화면에 4장 (옆면 위 · 정면 아래) */
+.lb2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.lb2-f{cursor:zoom-in}
+.lb2-f:active{transform:scale(.985)}
+.lb2 img{width:100%;height:auto;max-height:33vh;object-fit:contain;border-radius:8px;background:#0E1114;border:1.5px solid rgba(255,255,255,.22)}
+.lb2-f.one img{border-color:#89CADC}
+.lb2-f.two img{border-color:#DDD8A8}
+.lb2-tag{height:24px;font-size:11.5px}
+.lb2-tag.one{background:#89CADC;color:#14171A;border:1px solid #66B2C7}
+.lb2-tag.two{background:#FEFDE1;color:#14171A;border:1px solid #DDD8A8}
+.lb2-tag.one .lb2-n{background:#14171A;color:#FEFDE1}
+.lb2-tag.two .lb2-n{background:#14171A;color:#FEFDE1}
+.lb-cap{font-size:11px}
+@media (max-height:720px){ .lb2 img{max-height:30vh} .lb-title{font-size:12px} .lb-cap{font-size:10px} }
+
+
+/* r21.2e — 확대 모달 상단 슬림 게이지 (STEP 진행 핍 · ⏸ 일시정지 · 컬러 스윕 1회) */
+.lbg{width:100%;display:flex;flex-direction:column;gap:5px}
+.lbg-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lbg-step{font-size:11.5px;font-weight:900;letter-spacing:-.02em;color:#FEFDE1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbg-pill{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;border:1px solid #D4A72C;background:rgba(212,167,44,.16);color:#F6DC88;font-size:10.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.lbg-pips{display:flex;gap:4px}
+.lbg-pip{flex:1 1 0;height:5px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.12)}
+.lbg-pip.done.one{background:#89CADC;border-color:#66B2C7}
+.lbg-pip.done.two{background:#FEFDE1;border-color:#DDD8A8}
+.lbg-pip.now{border-color:#D4A72C;box-shadow:0 0 0 1px rgba(212,167,44,.55)}
+.lbg-bar{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.lbg-fill{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#89CADC 0%,#D4A72C 52%,#FEFDE1 100%);opacity:.95}
+#lightboxGauge.is-sweep .lbg-fill{animation:lbgSweep .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes lbgSweep{0%{transform:scaleX(0);transform-origin:left center}100%{transform:scaleX(1);transform-origin:left center}}
+@media (prefers-reduced-motion:reduce){#lightboxGauge.is-sweep .lbg-fill{animation:none !important}}
+
+/* r21.2b — 선택한 카드에서도 선택 버튼(.tap) 유지: 다시 누르면 게이지 건너뛰고 즉시 다음 단계 */
+#stepCards .card.chosen .tap{display:flex !important}
+#stepCards .card.chosen .tap:active{transform:translateY(1px) scale(.98)}
+
+/* r21.2f — 선택 버튼 문구 3모드 통일 (1번 선택 → / 2번 선택 → · EN Select 1 → / Select 2 →) · 줄바꿈 0 */
+#stepCards .card .tap{white-space:nowrap !important;word-break:keep-all !important}
+
+/* r21.2g — 문단·어절 정리: O/X 행 1줄 고정 · 하단 안내 1줄(12px) · 불릿 줄바꿈은 문구의 '|' 로만 */
+#stepCards .pt.oxrow,#stepCards .pt .oxtx{white-space:nowrap !important}
+#stepCards .pt .rel-en{display:block;white-space:nowrap}
+#screen-step .under-hint{font-size:12px !important}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.2h (2026-12-30) — 프로님 지시: 선택 버튼 프리미엄 패밀리룩
+   · 기본 = 볼록 다크(#14171A) 버튼에 얇은 샴페인 골드 헤어라인 림 (1px 그라데이션 · 블러 번짐 0%)
+   · 선택(탭) 순간 = 버튼 바깥 테두리를 타고 광택 1회 샤라락 (1번 스카이 #89CADC+골드 · 2번 크림 #FEFDE1+골드)
+     → 게이지 진행(4.5s)과 같은 순간 시작 · 크기·위치 0px 고정 유지
+   ══════════════════════════════════════════════════════════════════ */
+@property --tap-sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
+#stepCards .card .tap{border:1px solid transparent !important;
+  background-image:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%),linear-gradient(180deg,#F2D88A 0%,#D4A72C 34%,#8A6A18 58%,#D4A72C 80%,#F2D88A 100%) !important;
+  background-origin:border-box !important;background-clip:padding-box,border-box !important}
+#stepCards .card .tap::after{content:"";position:absolute;inset:-1px;border-radius:12px;padding:1px;background:none;opacity:0;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#stepCards .card.chosen .tap::after{opacity:1;animation:tapSweep .9s linear 1 both}
+#stepCards .card[data-plane="one"].chosen .tap::after{background:conic-gradient(from var(--tap-sweep,0deg),transparent 0 52%,#89CADC 64%,#F2D88A 74%,#D4A72C 80%,transparent 90% 100%)}
+#stepCards .card[data-plane="two"].chosen .tap::after{background:conic-gradient(from var(--tap-sweep,0deg),transparent 0 52%,#FEFDE1 64%,#F2D88A 74%,#D4A72C 80%,transparent 90% 100%)}
+@keyframes tapSweep{from{--tap-sweep:0deg}to{--tap-sweep:360deg}}
+@media (prefers-reduced-motion:reduce){#stepCards .card.chosen .tap::after{animation:none !important;opacity:0 !important}}
+
+/* r21.2h-fix — 이중 배경(다크 + 골드 헤어라인 림)이 모드별 단색 !important 규칙을 이기도록 같은 우선순위로 재선언 */
+#screen-step #stepCards .card.one .tap,#screen-step #stepCards .card.two .tap,#screen-step:not(.blind) #stepCards .card.one .tap,#screen-step:not(.blind) #stepCards .card.two .tap{
+  background-image:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%),linear-gradient(180deg,#F2D88A 0%,#D4A72C 34%,#8A6A18 58%,#D4A72C 80%,#F2D88A 100%) !important;
+  background-origin:border-box !important;background-clip:padding-box,border-box !important;border:1px solid transparent !important;color:#FEFDE1 !important}
+
+/* r21.2c-fix — 씰 칸 최소 폭 = 씰 크기(84px) 로 고정 → EN 에서도 씰·리본이 우측 사진과 간격 10px (겹침 0) */
+#resHero .res-hero-c{min-width:84px !important}
+@media (min-width:960px){#resHero .res-hero-c{min-width:clamp(84px,7.2vw,124px) !important}}

@@ -24,7 +24,7 @@
   function relSplit(s) { s = String(s == null ? "" : s); var i = s.indexOf(REL_SEP); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 2)]; }
   function relMain(s) { return oxPlain(relSplit(s)[0]); }
   function relText(s) { var p = relSplit(s); var m = oxPlain(p[0]); return p[1] ? m + " (" + p[1] + ")" : m; }
-  function relHtml(s) { var p = relSplit(s); return esc(p[0]) + (p[1] ? '<span class="rel-en">' + esc(p[1]) + '</span>' : ''); }
+  function relHtml(s) { var p = relSplit(s); return esc(p[0]).replace(/\|/g, '<br>') + (p[1] ? '<span class="rel-en">' + esc(p[1]).replace(/\|/g, '<br>') + '</span>' : ''); } /* r21.2g — '|' = 강제 줄바꿈(어절 고아 줄 0) */
   /* 2026-12-28 r3 — STEP 03 O/X: 문자열의 'O:' / 'X:' 마커를 색 배지(.oxb)로 분리.
      HTML 은 배지(.oxb) + 새 줄(.oxseg/.oxrow), 플레인 텍스트·캔버스는 oxPlain → "(O) … (X) …" */
   function oxHas(s) { return /(^| · )[OX]:/.test(String(s == null ? "" : s)); }
@@ -102,12 +102,12 @@
       one: {
         metaphor: "", img: "assets/step2_side_op.jpg", altImg: "assets/step2_front_op.jpg",
         pts: ["손 두덩이가 먼저 출발한다 · 작은 아크로 스웨이를 억제한다", "헤드면은 약간 닫혀 보인다 = 척추각 스퀘어 (왜곡 최소화)", "왼겨드랑이를 밀착하고 오른팔꿈치는 위·뒤로 접는다", "왼팔 윗부분이 가슴을 가로질러 몸 안쪽으로 감긴다"],
-        pts2: ["손 두덩이 먼저 · 작은 아크", "헤드 약간 닫힘 = 척추각 스퀘어"]
+        pts2: ["손 두덩이 먼저 · 작은 아크", "헤드 약간 닫힘 =|척추각 스퀘어"]
       },
       two: {
         metaphor: "", img: "assets/step2_side_tp.jpg", altImg: "assets/step2_front_tp.jpg",
         pts: ["헤드가 먼저 출발한다 · 넓은 아크", "헤드면은 지면과 일자(수직) = 살짝 열림 (Twist Release로 닫을 힘 확보)", "오른팔꿈치를 뻗고 우측 이동·스웨이는 허용한다", "팔이 몸 앞에서 위로 올라간다"],
-        pts2: ["헤드 먼저 · 넓은 아크", "헤드 지면과 일자 = 살짝 열림"]
+        pts2: ["헤드 먼저 · 넓은 아크", "헤드 지면과 일자 =|살짝 열림"]
       },
       misses: { one: ["갇힘", "엎어치기", "뒤땅", "왼쪽 훅"], two: ["슬라이스", "엎어치기"] },
       mix: {
@@ -122,12 +122,12 @@
       one: {
         metaphor: "", img: "assets/step3_side_op.jpg", altImg: "assets/step3_front_op.jpg",
         pts: ["오른어깨보다 손 두덩이가 등 뒤에 온다 (영상에선 몸 가까이 · '뒤통수 위'는 감각)", "O:샤프트는 레이오프 ~ 타겟 평행 (단일 벡터 회전)", "X:크로스오버", "탑 높이는 오른어깨 바깥선 기준 · 유연성에 따라 위아래 자유 변형 (너무 높이면 투플레인으로 바뀜)", "시각적 회전량은 적어도 코일(장력)이 커진다 (90° 미만 OK)"],
-        pts2: ["오른어깨보다 손 두덩이 등 뒤", "탑 높이는 오른어깨 바깥선 기준 · 자유 변형", "O:레이오프 ~ 타겟 평행", "X:크로스오버"]
+        pts2: ["오른어깨보다|손 두덩이 등 뒤", "오른어깨 바깥선 기준|자유 변형", "O:레이오프 ~ 타겟 평행", "X:크로스오버"]
       },
       two: {
         metaphor: "", img: "assets/step3_side_tp.jpg", altImg: "assets/step3_front_tp.jpg",
         pts: ["손이 오른귀~오른어깨 사이 안쪽에 온다 (오른팔꿈치가 오른가슴 앞 느낌)", "O:샤프트는 크로스오버 ~ 타겟 평행 (인아웃에 유리)", "X:레이오프 (깎아치면 아웃-인 위험)", "탑 높이는 오른어깨선 위쪽~귀 쪽 기준 · 유연성에 따라 위아래 자유 변형 (너무 낮추면 원플레인으로 바뀜)", "등진 자세라 시각적 회전량이 더 크다"],
-        pts2: ["오른귀~오른어깨 사이 안쪽", "탑 높이는 오른어깨선 위쪽~귀 쪽 기준 · 자유 변형", "O:크로스오버 ~ 타겟 평행", "X:레이오프"]
+        pts2: ["오른귀~오른어깨|사이 안쪽", "오른어깨선 위~귀 기준|자유 변형", "O:크로스오버 ~ 타겟 평행", "X:레이오프"]
       },
       misses: { one: ["갇힘", "뒤땅 · 탑볼"], two: ["슬라이스", "엎어치기"] },
       mix: {
@@ -142,12 +142,12 @@
       one: {
         metaphor: "", img: "assets/step4_side_op.jpg", altImg: "assets/step4_front_op.jpg",
         pts: ["구심력으로 넓게 쓰는 느낌 · 왼발로 지면을 찬다", "오른발은 뒤로 빼고 왼골반은 뒤로 보낸다 (많은 회전 OK)", "왼어깨와 왼쪽이 훨씬 많이 열린다", "체중을 크게 옮기지 않고 제자리에서 몸통 회전이 풀린다 (팽이 · 회전문 · 야구 배트)"],
-        pts2: ["구심력 · 왼발 지면 차기", "왼골반 뒤로 · 왼어깨 많이 열림"]
+        pts2: ["구심력 · 왼발 지면 차기", "왼골반 뒤로|왼어깨 많이 열림"]
       },
       two: {
         metaphor: "", img: "assets/step4_side_tp.jpg", altImg: "assets/step4_front_tp.jpg",
         pts: ["원심력으로 그립 끝을 끌고 와 던지는 느낌", "오른발에서 왼발로 체중을 옮긴다 (우→좌)", "왼골반을 왼쪽으로 밀고 왼쪽 벽을 세운다 · 오른 복숭아뼈를 누른다", "원플 대비 왼어깨는 덜 열린다 (등진 상태 유지 · 인아웃)"],
-        pts2: ["원심력 · 우→좌 체중 이동", "왼쪽 벽 · 오른 복숭아뼈 누르기"]
+        pts2: ["원심력 · 우→좌 체중 이동", "왼쪽 벽|오른 복숭아뼈 누르기"]
       },
       misses: { one: ["슬라이스", "뒤땅 · 탑볼"], two: ["갇힘", "훅"] },
       mix: {
@@ -162,12 +162,12 @@
       one: {
         metaphor: "", img: "assets/step5_side_op.jpg", altImg: "assets/step5_front_op.jpg",
         pts: ["인투인(in‑to‑in) 궤도 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "왼손목 손등 익스텐션/경첩 — 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능 — 권장: 손목을 왼손등 쪽으로 접어가는 릴리스(방향 일정 · 큰 훅 방지) / 손목을 왼쪽으로 돌리는 릴리스(거리↑ · 변동폭↑)||2가지 가능 · Through Release 권장 / Twist Release", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 — 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
-        pts2: ["인투인 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "페이드 · 2가지 가능(권장) · 큰 훅 방지"]
+        pts2: ["인투인 · 손목을 왼손등 쪽으로|접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "페이드 · 2가지 가능(권장)|큰 훅 방지"]
       },
       two: {
         metaphor: "", img: "assets/step5_side_tp.jpg", altImg: "assets/step5_front_tp.jpg",
         pts: ["인아웃(in-out · 1시) 궤도 · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 — 손목을 왼손등 쪽으로 접어가는 릴리스(경첩)는 쓰면 안 된다||Twist Release · 왼손등 접는 릴리스 쓰면 캐스팅·스쿠핑·우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
-        pts2: ["인아웃(1시) · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "드로우 · 1가지뿐"]
+        pts2: ["인아웃(1시) · 손목을 왼쪽으로|돌리는 릴리스||Twist Release · 열림→닫힘 필수", "드로우 · 1가지뿐"]
       },
       misses: { one: ["갇힘", "엎어치기", "생크"], two: ["엎어치기", "뒤땅 · 탑볼"] },
       mix: {
@@ -182,12 +182,12 @@
       one: {
         metaphor: "", img: "assets/step6_side_op.jpg", altImg: "assets/step6_front_op.jpg",
         pts: ["클럽이 낮게 안쪽으로 감기고 허리는 곧게 선다", "공에 시선을 오래 두지 않는다 → 타겟 쪽으로 빠르게 돌려야 좌회전이 완성된다", "골반보다 왼어깨가 목표 방향으로 충분히 돌고 체중 대부분이 왼발에 실린다", "배꼽이 목표를 보고 어깨가 크게 돌아 목표선 왼쪽을 향한다"],
-        pts2: ["낮게 안쪽 감김 · 허리 곧게", "시선 타겟으로 빠르게 → 좌회전 완성"]
+        pts2: ["낮게 안쪽 감김 · 허리 곧게", "시선 타겟으로 빠르게|→ 좌회전 완성"]
       },
       two: {
         metaphor: "", img: "assets/step6_side_tp.jpg", altImg: "assets/step6_front_tp.jpg",
         pts: ["손이 왼어깨(귀) 위로 높게 · 우측으로 기울어짐", "왼쪽 뒤로 높게 넘어온다", "공에 시선을 오래 바라본다 (등진 채 1시로 던지기)", "오른팔이 왼팔 위로 회전하며 마무리"],
-        pts2: ["높게 왼어깨(귀) 위 · 우측 기울어짐", "시선 공에 오래"]
+        pts2: ["높게 왼어깨(귀) 위|우측 기울어짐", "시선 공에 오래"]
       },
       misses: { one: ["치킨윙", "훅 · 뒤땅"], two: ["엎어치기", "뒤땅"] },
       mix: {
@@ -406,7 +406,7 @@
       + (photoMode
         ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">설명 보기 ▾</span><span class="pts" hidden>' + pts + '</span>'
         : '<span class="pts">' + pts + '</span>')
-      + '<span class="tap">' + (neutral ? (slot + '로 선택 →') : (plane === "one" ? '원플레인 선택 →' : '투플레인 선택 →')) + '</span>'
+      + '<span class="tap">' + (plane === "one" ? '1번 선택 →' : '2번 선택 →') + '</span>' /* r21.2f — 3모드 공통 통일 (1번 선택 → / 2번 선택 →) */
       + '<span class="pick">이쪽 선택됨</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
@@ -691,7 +691,7 @@
       ev.preventDefault();
       ev.stopPropagation();
       var zc = zb.closest(".card");
-      if (zc) openLightbox(zc);
+      if (zc) openCompare(zc); /* r21.2b — 1번·2번 2장 동시 비교 모달 (열려 있는 동안 게이지 자동 일시정지) */
       return;
     }
     var tg = ev.target && ev.target.closest ? ev.target.closest(".pts-toggle") : null;
@@ -707,22 +707,31 @@
       }
       return;
     }
-    /* r21.2 ⑥ — 사진 칸(평평한 이미지 프레임) 터치 = 확대(라이트박스) 전용 · 선택 0 */
-    var shotTap = ev.target && ev.target.closest ? ev.target.closest(".card-shot") : null;
-    if (shotTap) {
+    /* r20.4: 사진 영역(선택 카드 .card-shot = 사진·진행 바·하단 띠·⏸) 클릭 = 일시정지/계속 전용 (선택 0).
+       pointerdown/up 에서 이미 토글한 같은 탭의 click 은 무시(중복 토글 0) · 키보드/프로그램 click 만 단독 토글 */
+    if (story.active && storyPhotoZone(ev)) {
       ev.preventDefault(); ev.stopPropagation();
-      var shCard = shotTap.closest(".card");
-      if (shCard) openLightbox(shCard);
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
-    /* r21.2 ⑥ — 선택 버튼(.tap 'A로 선택 →' / 'B로 선택 →') 1탭 = 즉시 선택 확정 + 다음 단계 (선택됨 축소 0) */
+    /* r21.2b ⑥ — 선택 버튼(.tap 'A로 선택 →' / 'B로 선택 →'):
+       · 진행 중이면 = 게이지 건너뛰고 즉시 다음 단계(반대 카드 버튼이면 그 카드로 바꿔 확정)
+       · 선택 전이면 = 선택 확정 + 스토리 게이지 시작 (사진 탭/⏸ 로 일시정지 가능) */
     var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap") : null;
-    if (selBtn || ev.target === $("stepCards")) { /* 키보드(버튼 자체 클릭)는 제외 — 버튼 탭만 */ }
-    if (!selBtn || lock) return;
+    if (!selBtn) return;
     var btn = selBtn.closest(".card");
     if (!btn) return;
     var plane = btn.getAttribute("data-plane");
     if (plane !== "one" && plane !== "two") return;
+    if (story.active) {
+      ev.preventDefault(); ev.stopPropagation();
+      storyCommitNow(btn);
+      return;
+    }
+    if (lock) return;
     ev.preventDefault(); ev.stopPropagation();
     lock = true;
     state[cur] = plane;
@@ -731,17 +740,21 @@
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    /* r21.2 — 1탭 즉시 다음 단계 (r19 스토리 4.5초 대기 없음) */
-    story.active = false; lock = false;
-    if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
-    var next = -1;
-    for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
-    if (next === -1) { for (var j2 = 0; j2 < 6; j2++) { if (!state[j2]) { next = j2; break; } } }
-    if (next === -1) { showResult({ suspense: !fromResult }); return; }
-    fromResult = false;
-    cur = next;
-    renderStep();
-    show("step");
+    /* r19/r21.2b: 선택 카드 사진 위 스토리 진행 바가 차오른다 · 사진 짧은 탭/⏸ = 일시정지·계속, 길게 누름 = 누르는 동안 정지 */
+    storyStart(function () {
+      if (storyPausedNow()) return; /* r20.2 일시정지 중이면 다음 단계로 넘기지 않는다 */
+      story.active = false;
+      lock = false;
+      if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
+      var next = -1;
+      for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
+      if (next === -1) { for (var j = 0; j < 6; j++) { if (!state[j]) { next = j; break; } } }
+      if (next === -1) { showResult({ suspense: !fromResult }); return; }
+      fromResult = false;
+      cur = next;
+      renderStep();
+      show("step");
+    }, plane);
   });
 
   /* 사진만 진단 모드 ‘설명 보기’ 토글 · Enter / Space 키보드 지원 (2026-12-23) */
@@ -759,7 +772,7 @@
       ev.preventDefault();
       ev.stopPropagation();
       var zc = zb.closest(".card");
-      if (zc) openLightbox(zc);
+      if (zc) openCompare(zc);
       return;
     }
     var tg = ev.target && ev.target.closest ? ev.target.closest(".pts-toggle") : null;
@@ -812,19 +825,8 @@
   if ($("resHomeBtn")) {
     $("resHomeBtn").addEventListener("click", function () {
       if (lock) return;
-      fromResult = false;
-      viewingFriend = false;
-      friendCode = null;
-      clearResume();
-      clearSavedState();
-      clearProgress();
-      state = [null, null, null, null, null, null];
-      confidence = [null, null, null, null, null, null];
-      cur = 0;
-      setUrlCode("");
-      newShuffle();
-      updateLocalHistory();
-      show("intro");
+      /* r21.2i — '처음으로' = 최신 통합 홈(/)으로 즉시 이동 (옛 /check/ 인트로로 돌리던 버그 수리) */
+      try { window.location.href = "/"; } catch (e) { }
     });
   }
 
@@ -1224,7 +1226,7 @@
         window.__8tg21Asset = 'assets/';
         sealCol.innerHTML = (window.__8tg21SealHtml
           ? window.__8tg21SealHtml(sSide, '순수 6/6 인증')
-          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
+          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2120" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -2401,7 +2403,7 @@
       jobs.push(loadDrawableImage(sp.src, { probe: true, bust: !!opts.fresh }).then(function (im) { return ["step:" + sp.key, im]; }));
     });
     if (needSeal && !sealOk) {
-      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
+      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2120", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
     }
     if (!WM_WHITE) {
       jobs.push(loadDrawableImage("assets/logo_wordmark_white.png", { probe: true, timeout: 4000 }).then(function (im) { return ["wm", im]; }, function () { return ["wm", null]; }));
@@ -2845,7 +2847,7 @@
       /* 4 · 히어로 — 왼쪽 타이틀 / 오른쪽 스플릿 스포트라이트 */
       var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed"); /* r21.1c — 혼합형도 같은 씰 칸 */
       /* r21.1 (IMG_7226) — 150 → 196(+30.7%) · 사진 존에 수직 중앙 정렬 · 사진과 12px 간격 유지(겹침 0) */
-      var dkSealSize = Math.round(196 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2);
+      var dkSealSize = Math.round(156 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2); /* r21.2c — 196→156 (-20%) · 사진과 12px 간격 유지 */
       var leftW = dkPureSeal ? (dkSealX - M - 14) : (FIGX - M - 24);
       var titleKo = d.kind === "pure-one" ? "순수 원플레인" : (d.kind === "pure-two" ? "순수 투플레인" : "혼합형");
       var scoreTxt = isMixed ? "(원플 " + d.o + " · 투플 " + d.t + ")" : "(6/6)";
@@ -2936,7 +2938,7 @@
             } else {
               c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize);
             }
-            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: true, sparks: 8, ribbon: sealArt ? sealArt.ribbon : null };
+            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: false, sparks: 0, ribbon: sealArt ? sealArt.ribbon : null };
           } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
           /* r21.1 — 예전 미니 알약 태그는 프리미엄 리본 배지(__8tg21SealArt)로 대체 · 좌표 기록만 유지 */
           try {
@@ -5439,10 +5441,76 @@
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0 });
   }
-  function closeLightbox() { var m = $("lightboxModal"); if (m) m.hidden = true; }
+  var storyModalPaused = false;
+  var lbZoomed = false, lbLastCard = null;
+  function closeLightbox() {
+    var m = $("lightboxModal"); if (m) m.hidden = true;
+    lbZoomed = false;
+    if (story.active && storyModalPaused) { storyModalPaused = false; storySetPaused(false); } /* r21.2b — 모달 닫으면 게이지 재개 */
+  }
+  /* r21.2b/d — '🔍 크게 보기' → 현재 STEP 실제 사진 4장(1번·2번 × 옆면·정면) 2×2 동시 비교 · 열려 있는 동안 게이지 자동 일시정지
+     · 탭하면 그 1장 크게 보기(다시 탭 = 4장 비교로 복귀) */
+  function openCompare(card) {
+    var s = STEPS[cur], host = $("stepCards");
+    lbLastCard = card || lbLastCard;
+    function srcOf(k, which) {
+      var c = host ? host.querySelector('.card[data-plane="' + k + '"]') : null;
+      var b = c ? c.querySelector(".card-shot") : null;
+      if (b) {
+        var im = b.querySelector(which === "front" ? "img.shot-front" : "img.shot-side") || b.querySelector("img");
+        if (im && im.getAttribute("src")) return im.getAttribute("src");
+      }
+      var o = s ? s[k] : null;
+      return o ? (which === "front" ? (o.altImg || o.img) : o.img) : "";
+    }
+    var grid = $("lightboxCompare"), single = $("lightboxImg");
+    var ia = $("lightboxImgA"), ib = $("lightboxImgB"), ic = $("lightboxImgC"), id = $("lightboxImgD");
+    if (!grid || !ia || !ib) return;
+    ia.src = srcOf("one", "side"); ib.src = srcOf("two", "side");
+    if (ic) ic.src = srcOf("one", "front"); if (id) id.src = srcOf("two", "front");
+    if (single) single.hidden = true;
+    grid.hidden = false;
+    lbZoomed = false;
+    var ttl = $("lightboxTitle");
+    if (ttl && s) ttl.textContent = "STEP " + ("0" + s.n).slice(-2) + " " + s.name + " · 1번·2번 4장 비교";
+    var cap = $("lightboxCap");
+    if (cap && s) cap.textContent = T("윗줄 옆면 · 아랫줄 정면 · 사진을 누르면 1장 크게 · 크게 보는 동안 진행 게이지는 일시정지됩니다", "Top: side · Bottom: front · tap a photo to enlarge · progress pauses while comparing");
+    if (story.active && !storyPausedNow()) { storyModalPaused = true; storySetPaused(true); }
+    /* r21.2e — 모달 상단 슬림 게이지: STEP 진행 핍 + ⏸ 일시정지 표시 + 컬러 스윕 1회 (시각 연출 전용 · 자동 넘김 0) */
+    try {
+      var gs = $("lightboxGaugeStep"), gp = $("lightboxGaugePips"), gg = $("lightboxGauge"), gpa = $("lightboxGaugePause");
+      if (gs && s) gs.textContent = "STEP " + ("0" + s.n).slice(-2) + " / 06 · " + s.name;
+      if (gp) {
+        var ph = "";
+        for (var gi = 0; gi < 6; gi++) {
+          var gcls = "lbg-pip" + ((state[gi] === "one" || state[gi] === "two") ? (" done " + state[gi]) : "") + (gi === cur ? " now" : "");
+          ph += '<i class="' + gcls + '"></i>';
+        }
+        gp.innerHTML = ph;
+      }
+      if (gg) { gg.classList.remove("is-sweep"); void gg.offsetWidth; gg.classList.add("is-sweep"); }
+      if (gpa) gpa.textContent = T("⏸ 일시정지", "⏸ Paused");
+    } catch (e0) {}
+    $("lightboxModal").hidden = false;
+    gaEv("photo_zoom", { step: s ? s.n : 0, kind: "compare4" });
+  }
+  function lbZoomInto(fig) {
+    var im = fig ? fig.querySelector("img") : null; var single = $("lightboxImg"), grid = $("lightboxCompare");
+    if (!im || !single || !im.getAttribute("src")) return;
+    single.src = im.getAttribute("src");
+    single.alt = im.getAttribute("alt") || "";
+    single.hidden = false; if (grid) grid.hidden = true;
+    lbZoomed = true;
+    var ttag = fig.querySelector(".lb2-tag");
+    var ttl = $("lightboxTitle");
+    if (ttl) ttl.textContent = (ttag ? ttag.innerText.replace(/\s+/g, " ").trim() : "") + (T(" · 크게 보기", " · enlarged"));
+    var cap = $("lightboxCap");
+    if (cap) cap.textContent = T("사진을 다시 누르면 4장 비교로 · 바깥을 누르면 닫힙니다", "Tap the photo again for the 4-photo compare · tap outside to close");
+  }
   /* Hero 반반 비교 사진 클릭 → 크게 보기 */
   function openCompareLightbox() {
     var im = $("lightboxImg"); if (!im) return;
+    var gcmp = $("lightboxCompare"); if (gcmp) gcmp.hidden = true; im.hidden = false;
     im.src = "assets/compare_swing_original.jpg";
     im.alt = "원플레인 · 투플레인 비교 사진 크게 보기";
     var cap = $("lightboxCap");
@@ -5974,12 +6042,25 @@
       }, { passive: true });
     })();
     if ($("lightboxClose")) $("lightboxClose").addEventListener("click", closeLightbox);
-    if ($("lightboxModal")) $("lightboxModal").addEventListener("click", function (ev) { if (ev.target === $("lightboxModal") || ev.target === $("lightboxImg")) closeLightbox(); });
+    if ($("lightboxModal")) $("lightboxModal").addEventListener("click", function (ev) {
+      if (ev.target === $("lightboxModal")) { closeLightbox(); return; }
+      if (ev.target === $("lightboxImg")) { if (lbZoomed && lbLastCard) { lbZoomed = false; openCompare(lbLastCard); } else closeLightbox(); }
+    });
+    if ($("lightboxCompare")) $("lightboxCompare").addEventListener("click", function (ev) {
+      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      if (f) { ev.preventDefault(); lbZoomInto(f); }
+    });
+    if ($("lightboxCompare")) $("lightboxCompare").addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      if (f) { ev.preventDefault(); lbZoomInto(f); }
+    });
     document.addEventListener("keydown", function (ev) {
       var sm = $("stageModal");
       if (sm && !sm.hidden && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { ev.preventDefault(); stepStageCmp(ev.key === "ArrowRight" ? 1 : -1); return; }
       if (ev.key !== "Escape") return;
-      ["qrModal", "pwaModal", "stageModal", "lightboxModal"].forEach(function (id) { var m = $(id); if (m && !m.hidden) m.hidden = true; });
+      ["qrModal", "pwaModal", "stageModal"].forEach(function (id) { var m = $(id); if (m && !m.hidden) m.hidden = true; });
+      if ($("lightboxModal") && !$("lightboxModal").hidden) closeLightbox();
     });
     /* #31 보기 모드 */
     if ($("viewCompactBtn")) $("viewCompactBtn").addEventListener("click", function () { setViewMode("compact", { ga: true, scrollToToggle: true }); toast(T("핵심만 보기로 접었습니다", "Collapsed · Essentials view")); });

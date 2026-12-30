@@ -779,10 +779,36 @@ body{letter-spacing:-.005em}
   </div>
 </div>
 
-<div class="lightbox" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="View photo larger">
+<div class="lightbox" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="Compare No. 1 and No. 2 — 4 photos">
   <div class="lb-in">
-    <button type="button" class="lb-x" id="lightboxClose">Close ✕</button>
-    <img id="lightboxImg" src="" alt="View step photo larger" decoding="async">
+    <div class="lb-head">
+      <span class="lb-title" id="lightboxTitle">No. 1 · No. 2 — 4 photos</span>
+      <button type="button" class="lb-x" id="lightboxClose" aria-label="Close">✕</button>
+    </div>
+    <div class="lbg" id="lightboxGauge" aria-hidden="true">
+      <div class="lbg-top"><span class="lbg-step" id="lightboxGaugeStep">STEP 01 / 06</span><span class="lbg-pill" id="lightboxGaugePause">⏸ Paused</span></div>
+      <div class="lbg-pips" id="lightboxGaugePips"><i class="lbg-pip now"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i></div>
+      <div class="lbg-bar"><i class="lbg-fill"></i></div>
+    </div>
+    <img id="lightboxImg" src="" alt="View step photo larger" decoding="async" hidden>
+    <div class="lb2" id="lightboxCompare" hidden>
+      <figure class="lb2-f one" data-lb-view="side-one" role="button" tabindex="0">
+        <figcaption class="lb2-tag one"><span class="lb2-n">No. 1</span> Side</figcaption>
+        <img id="lightboxImgA" src="" alt="No. 1 One plane side photo" decoding="async">
+      </figure>
+      <figure class="lb2-f two" data-lb-view="side-two" role="button" tabindex="0">
+        <figcaption class="lb2-tag two"><span class="lb2-n">No. 2</span> Side</figcaption>
+        <img id="lightboxImgB" src="" alt="No. 2 Two plane side photo" decoding="async">
+      </figure>
+      <figure class="lb2-f one" data-lb-view="front-one" role="button" tabindex="0">
+        <figcaption class="lb2-tag one"><span class="lb2-n">No. 1</span> Front</figcaption>
+        <img id="lightboxImgC" src="" alt="No. 1 One plane front photo" decoding="async">
+      </figure>
+      <figure class="lb2-f two" data-lb-view="front-two" role="button" tabindex="0">
+        <figcaption class="lb2-tag two"><span class="lb2-n">No. 2</span> Front</figcaption>
+        <img id="lightboxImgD" src="" alt="No. 2 Two plane front photo" decoding="async">
+      </figure>
+    </div>
     <div class="lb-cap" id="lightboxCap"></div>
   </div>
 </div>
@@ -1158,7 +1184,7 @@ body{letter-spacing:-.005em}
     var label = neutral ? (slot + " type") : (key + " " + ko);
     var keyLabel = neutral ? slot : key;
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
-    var pts = ptsArr.map(function (p) { return '<span class="pt">' + r19Mark(esc(p)) + '</span>'; }).join("");
+    var pts = ptsArr.map(function (p) { return '<span class="pt">' + r19Mark(esc(p)).replace(/\|/g, '<br>') + '</span>'; }).join("");
     var markFile = plane === "one" ? "../assets/mark_oneplane.png" : "../assets/mark_twoplane.png";
     /* r20 (2026-12-30) — story progress bar lives inside the chosen card photo (.card-shot) overlay, not a separate white box. */
     var r20Story = '<span class="r19-story" hidden>'
@@ -1186,7 +1212,7 @@ body{letter-spacing:-.005em}
       + (photoMode
         ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">Show notes ▾</span><span class="pts" hidden>' + pts + '</span>'
         : '<span class="pts">' + pts + '</span>')
-      + '<span class="tap">' + (neutral ? ('Pick ' + slot + ' →') : (plane === "one" ? 'One plane →' : 'Two plane →')) + '</span>'
+      + '<span class="tap">' + (plane === "one" ? 'Select 1 →' : 'Select 2 →') + '</span>' /* r21.2f — unified across all 3 modes */
       + '<span class="pick">Chosen</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
@@ -1470,7 +1496,7 @@ body{letter-spacing:-.005em}
       ev.preventDefault();
       ev.stopPropagation();
       var zc = zb.closest(".card");
-      if (zc) openLightbox(zc);
+      if (zc) openCompare(zc); /* r21.2b — No.1 · No.2 compare modal (auto-pauses the gauge while open) */
       return;
     }
     var tg = ev.target && ev.target.closest ? ev.target.closest(".pts-toggle") : null;
@@ -1486,21 +1512,30 @@ body{letter-spacing:-.005em}
       }
       return;
     }
-    /* r21.2 ⑥ — photo frame tap = zoom only, never select */
-    var shotTap = ev.target && ev.target.closest ? ev.target.closest(".card-shot") : null;
-    if (shotTap) {
+    /* r20.4: photo zone of the chosen card = pause / resume only (never selects) */
+    if (story.active && storyPhotoZone(ev)) {
       ev.preventDefault(); ev.stopPropagation();
-      var shCard = shotTap.closest(".card");
-      if (shCard) openLightbox(shCard);
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
+      story.ctlHandled = false;
       return;
     }
-    /* r21.2 ⑥ — select button (.tap 'Pick A →' / 'Pick B →') one tap = confirm + next step immediately */
+    /* r21.2b — select button (.tap 'Pick A →' / 'Pick B →'):
+       while the gauge runs = skip to the next step immediately (other card = switch the pick first)
+       before choosing = confirm + start the story gauge (tap photo / pause button to pause) */
     var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap") : null;
-    if (!selBtn || lock) return;
+    if (!selBtn) return;
     var btn = selBtn.closest(".card");
     if (!btn) return;
     var plane = btn.getAttribute("data-plane");
     if (plane !== "one" && plane !== "two") return;
+    if (story.active) {
+      ev.preventDefault(); ev.stopPropagation();
+      storyCommitNow(btn);
+      return;
+    }
+    if (lock) return;
     ev.preventDefault(); ev.stopPropagation();
     lock = true;
     state[cur] = plane;
@@ -1509,17 +1544,20 @@ body{letter-spacing:-.005em}
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    /* r21.2 — immediate next step (no 4.5s story wait) */
-    story.active = false; lock = false;
-    if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
-    var next = -1;
-    for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
-    if (next === -1) { for (var j2 = 0; j2 < 6; j2++) { if (!state[j2]) { next = j2; break; } } }
-    if (next === -1) { showResult({ suspense: !fromResult }); return; }
-    fromResult = false;
-    cur = next;
-    renderStep();
-    show("step");
+    storyStart(function () {
+      if (storyPausedNow()) return; /* r20.2 never move while paused */
+      story.active = false;
+      lock = false;
+      if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
+      var next = -1;
+      for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
+      if (next === -1) { for (var j = 0; j < 6; j++) { if (!state[j]) { next = j; break; } } }
+      if (next === -1) { showResult({ suspense: !fromResult }); return; }
+      fromResult = false;
+      cur = next;
+      renderStep();
+      show("step");
+    }, plane);
   });
 
   $("stepCards").addEventListener("keydown", function (ev) {
@@ -1535,9 +1573,8 @@ body{letter-spacing:-.005em}
     if (zb) {
       ev.preventDefault();
       ev.stopPropagation();
-      storySetPaused(true); /* r19: pause the story while zooming the photo */
       var zc = zb.closest(".card");
-      if (zc) openLightbox(zc);
+      if (zc) openCompare(zc);
       return;
     }
     var tg = ev.target && ev.target.closest ? ev.target.closest(".pts-toggle") : null;
@@ -1590,19 +1627,8 @@ body{letter-spacing:-.005em}
   if ($("resHomeBtn")) {
     $("resHomeBtn").addEventListener("click", function () {
       if (lock) return;
-      fromResult = false;
-      viewingFriend = false;
-      friendCode = null;
-      clearResume();
-      clearSavedState();
-      clearProgress();
-      state = [null, null, null, null, null, null];
-      confidence = [null, null, null, null, null, null];
-      cur = 0;
-      setUrlCode("");
-      newShuffle();
-      updateLocalHistory();
-      show("intro");
+      /* r21.2i — '처음으로' = 최신 통합 홈(/)으로 즉시 이동 (옛 /check/ 인트로로 돌리던 버그 수리) */
+      try { window.location.href = "/"; } catch (e) { }
     });
   }
 
@@ -1979,7 +2005,7 @@ body{letter-spacing:-.005em}
         window.__8tg21Asset = '../assets/';
         sealCol.innerHTML = (window.__8tg21SealHtml
           ? window.__8tg21SealHtml(sSide, 'Pure 6/6 certified')
-          : '<img class="seal-img" src="../assets/seal_pure_' + sSide + '.png" alt="Pure 6/6 certified seal" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">Pure 6/6 certified</span></span>');
+          : '<img class="seal-img" src="../assets/seal_pure_' + sSide + '.png?v=20261230r2120" alt="Pure 6/6 certified seal" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">Pure 6/6 certified</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -3146,7 +3172,7 @@ body{letter-spacing:-.005em}
       jobs.push(loadDrawableImage(sp.src, { probe: true, bust: !!opts.fresh }).then(function (im) { return ["step:" + sp.key, im]; }));
     });
     if (needSeal && !sealOk) {
-      jobs.push(loadDrawableImage("../assets/seal_pure_" + needSeal + ".png", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
+      jobs.push(loadDrawableImage("../assets/seal_pure_" + needSeal + ".png?v=20261230r2120", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
     }
     if (!WM_WHITE) {
       jobs.push(loadDrawableImage("../assets/logo_wordmark_white.png", { probe: true, timeout: 4000 }).then(function (im) { return ["wm", im]; }, function () { return ["wm", null]; }));
@@ -3591,7 +3617,7 @@ body{letter-spacing:-.005em}
        
       var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed"); /* r21.1c — 혼합형도 같은 씰 칸 */
       /* r21.1 (IMG_7226) — 150 → 196(+30.7%) · 사진 존에 수직 중앙 정렬 · 사진과 12px 간격 유지(겹침 0) */
-      var dkSealSize = Math.round(196 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2);
+      var dkSealSize = Math.round(156 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2); /* r21.2c — 196→156 (-20%) · 사진과 12px 간격 유지 */
       var leftW = dkPureSeal ? (dkSealX - M - 14) : (FIGX - M - 24);
       var titleKo = d.kind === "pure-one" ? "Pure One Plane" : (d.kind === "pure-two" ? "Pure Two Plane" : "Mixed");
       var scoreTxt = isMixed ? "(One Plane " + d.o + " · Two Plane " + d.t + ")" : "(6/6)";
@@ -3678,7 +3704,7 @@ body{letter-spacing:-.005em}
             } else {
               c.drawImage(sealImg, dkSealX, dkSealY, dkSealSize, dkSealSize);
             }
-            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: true, sparks: 8, ribbon: sealArt ? sealArt.ribbon : null };
+            window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: false, sparks: 0, ribbon: sealArt ? sealArt.ribbon : null };
           } catch (e) { window.__resultSealInfo = { kind: d.kind, drawn: false, error: String(e) }; }
            
           try {
@@ -6023,10 +6049,74 @@ body{letter-spacing:-.005em}
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0 });
   }
-  function closeLightbox() { var m = $("lightboxModal"); if (m) m.hidden = true; }
-   
+  var storyModalPaused = false;
+  var lbZoomed = false, lbLastCard = null;
+  function closeLightbox() {
+    var m = $("lightboxModal"); if (m) m.hidden = true;
+    lbZoomed = false;
+    if (story.active && storyModalPaused) { storyModalPaused = false; storySetPaused(false); } /* r21.2b — resume the gauge when the modal closes */
+  }
+  /* r21.2b/d — '🔍 Zoom' → the 4 real photos of the step (No.1·No.2 × side·front) in a 2×2 compare · auto-pauses the gauge while open */
+  function openCompare(card) {
+    var s = STEPS[cur], host = $("stepCards");
+    lbLastCard = card || lbLastCard;
+    function srcOf(k, which) {
+      var c = host ? host.querySelector('.card[data-plane="' + k + '"]') : null;
+      var b = c ? c.querySelector(".card-shot") : null;
+      if (b) {
+        var im = b.querySelector(which === "front" ? "img.shot-front" : "img.shot-side") || b.querySelector("img");
+        if (im && im.getAttribute("src")) return im.getAttribute("src");
+      }
+      var o = s ? s[k] : null;
+      return o ? (which === "front" ? (o.altImg || o.img) : o.img) : "";
+    }
+    var grid = $("lightboxCompare"), single = $("lightboxImg");
+    var ia = $("lightboxImgA"), ib = $("lightboxImgB"), ic = $("lightboxImgC"), id = $("lightboxImgD");
+    if (!grid || !ia || !ib) return;
+    ia.src = srcOf("one", "side"); ib.src = srcOf("two", "side");
+    if (ic) ic.src = srcOf("one", "front"); if (id) id.src = srcOf("two", "front");
+    if (single) single.hidden = true;
+    grid.hidden = false;
+    lbZoomed = false;
+    var ttl = $("lightboxTitle");
+    if (ttl && s) ttl.textContent = "Step " + ("0" + s.n).slice(-2) + " " + s.name + " · 4-photo compare";
+    var cap = $("lightboxCap");
+    if (cap && s) cap.textContent = "Top: side · Bottom: front · tap a photo to enlarge · progress pauses while comparing";
+    if (story.active && !storyPausedNow()) { storyModalPaused = true; storySetPaused(true); }
+    /* r21.2e — slim gauge inside the modal: step pips + paused pill + one colour sweep (visual only · never auto-advances) */
+    try {
+      var gs = $("lightboxGaugeStep"), gp = $("lightboxGaugePips"), gg = $("lightboxGauge"), gpa = $("lightboxGaugePause");
+      if (gs && s) gs.textContent = "STEP " + ("0" + s.n).slice(-2) + " / 06 · " + s.name;
+      if (gp) {
+        var ph = "";
+        for (var gi = 0; gi < 6; gi++) {
+          var gcls = "lbg-pip" + ((state[gi] === "one" || state[gi] === "two") ? (" done " + state[gi]) : "") + (gi === cur ? " now" : "");
+          ph += '<i class="' + gcls + '"></i>';
+        }
+        gp.innerHTML = ph;
+      }
+      if (gg) { gg.classList.remove("is-sweep"); void gg.offsetWidth; gg.classList.add("is-sweep"); }
+      if (gpa) gpa.textContent = "⏸ Paused";
+    } catch (e0) {}
+    $("lightboxModal").hidden = false;
+    gaEv("photo_zoom", { step: s ? s.n : 0, kind: "compare4" });
+  }
+  function lbZoomInto(fig) {
+    var im = fig ? fig.querySelector("img") : null; var single = $("lightboxImg"), grid = $("lightboxCompare");
+    if (!im || !single || !im.getAttribute("src")) return;
+    single.src = im.getAttribute("src");
+    single.alt = im.getAttribute("alt") || "";
+    single.hidden = false; if (grid) grid.hidden = true;
+    lbZoomed = true;
+    var ttag = fig.querySelector(".lb2-tag");
+    var ttl = $("lightboxTitle");
+    if (ttl) ttl.textContent = (ttag ? ttag.innerText.replace(/\s+/g, " ").trim() : "") + " · enlarged";
+    var cap = $("lightboxCap");
+    if (cap) cap.textContent = "Tap the photo again for the 4-photo compare · tap outside to close";
+  }
   function openCompareLightbox() {
     var im = $("lightboxImg"); if (!im) return;
+    var gcmp = $("lightboxCompare"); if (gcmp) gcmp.hidden = true; im.hidden = false;
     im.src = "../assets/compare_swing_original.jpg";
     im.alt = "View the One Plane · Two Plane comparison photo larger";
     var cap = $("lightboxCap");
@@ -6540,12 +6630,25 @@ body{letter-spacing:-.005em}
       }, { passive: true });
     })();
     if ($("lightboxClose")) $("lightboxClose").addEventListener("click", closeLightbox);
-    if ($("lightboxModal")) $("lightboxModal").addEventListener("click", function (ev) { if (ev.target === $("lightboxModal") || ev.target === $("lightboxImg")) closeLightbox(); });
+    if ($("lightboxModal")) $("lightboxModal").addEventListener("click", function (ev) {
+      if (ev.target === $("lightboxModal")) { closeLightbox(); return; }
+      if (ev.target === $("lightboxImg")) { if (lbZoomed && lbLastCard) { lbZoomed = false; openCompare(lbLastCard); } else closeLightbox(); }
+    });
+    if ($("lightboxCompare")) $("lightboxCompare").addEventListener("click", function (ev) {
+      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      if (f) { ev.preventDefault(); lbZoomInto(f); }
+    });
+    if ($("lightboxCompare")) $("lightboxCompare").addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      if (f) { ev.preventDefault(); lbZoomInto(f); }
+    });
     document.addEventListener("keydown", function (ev) {
       var sm = $("stageModal");
       if (sm && !sm.hidden && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { ev.preventDefault(); stepStageCmp(ev.key === "ArrowRight" ? 1 : -1); return; }
       if (ev.key !== "Escape") return;
-      ["qrModal", "pwaModal", "stageModal", "lightboxModal"].forEach(function (id) { var m = $(id); if (m && !m.hidden) m.hidden = true; });
+      ["qrModal", "pwaModal", "stageModal"].forEach(function (id) { var m = $(id); if (m && !m.hidden) m.hidden = true; });
+      if ($("lightboxModal") && !$("lightboxModal").hidden) closeLightbox();
     });
      
     if ($("viewCompactBtn")) $("viewCompactBtn").addEventListener("click", function () { setViewMode("compact", { ga: true, scrollToToggle: true }); toast(T("Collapsed to essentials", "Collapsed · Essentials view")); });

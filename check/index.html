@@ -316,7 +316,7 @@
 
       <div class="under">
         <button type="button" class="back-btn" id="backBtn">← 이전 단계</button>
-        <span class="under-hint" data-en="Tap the closer card and it moves to the next step.">더 가까운 쪽을 톡 누르면 바로 다음 단계로 넘어갑니다.</span>
+        <span class="under-hint" data-en="Tap the closer card and it moves to the next step.">가까운 쪽을 누르면 다음 단계로 이동합니다.</span>
       </div>
       <div class="flow-hint" id="flowHint" role="status" aria-live="polite" aria-atomic="true" data-mode="blind" data-done="0" data-one="0" data-two="0" data-remaining="6">
         <span class="fh-k" id="flowHintK">기울기 힌트</span>
@@ -710,10 +710,36 @@
   </div>
 </div>
 
-<div class="lightbox" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+<div class="lightbox" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="1번·2번 4장 사진 크게 비교">
   <div class="lb-in">
-    <button type="button" class="lb-x" id="lightboxClose" data-en="Close ✕">닫기 ✕</button>
-    <img id="lightboxImg" src="" alt="단계 사진 크게 보기" decoding="async">
+    <div class="lb-head">
+      <span class="lb-title" id="lightboxTitle">1번 · 2번 4장 크게 비교</span>
+      <button type="button" class="lb-x" id="lightboxClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="lbg" id="lightboxGauge" aria-hidden="true">
+      <div class="lbg-top"><span class="lbg-step" id="lightboxGaugeStep">STEP 01 / 06</span><span class="lbg-pill" id="lightboxGaugePause">⏸ 일시정지</span></div>
+      <div class="lbg-pips" id="lightboxGaugePips"><i class="lbg-pip now"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i><i class="lbg-pip"></i></div>
+      <div class="lbg-bar"><i class="lbg-fill"></i></div>
+    </div>
+    <img id="lightboxImg" src="" alt="단계 사진 크게 보기" decoding="async" hidden>
+    <div class="lb2" id="lightboxCompare" hidden>
+      <figure class="lb2-f one" data-lb-view="side-one" role="button" tabindex="0">
+        <figcaption class="lb2-tag one"><span class="lb2-n">1번</span> 옆면</figcaption>
+        <img id="lightboxImgA" src="" alt="1번 원플레인 옆면 사진" decoding="async">
+      </figure>
+      <figure class="lb2-f two" data-lb-view="side-two" role="button" tabindex="0">
+        <figcaption class="lb2-tag two"><span class="lb2-n">2번</span> 옆면</figcaption>
+        <img id="lightboxImgB" src="" alt="2번 투플레인 옆면 사진" decoding="async">
+      </figure>
+      <figure class="lb2-f one" data-lb-view="front-one" role="button" tabindex="0">
+        <figcaption class="lb2-tag one"><span class="lb2-n">1번</span> 정면</figcaption>
+        <img id="lightboxImgC" src="" alt="1번 원플레인 정면 사진" decoding="async">
+      </figure>
+      <figure class="lb2-f two" data-lb-view="front-two" role="button" tabindex="0">
+        <figcaption class="lb2-tag two"><span class="lb2-n">2번</span> 정면</figcaption>
+        <img id="lightboxImgD" src="" alt="2번 투플레인 정면 사진" decoding="async">
+      </figure>
+    </div>
     <div class="lb-cap" id="lightboxCap"></div>
   </div>
 </div>
