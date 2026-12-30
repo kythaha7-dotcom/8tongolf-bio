@@ -3672,3 +3672,55 @@ html[lang="en"] #resHero .res-hero-c .seal-ribbon{font-size:8.8px;padding:0 9px;
 #resHero .res-hero-c .seal-ribbon.is-pending::before,#resHero .res-hero-c .seal-ribbon.is-pending::after{display:none}
 @media (min-width:960px){#resHero .res-hero-c .seal-ghost{width:clamp(108px,9.6vw,168px);height:clamp(108px,9.6vw,168px)}}
 html[lang="en"] #resHero .res-hero-c .seal-ribbon.is-pending{font-size:8.6px;padding:0 8px;letter-spacing:0}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.2 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제]
+   ② 헤더 '홈' 초미니 아웃라인 버튼 (다시하기 옆 · EN 'Home') · 로고 클릭 → /
+   ③ 사진 확대 알약: rgba(14,16,19,.72) + 흰 글씨 '🔍 크게 보기' (EN 'Zoom')
+   ④ STEP 01~06 선택 버튼 Y좌표 0px 고정 — 확인 질문 2줄 · 3초 구분 1줄 · 사진 박스 동일
+   ⑤ 하단 안내 잘림 0 — peek 50px 위로 (padding-bottom 보정)
+   ⑥ 볼록 입체 선택 버튼 (.tap) — 상단 하이라이트 + 하단 두께 림 + pressed translateY(1px) scale(.98)
+   ══════════════════════════════════════════════════════════════════ */
+.ribbon .rb-mini-home{display:none;align-items:center;justify-content:center;flex:0 0 auto;min-height:32px;padding:0 10px;margin-left:6px;border:1px solid rgba(254,253,225,.55);border-radius:999px;background:rgba(255,255,255,.03);color:#FEFDE1 !important;font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ribbon .rb-mini-home:active{background:rgba(212,167,44,.25)}
+body.on-step .rb-mini-home,body.on-result .rb-mini-home{display:inline-flex}
+@media (min-width:960px){.ribbon .rb-mini-home{min-height:38px;padding:0 13px;font-size:13px;margin-left:10px}}
+@media (max-width:420px){.ribbon .rb-mini-home{min-height:30px !important;padding:0 8px !important;font-size:10.5px !important;margin-left:4px !important}}
+@media (max-width:374px){.ribbon .rb-mini-home{min-height:28px !important;padding:0 6px !important;font-size:10px !important;margin-left:2px !important}}
+
+/* ③ 사진 확대 고대비 다크 알약 */
+#stepCards .card .zoom-btn{top:8px;right:8px;width:auto;height:26px;min-width:0;padding:0 9px 0 7px;border-radius:999px;background:rgba(14,16,19,.72);border:1px solid rgba(255,255,255,.46);color:#FFFFFF;font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1;gap:4px;white-space:nowrap;box-shadow:0 2px 8px rgba(14,16,19,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:zoom-in}
+#stepCards .card .zoom-btn:active{transform:scale(.95)}
+html[lang="en"] #stepCards .card .zoom-btn{font-size:11px;padding:0 8px 0 6px}
+
+/* ④ STEP 01~06 선택 버튼 Y 0px 고정 — 확인 질문 2줄 · 3초 구분 1줄 · 사진 박스 동일 비율 */
+#screen-step .qbox .qtext{min-height:calc(1.42em * 2)}
+#screen-step .three{min-height:1.45em}
+/* EN 은 문장이 길어 3줄 · 2줄 기준으로 고정 (같은 0px 규칙) */
+html[lang="en"] #screen-step .qbox .qtext{min-height:calc(1.42em * 3)}
+html[lang="en"] #screen-step .three{min-height:66px}
+#stepCards .card .card-shot{aspect-ratio:260 / 420}
+
+/* ⑤ 하단 안내 잘림 0 — 바텀시트 peek 50px 위로 */
+#screen-step .s-rest{padding-bottom:calc(var(--r211-peek) + 16px)}
+
+/* ⑥ 볼록 입체 선택 버튼 — 사진 칸과 뚜렷이 분리 */
+/* r21.2 — 모든 높이에서 선택 버튼은 사진 바로 아래 고정(pts 는 그 아래) → STEP 01~06 Y좌표 0px 고정 */
+#stepCards .card .pts{order:2}
+#stepCards .card .tap{order:1;position:relative;margin:9px 10px 0 !important;min-height:46px !important;padding:10px 6px !important;border-radius:12px !important;border:1px solid #3B434D !important;background:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%) !important;color:#FEFDE1 !important;font-size:14.5px !important;font-weight:900 !important;letter-spacing:-.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.65),0 3px 0 #05070A,0 7px 14px rgba(14,16,19,.30) !important;transform:translateZ(0);transition:transform .07s ease,box-shadow .07s ease}
+#screen-step:not(.blind) #stepCards .card.one .tap,#screen-step:not(.blind) #stepCards .card.two .tap,#screen-step #stepCards .card.one .tap,#screen-step #stepCards .card.two .tap{background:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%) !important;color:#FEFDE1 !important;border:1px solid #3B434D !important}
+#stepCards .card .tap:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.5),0 1px 0 #05070A,0 3px 7px rgba(14,16,19,.26) !important}
+/* 선택됨 축소(.pick) 는 r21.2 에서 표시하지 않는다 */
+#stepCards .card.chosen .pick{display:none !important}
+
+/* 390×670 인앱 — 상단 여백만 살짝 조여 하단 안내가 시트 peek 위에 깔끔히 (잘림 0) */
+@media (max-height:720px){
+  .step-head{margin-top:10px}
+  #screen-step .qbox{margin-top:9px;padding:7px 10px 8px}
+  #screen-step .three{margin-top:4px}
+  #stepCards{margin-top:6px}
+  #stepCards .card-shot{height:186px !important}
+  #stepCards.photo .card-shot{height:160px !important}
+  #stepCards.photo .card .pts-toggle{min-height:36px !important;margin-top:4px !important;padding:3px 8px !important}
+  #screen-step .under{margin-top:5px}
+}

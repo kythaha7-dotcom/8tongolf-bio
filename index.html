@@ -491,6 +491,54 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
 .lang-toast.on{display:flex}
 .lang-toast span{color:#D4A72C;font-weight:900}
 .lang-toast:active{background:#14171B}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.2 (2026-12-30) — [불변 고정값 · scripts/verify_invariants.py 가 강제]
+   ⑦ 홈 3모드 선택 카드 = IMG_7237 패턴 복원 + 슬림 (정본 사진 아래 · 빨간 시작 버튼 위)
+     · 추천·보통 → 정답 숨김 / 어려움 → 사진만 보고 / 쉬움 → 설명 보며 · 기본 ✓ 크림슨
+     · 카드 1줄 요약 설명 + 빨간 시작 버튼 문구 실시간 연동
+   ══════════════════════════════════════════════════════════════════ */
+.hmode-hd{display:flex;align-items:center;justify-content:center;gap:7px;margin:6px 0 0;line-height:1}
+.hmode-hd i{flex:1 1 auto;height:1px;background:#D9D2C2;max-width:54px}
+.hmode-hd b{flex:0 0 auto;display:inline-flex;align-items:center;height:19px;padding:0 10px;border:1.2px solid #8F1216;border-radius:999px;background:#FFFDFB;color:#8F1216;font-size:10px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.hmode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:5px 0 0}
+.hmc{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:6px 7px 7px;border:1.5px solid #DCD6C8;border-radius:12px;background:#FFFFFF;color:#14171A;text-align:left;cursor:pointer;font-family:var(--sans);opacity:.72;-webkit-tap-highlight-color:transparent;transition:border-color .14s ease,box-shadow .14s ease,background .14s ease,opacity .14s ease,transform .1s ease}
+.hmc-top{display:flex;align-items:center;gap:3px;min-height:17px;width:100%}
+.hmc-badge{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;font-size:9px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.hmc-badge.rec{background:#8F1216;color:#FFFFFF}
+.hmc-badge.lv-mid{border:1px solid #8F1216;color:#8F1216;background:#FFFDFB}
+.hmc-badge.lv-hard{background:#8F1216;color:#FFFFFF}
+.hmc-badge.lv-easy{background:#DDF1F7;border:1px solid #66B2C7;color:#15566B}
+.hmc-radio{margin-left:auto;flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:1.5px solid #BDB6A6;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center}
+.hmc-t{display:block;margin-top:3px;font-size:13px;font-weight:900;letter-spacing:-.04em;line-height:1.16;color:#14171A;white-space:nowrap}
+.hmc-s{display:block;font-size:9.5px;font-weight:700;letter-spacing:-.03em;line-height:1.2;color:#5A5E62;white-space:nowrap}
+.hmc[aria-checked="true"]{opacity:1;border-color:#8F1216;border-width:2px;padding:5.5px 6.5px 6.5px;background:#FFF8F6;box-shadow:0 3px 12px rgba(143,18,22,.20)}
+.hmc[aria-checked="true"] .hmc-radio{border-color:#8F1216;background:#8F1216;color:#FFFFFF}
+.hmc[aria-checked="true"] .hmc-radio::before{content:"✓";font-size:10px;font-weight:900;line-height:1}
+.hmc[aria-checked="true"] .hmc-t{color:#8F1216}
+.hmc:active{transform:scale(.985)}
+.hmode-hint{margin:4px 0 0;text-align:center;font-size:10px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#3F4448;white-space:nowrap}
+.home-cta{display:flex;text-decoration:none;margin:7px 0 0;height:46px}
+.home-cta:active{background:var(--ox-deep)}
+.home-cta + .cmeta{margin:3px 0 0;padding:0 10px 0}
+/* 390×670 인앱 — 3카드 + 한 줄 요약 + 빨간 버튼 + 이어보기 바 전부 한 화면 0스크롤 */
+@media (max-height:720px){
+  .cover-h1{font-size:21.5px;line-height:1.16}
+  .cover-deck{margin-top:2px;font-size:11.5px}
+  .check-card{margin-top:4px;margin-left:20px;margin-right:20px}
+  .fig-tabs{height:31px}
+  .fig-tab{font-size:13.5px;padding:0 8px;gap:5px}
+  .fig-tab .ft-key{height:20px;min-width:26px;font-size:11px;padding:0 5px}
+  .fig-tab .mark{width:20px;height:20px}
+  .hmode-hd{margin-top:5px}
+  .hmode-hint{margin-top:3px;font-size:9.5px}
+  .home-cta{height:42px;margin-top:6px;font-size:15.5px}
+  .home-cta + .cmeta{font-size:10px}
+  .resume-check{height:27px;margin-top:4px}
+}
+@media (max-height:640px){
+  .hmode-hint{display:none}
+}
 </style>
 </head>
 <body>
@@ -510,15 +558,8 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
       <h1 class="cover-h1" id="heroTitle">내 스윙, 섞였을까?<span class="l2">원플레인 <em class="vs-mark" aria-label="vs."><svg class="vs-svg" viewBox="427 -303 2315 1860" aria-hidden="true" focusable="false"><g transform="translate(0 1500) skewX(-26) scale(0.86 -1)"><path d="M728 344H742L1096 1448H1428L928 0H542L40 1448H376Z" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/><path d="M658 1216Q583 1216 529.5 1194.5Q476 1173 448.0 1135.0Q420 1097 420 1048Q420 978 483.0 936.0Q546 894 652 870L782 838Q983 793 1099.5 689.5Q1216 586 1216 414Q1216 281 1149.0 183.5Q1082 86 956.0 33.0Q830 -20 656 -20Q480 -20 350.5 34.0Q221 88 149.5 193.5Q78 299 74 452H366Q373 345 450.5 288.5Q528 232 652 232Q730 232 789.0 255.0Q848 278 880.0 319.0Q912 360 912 414Q912 484 851.5 525.0Q791 566 664 598L506 636Q112 733 112 1030Q112 1160 182.5 1259.5Q253 1359 378.0 1413.5Q503 1468 660 1468Q818 1468 939.0 1413.0Q1060 1358 1127.0 1259.5Q1194 1161 1196 1034H908Q899 1120 833.0 1168.0Q767 1216 658 1216Z" transform="translate(1300 0)" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/></g></svg></em> 투플레인</span></h1>
       <p class="cover-deck">둘 다 맞습니다. 차이는 방향뿐.</p>
 
-      <!-- r21.1b — 홈 첫 화면 3모드 알약 1줄 (IMG_7225 A안 원문 · 기본 = 가장 왼쪽 '정답 숨김' 체크 ✓) -->
-      <div class="hmode" id="homeModeRow" role="radiogroup" aria-label="진단 방식 선택">
-        <button type="button" class="hmp" data-mode="blind" role="radio" aria-checked="true"><span class="hmp-t">정답 숨김</span></button>
-        <button type="button" class="hmp" data-mode="photo" role="radio" aria-checked="false"><span class="hmp-t">사진만 보고</span></button>
-        <button type="button" class="hmp" data-mode="study" role="radio" aria-checked="false"><span class="hmp-t">설명 보며</span></button>
-      </div>
-      <p class="hmode-hint" id="homeModeHint">가장 정확 · 추천</p>
-
-      <a class="check-card" id="homeCheckCard" href="https://8tongolf.com/check/?start=1&mode=blind" data-mode="blind" aria-label="내 스윙 타입 6단계 자가진단 시작">
+      <!-- r21.2 — 정본 비교 사진(평평한 프레임) → 3모드 선택 카드(IMG_7237 패턴) → 빨간 시작 버튼 -->
+      <a class="check-card" id="homePhotoCard" href="https://8tongolf.com/check/?start=1&mode=blind" data-mode="blind" aria-label="내 스윙 타입 6단계 자가진단 시작">
         <figure class="hero-fig">
           <div class="fig-tabs">
             <span class="fig-tab one"><span class="ft-key">1번</span><img class="mark" src="assets/mark_oneplane.png" alt="" width="24" height="24"><span class="ft-name"><b>One</b> plane</span></span>
@@ -528,12 +569,35 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
             <img src="assets/compare_swing_original.jpg" alt="원플레인과 투플레인 실제 동작 비교 사진 · 왼쪽 원플레인, 오른쪽 투플레인" width="1377" height="1142" decoding="async">
           </div>
         </figure>
-        <div class="ccta"><span id="homeCtaLabel">정답 숨김으로 바로 시작</span><span class="cgo" aria-hidden="true">→</span></div>
-        <div class="cmeta">가입 없이 8초 · 4쪽 화보형 PDF 저장 포함</div>
       </a>
 
+      <p class="hmode-hd" aria-hidden="true"><i></i><b>진단 방식 선택 · 1가지를 누르세요</b><i></i></p>
+      <div class="hmode" id="homeModeRow" role="radiogroup" aria-label="진단 방식 선택">
+        <button type="button" class="hmc" data-mode="blind" role="radio" aria-checked="true">
+          <span class="hmc-top"><span class="hmc-badge rec">추천</span><span class="hmc-badge lv-mid">보통</span><span class="hmc-radio" aria-hidden="true"></span></span>
+          <span class="hmc-t">정답 숨김</span>
+          <span class="hmc-s">A·B 정체 숨김</span>
+        </button>
+        <button type="button" class="hmc" data-mode="photo" role="radio" aria-checked="false">
+          <span class="hmc-top"><span class="hmc-badge lv-hard">어려움</span><span class="hmc-radio" aria-hidden="true"></span></span>
+          <span class="hmc-t">사진만 보고</span>
+          <span class="hmc-s">사진으로만 비교</span>
+        </button>
+        <button type="button" class="hmc" data-mode="study" role="radio" aria-checked="false">
+          <span class="hmc-top"><span class="hmc-badge lv-easy">쉬움</span><span class="hmc-radio" aria-hidden="true"></span></span>
+          <span class="hmc-t">설명 보며</span>
+          <span class="hmc-s">원플·투플 비교</span>
+        </button>
+      </div>
+      <p class="hmode-hint" id="homeModeHint">정답을 숨긴 A/B 선택 · 6단계 후 정체 공개</p>
+
+      <a class="ccta home-cta" id="homeCheckCard" href="https://8tongolf.com/check/?start=1&mode=blind" data-mode="blind" aria-label="정답 숨김으로 · 6단계 자가진단 시작">
+        <span id="homeCtaLabel">정답 숨김으로 · 6단계 자가진단 시작</span><span class="cgo" aria-hidden="true">→</span>
+      </a>
+      <p class="cmeta">가입 없이 8초 · 4쪽 화보형 PDF 저장 포함</p>
+
       <a class="resume-check" id="resumeCheck" href="/check/" hidden aria-label="최근 결과 이어보기">
-        <span class="rc-t"><strong>최근 결과 이어보기</strong><span class="rc-sep" aria-hidden="true">·</span><span class="rc-v" id="resumeCheckVal"></span></span>
+        <span class="rc-t"><strong id="resumeCheckK">최근 결과 이어보기</strong><span class="rc-sep" aria-hidden="true">·</span><span class="rc-v" id="resumeCheckVal"></span></span>
         <span class="rc-go" aria-hidden="true">→</span>
       </a>
     </section>
@@ -892,24 +956,26 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
   'use strict';
   var row = document.getElementById('homeModeRow');
   var card = document.getElementById('homeCheckCard');
+  var photo = document.getElementById('homePhotoCard');
   var label = document.getElementById('homeCtaLabel');
   var hint = document.getElementById('homeModeHint');
   if (!row || !card) return;
   var M = {
-    blind: { ko: '정답 숨김', cta: '정답 숨김으로 바로 시작', hint: '가장 정확 · 추천' },
-    photo: { ko: '사진만 보고', cta: '사진만 보고 바로 시작', hint: '가장 빠름' },
-    study: { ko: '설명 보며', cta: '설명 보며 바로 시작', hint: '입문' }
+    blind: { ko: '정답 숨김', cta: '정답 숨김으로 · 6단계 자가진단 시작', hint: '정답을 숨긴 A/B 선택 · 6단계 후 정체 공개' },
+    photo: { ko: '사진만 보고', cta: '사진만 보고 · 6단계 자가진단 시작', hint: '사진만 보고 A·B 선택 · 설명은 설명 보기로 펼침 · 6단계 후 공개' },
+    study: { ko: '설명 보며', cta: '설명 보며 · 6단계 자가진단 시작', hint: '1번 원플레인 · 2번 투플레인 설명과 함께 비교' }
   };
   var mode = 'blind';
   try { var sv = localStorage.getItem('8tg_check_mode'); if (sv === 'blind' || sv === 'photo' || sv === 'study') mode = sv; } catch(e) {}
   function apply(m, fromUser){
     mode = (m === 'photo' || m === 'study') ? m : 'blind';
-    var btns = row.querySelectorAll('.hmp');
+    var btns = row.querySelectorAll('.hmc');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-checked', btns[i].getAttribute('data-mode') === mode ? 'true' : 'false');
     var href = 'https://8tongolf.com/check/?start=1&mode=' + mode;
     card.setAttribute('href', href);
     card.setAttribute('data-mode', mode);
-    card.setAttribute('aria-label', M[mode].cta + ' · 6단계 자가진단 시작');
+    card.setAttribute('aria-label', M[mode].cta);
+    if (photo) { photo.setAttribute('href', href); photo.setAttribute('data-mode', mode); }
     if (label) label.textContent = M[mode].cta;
     if (hint) hint.textContent = M[mode].hint;
     if (fromUser) {
@@ -918,7 +984,7 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
     }
   }
   row.addEventListener('click', function(e){
-    var b = e.target && e.target.closest ? e.target.closest('.hmp') : null;
+    var b = e.target && e.target.closest ? e.target.closest('.hmc') : null;
     if (!b) return;
     apply(b.getAttribute('data-mode'), true);
   });
@@ -929,7 +995,7 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
     var idx = order.indexOf(mode) + (e.key === 'ArrowRight' ? 1 : -1);
     idx = (idx + 3) % 3;
     apply(order[idx], true);
-    var nb = row.querySelector('.hmp[data-mode="' + order[idx] + '"]');
+    var nb = row.querySelector('.hmc[data-mode="' + order[idx] + '"]');
     if (nb) nb.focus();
   });
   apply(mode, false);
@@ -940,38 +1006,83 @@ html.instant *,html.instant *::before,html.instant *::after{animation:none !impo
 (function(){
   var el=document.getElementById('resumeCheck'); if(!el) return;
   var val=document.getElementById('resumeCheckVal');
+  var key=document.getElementById('resumeCheckK');
   function read(k){ try{ var raw=localStorage.getItem(k); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
   function labelOf(kind,o,t){
     if(kind==='pure-one') return '순수 원플레인 6/6';
     if(kind==='pure-two') return '순수 투플레인 6/6';
     return '혼합형 · 원플 '+o+' · 투플 '+t;
   }
+  function pad2(n){ return n<10?'0'+n:''+n; }
   var now=Date.now();
-  var href=null, txt=null;
+  var href=null, txt=null, kindTxt=null;
+  /* r21.2 ① — 미완료 진행(STEP 01~06) 데이터가 있으면 'STEP 03부터 이어하기 →' (30분 이어하기 / 30일 진행) */
   var st=read('8tongolf_check_saved_state_v1');
-  if(st && st.v===1 && st.state && st.state.length===6 && typeof st.ts==='number' && (now-st.ts) <= 30*60*1000 && (st.screen==='step'||st.screen==='result')){
-    var filled=0, code='';
-    for(var i=0;i<6;i++){ if(st.state[i]==='one'||st.state[i]==='two'){ filled++; code+= st.state[i]==='one'?'1':'2'; } else code+='2'; }
-    if(filled>0){
-      if(st.screen==='result' && filled===6){
-        var o1=(code.match(/1/g)||[]).length, t1=6-o1;
-        var k1= o1===6?'pure-one':(o1===0?'pure-two':'mixed');
-        txt=labelOf(k1,o1,t1); href='/check/?r='+code;
-      } else if(st.screen==='step'){
-        txt='진단 중 · '+(Math.min(filled,5)+1)+'단계 이어하기'; href='/check/';
+  if(st && st.v===1 && st.state && st.state.length===6 && typeof st.ts==='number' && (now-st.ts) <= 30*60*1000 && st.screen==='step'){
+    var filled=0;
+    for(var i=0;i<6;i++){ if(st.state[i]==='one'||st.state[i]==='two') filled++; }
+    if(filled<6){
+      var nx=0; for(var j=0;j<6;j++){ if(st.state[j]!=='one' && st.state[j]!=='two'){ nx=j; break; } }
+      if(filled>0) nx = (typeof st.cur==='number' && st.cur>=0 && st.cur<=5 && !st.state[st.cur]) ? st.cur : nx;
+      kindTxt='STEP '+pad2(nx+1)+'부터 이어하기'; href='/check/';
+    }
+  }
+  if(!kindTxt){
+    var pg=read('8tg_progress_v1');
+    if(pg && pg.v===1 && pg.state && pg.state.length===6 && typeof pg.ts==='number' && (now-pg.ts) <= 30*24*60*60*1000){
+      var f2=0; for(var m=0;m<6;m++){ if(pg.state[m]==='one'||pg.state[m]==='two') f2++; }
+      if(f2>=1 && f2<=5){
+        var n2=0; for(var k=0;k<6;k++){ if(pg.state[k]!=='one' && pg.state[k]!=='two'){ n2=k; break; } }
+        kindTxt='STEP '+pad2(n2+1)+'부터 이어하기'; href='/check/';
       }
     }
   }
-  if(!txt){
-    var lr=read('8tg_last_result');
-    if(lr && lr.code && /^[12]{6}$/.test(lr.code) && typeof lr.ts==='number' && (now-lr.ts) <= 30*24*60*60*1000){
-      txt=labelOf(lr.kind, lr.o, lr.t); href='/check/?r='+lr.code;
-    }
+  if(kindTxt){
+    if(key) key.textContent=kindTxt;
+    var sep=el.querySelector('.rc-sep'); if(sep) sep.style.display='none';
+    if(val){ val.textContent=''; val.style.display='none'; }
+    el.setAttribute('aria-label', kindTxt+' · 이어서 6단계 자가진단 계속하기');
+    el.setAttribute('href', href);
+    el.hidden=false;
+    return;
+  }
+  var lr=read('8tg_last_result');
+  if(lr && lr.code && /^[12]{6}$/.test(lr.code) && typeof lr.ts==='number' && (now-lr.ts) <= 30*24*60*60*1000){
+    txt=labelOf(lr.kind, lr.o, lr.t); href='/check/?r='+lr.code;
   }
   if(!txt || !href) return;
   if(val) val.textContent=txt;
   el.setAttribute('href', href);
   el.hidden=false;
+})();
+</script>
+
+<script id="home-magnetic-r212">
+(function(){
+  'use strict';
+  try {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return; /* 모바일·터치 완전 비활성 */
+    var SEL = '#homeCheckCard, .sheet .peek-pill, .sheet .bcard-a, .sheet .bcard-d';
+    var MAX = 5; /* 최대 4~6px */
+    function bind(el){
+      if (!el || el.__mg212) return; el.__mg212 = 1;
+      el.addEventListener('pointermove', function(ev){
+        if (ev.pointerType && ev.pointerType !== 'mouse') return;
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+        var tx = Math.max(-1, Math.min(1, dx / (r.width / 2 + 16)));
+        var ty = Math.max(-1, Math.min(1, dy / (r.height / 2 + 16)));
+        el.style.transition = 'transform .12s ease-out';
+        el.style.transform = 'translate(' + (tx * MAX).toFixed(2) + 'px,' + (ty * MAX).toFixed(2) + 'px)';
+      });
+      el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
+      el.addEventListener('pointercancel', function(){ el.style.transform = ''; });
+    }
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) bind(els[i]);
+    window.__mg212 = { max: MAX, sel: SEL };
+  } catch (e) {}
 })();
 </script>
 </body>

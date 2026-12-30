@@ -39,8 +39,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2112">
-<script src="../assets/r211-seal.js?v=20261230r2112"></script>
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2120">
+<script src="../assets/r211-seal.js?v=20261230r2120"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -225,7 +225,7 @@ body{letter-spacing:-.005em}
 <div class="app" id="app">
 
   <header class="mast">
-    <div class="ribbon"><span class="rb1"><a class="rb-home" href="https://8tongolf.com/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button></div>
+    <div class="ribbon"><span class="rb1"><a class="rb-home" href="/" aria-label="Go to 8TONGOLF Home"><img class="rb-wm" src="../assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a></span><button type="button" class="rb-redo" id="redoTopBtn" aria-label="Restart the check"><span aria-hidden="true">↺</span> Restart</button><a class="rb-mini-home" id="rbMiniHome" href="/" aria-label="Home">Home</a></div>
     <div class="mast-sub"><span>SWING ANALYSIS SPECIAL</span><span class="ms-r">SWING FUNDAMENTALS · VOL. 01</span></div>
     <div class="util-bar" id="utilBar">
       <span class="offline-badge on" id="offlineBadge" role="status" aria-live="polite">● Online</span>
@@ -1172,8 +1172,8 @@ body{letter-spacing:-.005em}
         + '<img class="shot-side" src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' side photo" width="260" height="420" loading="lazy" decoding="async">'
         + '<img class="shot-front" src="' + o.altImg + '" alt="' + label + ' · ' + esc(s.name) + ' front photo" width="260" height="420" loading="lazy" decoding="async">'
         + '<span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span>'
-        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span>' + r20Story + '</span>'
-      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' swing photo" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍</span>' + r20Story + '</span>';
+        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍 Zoom</span>' + r20Story + '</span>'
+      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' · ' + esc(s.name) + ' swing photo" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : (plane === "one" ? "1" : "2")) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="View photo larger" title="View photo larger">🔍 Zoom</span>' + r20Story + '</span>';
     var cls = "card " + plane + (neutral ? " blindcard slot-" + slot.toLowerCase() : "");
     var top = neutral
       ? '<span class="card-top"><span class="key">' + slot + '</span> <span class="plane"><b>Type</b></span></span>'
@@ -1186,7 +1186,7 @@ body{letter-spacing:-.005em}
       + (photoMode
         ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">Show notes ▾</span><span class="pts" hidden>' + pts + '</span>'
         : '<span class="pts">' + pts + '</span>')
-      + '<span class="tap">Tap to choose →</span>'
+      + '<span class="tap">' + (neutral ? ('Pick ' + slot + ' →') : (plane === "one" ? 'One plane →' : 'Two plane →')) + '</span>'
       + '<span class="pick">Chosen</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
@@ -1469,7 +1469,6 @@ body{letter-spacing:-.005em}
     if (zb) {
       ev.preventDefault();
       ev.stopPropagation();
-      storySetPaused(true); /* r19: pause the story while zooming the photo */
       var zc = zb.closest(".card");
       if (zc) openLightbox(zc);
       return;
@@ -1487,54 +1486,42 @@ body{letter-spacing:-.005em}
       }
       return;
     }
-    /* r20.4: bottom select button (.tap 'Tap to choose →' / .pick 'Chosen') = NEVER pause.
-       While the story runs: release pause + confirm the choice + go to the next step (or result) immediately */
-    var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap, .pick") : null;
-    if (selBtn && story.active) {
+    /* r21.2 ⑥ — photo frame tap = zoom only, never select */
+    var shotTap = ev.target && ev.target.closest ? ev.target.closest(".card-shot") : null;
+    if (shotTap) {
       ev.preventDefault(); ev.stopPropagation();
-      var sc = selBtn.closest(".card");
-      if (sc) storyCommitNow(sc);
+      var shCard = shotTap.closest(".card");
+      if (shCard) openLightbox(shCard);
       return;
     }
-    /* r20.4: photo area (chosen card .card-shot = photo · progress bar · bottom band · ⏸) click = pause/resume only.
-       A click belonging to the pointerdown/up toggle is ignored (no double toggle); keyboard/programmatic click toggles once. */
-    if (story.active && storyPhotoZone(ev)) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
-      story.ctlHandled = false;
-      return;
-    }
-    var btn = ev.target && ev.target.closest ? ev.target.closest(".card") : null;
-    if (!btn || lock) return;
+    /* r21.2 ⑥ — select button (.tap 'Pick A →' / 'Pick B →') one tap = confirm + next step immediately */
+    var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap") : null;
+    if (!selBtn || lock) return;
+    var btn = selBtn.closest(".card");
+    if (!btn) return;
     var plane = btn.getAttribute("data-plane");
     if (plane !== "one" && plane !== "two") return;
+    ev.preventDefault(); ev.stopPropagation();
     lock = true;
     state[cur] = plane;
     try { saveState(); } catch (e) {}
+    try { saveProgress(); } catch (e) {}
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    /* r19: after the .38s border sweep ring, the story-style progress bar fills for 4.5s, then the next photo (step) appears.
-       Tap the photo = pause/resume · hold = paused while pressed. */
-    storyStart(function () {
-      if (storyPausedNow()) return; /* r20.2 never move to the next step while paused */
-      story.active = false;
-      lock = false;
-      if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
-      var next = -1;
-      for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
-      if (next === -1) { for (var j = 0; j < 6; j++) { if (!state[j]) { next = j; break; } } }
-      if (next === -1) { showResult({ suspense: !fromResult }); return; }
-      fromResult = false;
-      cur = next;
-      renderStep();
-      show("step");
-    }, plane);
+    /* r21.2 — immediate next step (no 4.5s story wait) */
+    story.active = false; lock = false;
+    if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
+    var next = -1;
+    for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
+    if (next === -1) { for (var j2 = 0; j2 < 6; j2++) { if (!state[j2]) { next = j2; break; } } }
+    if (next === -1) { showResult({ suspense: !fromResult }); return; }
+    fromResult = false;
+    cur = next;
+    renderStep();
+    show("step");
   });
 
-   
   $("stepCards").addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
     var kpb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
@@ -6698,7 +6685,7 @@ body{letter-spacing:-.005em}
       if (scr === "intro") { clearSavedState(); return; }
       var filled = 0;
       for (var i = 0; i < 6; i++) { if (state[i] === "one" || state[i] === "two") filled++; }
-      if (scr === "step" && filled === 0) { clearSavedState(); return; }
+      /* r21.2 ① — 선택 전 STEP 01 도 현재 단계·모드 자동 저장 (인스타 인앱 튕김 방어) */
       if (scr === "result" && filled < 6) return;
       var payload = {
         v: 1, screen: scr,
@@ -6732,7 +6719,7 @@ body{letter-spacing:-.005em}
         else return null;
       }
       if (o.screen === "result" && filled < 6) return null;
-      if (o.screen === "step" && filled === 0) return null;
+      /* r21.2 ① — STEP 01(선택 0개) 저장도 복원 허용 */
       if (o.screen === "step" && filled === 6) o.screen = "result";
       return o;
     } catch (e) { return null; }
@@ -6900,8 +6887,8 @@ body{letter-spacing:-.005em}
     if (!o || !scrIntro || scrIntro.hidden) { bar.hidden = true; return; }
     var nx = progressNext(o) + 1;
     var tx = $("progressResumeText");
-    if (tx) tx.textContent = "Resume from " + nx + "/6";
-    bar.setAttribute("aria-label", "Resume from step " + nx + " of 6");
+    if (tx) tx.textContent = "Resume from STEP " + pad2(nx);
+    bar.setAttribute("aria-label", "Resume from STEP " + pad2(nx) + " of 6");
     bar.hidden = false;
     var rb = $("resumeBanner"); if (rb) rb.hidden = true;
   }
@@ -8531,6 +8518,34 @@ body{letter-spacing:-.005em}
     </div>
   </div>
 </section>
-<script src="../assets/r211-sheet.js?v=20261230r2112"></script>
+<script src="../assets/r211-sheet.js?v=20261230r2120"></script>
+<script id="en-magnetic-r212">
+/* r21.2 ⑧ — PC 전용 마그네틱 버튼 (@media (hover:hover) and (pointer:fine)) — 메인 빨간 CTA + 시트 내 주요 상담 버튼 */
+(function(){
+  try {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return; /* 모바일·터치 완전 비활성 */
+    var SEL = '#startBtn, .r211-pill, .r211-bc-a, .r211-bc-d, #r9ChatBtn';
+    var MAX = 5; /* 최대 4~6px */
+    function bind(el){
+      if (!el || el.__mg212) return; el.__mg212 = 1;
+      el.addEventListener('pointermove', function(ev){
+        if (ev.pointerType && ev.pointerType !== 'mouse') return;
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+        var tx = Math.max(-1, Math.min(1, dx / (r.width / 2 + 16)));
+        var ty = Math.max(-1, Math.min(1, dy / (r.height / 2 + 16)));
+        el.style.transition = 'transform .12s ease-out';
+        el.style.transform = 'translate(' + (tx * MAX).toFixed(2) + 'px,' + (ty * MAX).toFixed(2) + 'px)';
+      });
+      el.addEventListener('pointerleave', function(){ el.style.transform = ''; });
+      el.addEventListener('pointercancel', function(){ el.style.transform = ''; });
+    }
+    function bindAll(){ var els = document.querySelectorAll(SEL); for (var i = 0; i < els.length; i++) bind(els[i]); }
+    bindAll();
+    window.__mg212 = { max: MAX, sel: SEL, bindAll: bindAll };
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

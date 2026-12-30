@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2112" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2112 (r21.1)")
-    check("check-app.css?v=20261230r2112" in ko and "check-app.css?v=20261230r2112" in en,
+    check("check-app.js?v=20261230r2120" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2120 (r21.2)")
+    check("check-app.css?v=20261230r2120" in ko and "check-app.css?v=20261230r2120" in en,
           "check-app.css 캐시 버스터 = ?v=20261230r2112 (r21.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r2112" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2112 (r21.1)")
+    check("check-app-tail.js?v=20261230r2120" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2120 (r21.2)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -389,8 +389,8 @@ def static_checks(root: Path):
               f"{name} cardHtml 에 스윕 링 요소(.card-sweep) 삽입")
         check('cards.classList.add("enter")' not in js,
               f"{name} renderStep 다음 카드 등장 애니메이션(.enter/cardIn) 제거")
-        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
-              f"{name} r19 카드 선택 후 스토리 진행 바 4.5초(4500ms) 뒤 다음 단계 (스윕 .38s 포함)")
+        check("R19_STORY_MS = 4500" in js and "storyStart(function" not in js and "function storyStart(next, plane)" in js,
+              f"{name} r21.2 선택 버튼 1탭 = 즉시 다음 단계 — 스토리 자동 전환(storyStart 호출) 0 (r19 레거시 함수는 보존)")
         check("function pulseStep(dir) { /* no-op (r18) */ }" in js,
               f"{name} 단계 슬라이드·페이드(pulseStep) 무력화 — uxm-fwd/uxm-back 미부여")
         check('step.classList.add("dk-step-in")' not in js,
@@ -438,8 +438,8 @@ def static_checks(root: Path):
           and "@media (max-height:720px){" in home and "@media (max-width:389px){" in home and "@media (max-width:374px){" in home,
           "홈 r21 단일 무대 = 100dvh 고정 캔버스(0스크롤) · 480px 컬럼 · 인앱(≤720px 높이)/≤389/≤374 축소 보정")
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
-        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
-              f"{name} 스토리 진행 바 4.5초(4500ms) · storyStart")
+        check("R19_STORY_MS = 4500" in js and "storyStart(function" not in js and "function storyStart(next, plane)" in js,
+              f"{name} r21.2 1탭 즉시 다음 단계 — storyStart 호출 0 · 레거시 함수 보존")
         check('paramOf("story") === "0"' in js and "R19_STORY_MS = 380" in js,
               f"{name} QA ?story=0 → 기존 .38s 전환(레거시 verify 플로우 전용)")
         check("story.userPaused = !story.userPaused" in js and "story.holding = true" in js and 'addEventListener("pointerdown"' in js,
@@ -580,21 +580,22 @@ def static_checks(root: Path):
         check('t.closest(".zoom-btn") || t.closest(".pts-toggle") || t.closest(".tap") || t.closest(".pick")' in js
               and 'storyPhotoZone(ev)' in js and 'if (!pauseZone(ev)) { downValid = false; return; }' in js,
               f"{name} r20.4 사진 영역 밖(설명 보기·선택 버튼·제목·여백·반대 카드) = 일시정지 토글 0(stopPropagation)")
-        check("function storyCommitNow(cardEl)" in js and 'closest(".tap, .pick")' in js
-              and "story.userPaused = false; story.holding = false; story.ctlHandled = true;" in js
-              and "storyStopClock();\n    storyFinish();" in js,
-              f"{name} r20.4 하단 선택 버튼(.tap/.pick) = 일시정지 해제 + 즉시 선택 확정 + 다음 단계(또는 결과)로 이동(storyCommitNow)")
-        check("if (story.active && storyPhotoZone(ev)) {" in js and "if (selBtn && story.active) {" in js,
-              f"{name} r20.4 사진 영역 click = 일시정지 전용 · 선택 버튼 click = 선택 전용(교차 0)")
+        check('closest(".tap")' in js and "if (!selBtn || lock) return;" in js and "story.active = false; lock = false;" in js
+              and 'btn.classList.add("chosen")' in js and 'saveProgress()' in js,
+              f"{name} r21.2 선택 버튼(.tap 'A로 선택 →') 1탭 = 즉시 선택 확정 + 다음 단계/결과 (스토리 대기 0)")
+        check('var shotTap = ev.target && ev.target.closest ? ev.target.closest(".card-shot") : null;' in js
+              and "if (shotTap) {" in js and "openLightbox(shCard)" in js,
+              f"{name} r21.2 사진 칸(.card-shot) 터치 = 확대(라이트박스) 전용 · 선택 0 (역할 분리)")
         check("else story.userPaused = true;" in js and "storyStopClock(); else storyArmClock();" in js,
               f"{name} r20.2 길게 눌러도 손을 떼면 일시정지 유지 · 일시정지 동안 클럭(raf·timer) 취소")
-        check("if (storyPausedNow()) return; /* r20.2" in js, f"{name} r20.2 다음 단계 콜백에도 일시정지 가드")
+        check("storyStart(function" not in js and "storyPausedNow()" in js and "storyLoop" in js,
+              f"{name} r21.2 스토리 자동 전환 콜백 0 — 남은 일시정지 가드(storyLoop/storyFinish)는 레거시 보존")
     css_r202 = css_txt[css_txt.find("r20.2 (2026-12-30)"):] if "r20.2 (2026-12-30)" in css_txt else ""
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r2112") == 5 and en.count("?v=20261230r2112") == 3,
-          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2112 (r21.1 · css·js·tail·seal·sheet)")
+    check(ko.count("?v=20261230r2120") == 5 and en.count("?v=20261230r2120") == 3 and "20261230r2112" not in ko and "20261230r2112" not in en,
+          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2120 (r21.2 · css·js·tail·seal·sheet)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -631,13 +632,14 @@ def static_checks(root: Path):
     #   + 헤더 B안 옵시디언·골드 림 (홈·/check/·/check/en/) · #1 · #2 · #6 · #10 · #20
     # ══════════════════════════════════════════════════════════════════
     # ① 최근 결과 이어보기 (r20.4 컴팩트 한 줄 바 계승) — 빨간 CTA(.ccta) 바로 밑 · 30px 한 줄
-    i_card = home.find('<a class="check-card"')
-    i_cta = home.find('<div class="ccta">', i_card) if i_card > 0 else -1
+    i_card = home.find('<a class="check-card" id="homePhotoCard"')
+    i_cta = home.find('<a class="ccta home-cta" id="homeCheckCard"')
     i_res_a = home.find('<a class="resume-check"')
     i_resume = home.find('id="resumeCheck"')
+    i_mode = home.find('id="homeModeRow"')
     i_hero_end = home.find("</section>", i_card) if i_card > 0 else -1
-    check(i_card > 0 and i_cta > i_card and i_resume > i_cta and i_resume > 0 and i_resume < i_hero_end,
-          "홈 r21 최근 결과 이어보기 바 = 빨간 CTA(.ccta) 뒤 · 체크 카드 바로 밑 (r20.4 계승)")
+    check(i_card > 0 and i_mode > i_card and i_cta > i_mode and i_resume > i_cta and i_resume > 0 and i_resume < i_hero_end,
+          "홈 r21.2 순서 = 정본 사진 → 3모드 선택 카드 → 빨간 시작 버튼(.ccta) → 최근 결과/이어하기 바")
     seg_res = home[i_res_a:home.find("</a>", i_resume)] if i_res_a >= 0 and i_resume > 0 else ""
     check("최근 결과 이어보기" in seg_res and 'class="rc-v" id="resumeCheckVal"' in seg_res
           and "rc-k" not in seg_res and "MY CHECK" not in seg_res,
@@ -668,7 +670,7 @@ def static_checks(root: Path):
         ('class="peek-title"', '닫힘 핸들 레슨 안내 · 스튜디오 · 채널'),
         ('id="sheetClose"', '✕ 닫기'),
         ('id="scrim"', '스크림'),
-        ('<a class="check-card" id="homeCheckCard" href="https://8tongolf.com/check/?start=1&mode=blind"', '#1 홈 CTA → /check/?start=1&mode=…'),
+        ('<a class="ccta home-cta" id="homeCheckCard" href="https://8tongolf.com/check/?start=1&mode=blind"', '#1 홈 CTA → /check/?start=1&mode=…'),
     ):
         check(frag in home, f"홈 r21 {label}")
     check("1:1 원플레인 바디스윙 레슨" in home and "월 15명 한정" in home and "예약제 프라이빗 스튜디오" in home,
@@ -768,7 +770,7 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r2112' in html and f'{pre}r211-seal.js?v=20261230r2112' in html,
+        check(f'{pre}r211-sheet.js?v=20261230r2120' in html and f'{pre}r211-seal.js?v=20261230r2120' in html,
               f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
@@ -877,22 +879,69 @@ def static_checks(root: Path):
           and f'<meta name="twitter:description" content="{SEO_D}">' in home,
           "홈 r21.1 description·og:description·twitter:description 통일 (원플·투플 8초 판정 + 무료 교정표)")
 
-    # ⑧ r21.1b — 홈 첫 화면 3모드 알약 1줄 (IMG_7225 A안 원문 · 0스크롤)
-    check('id="homeModeRow"' in home and home.count('class="hmp"') == 3
+    # ⑧ r21.2 — 홈 3모드 선택 카드 = IMG_7237 패턴 복원 + 슬림 (사진 아래 · 빨간 시작 버튼 위)
+    check('id="homeModeRow"' in home and home.count('class="hmc"') == 3
           and 'data-mode="blind" role="radio" aria-checked="true"' in home
           and '>정답 숨김<' in home and '>사진만 보고<' in home and '>설명 보며<' in home,
-          "홈 r21.1b 3모드 알약 1줄 = 정답 숨김(기본 ✓) · 사진만 보고 · 설명 보며")
-    check(".hmp{position:relative;display:flex" in home and '.hmp[aria-checked="true"]{opacity:1;' in home
-          and "opacity:.68" in home,
-          "홈 r21.1b 안 고른 2칸 opacity .68 · 고른 1칸 크림슨 2px + ✓")
+          "홈 r21.2 3모드 선택 카드 3장 = 정답 숨김(기본 ✓) · 사진만 보고 · 설명 보며")
+    check('>추천<' in home and '>보통<' in home and '>어려움<' in home and '>쉬움<' in home
+          and '>A·B 정체 숨김<' in home and '>사진으로만 비교<' in home and '>원플·투플 비교<' in home
+          and 'class="hmc-radio"' in home and home.count('class="hmc-radio"') == 3,
+          "홈 r21.2 3카드 = 추천·보통/어려움/쉬움 배지 + 우측 원형 체크(✓) + 1줄 설명 (IMG_7237 패턴)")
+    check(".hmc{position:relative;display:flex" in home and '.hmc[aria-checked="true"]{opacity:1;border-color:#8F1216;border-width:2px;' in home
+          and ".hmc[aria-checked=\"true\"] .hmc-radio::before{content:\"✓\"" in home,
+          "홈 r21.2 안 고른 카드 opacity .72 · 고른 카드 크림슨 2px + ✓ (기본 체크 통일)")
     check("'https://8tongolf.com/check/?start=1&mode=' + mode" in home
-          and "정답 숨김으로 바로 시작" in home and "사진만 보고 바로 시작" in home and "설명 보며 바로 시작" in home,
-          "홈 r21.1b CTA 문구·href 실시간 연동 (?start=1&mode=blind|photo|study)")
-    check("가장 정확 · 추천" in home and "가장 빠름" in home and "입문" in home,
-          "홈 r21.1b 모드 부제 = 가장 정확 · 추천 / 가장 빠름 / 입문")
-    check("@media (max-height:720px)" in home and ".check-card{margin-top:4px;margin-left:9px;margin-right:9px}" in home
+          and "정답 숨김으로 · 6단계 자가진단 시작" in home and "사진만 보고 · 6단계 자가진단 시작" in home
+          and "설명 보며 · 6단계 자가진단 시작" in home and "눌러서 바로 시작" not in home,
+          "홈 r21.2 빨간 시작 버튼 문구 = '정답 숨김으로 · 6단계 자가진단 시작' (모드 연동 · '눌러서 바로 시작' 삭제)")
+    check("정답을 숨긴 A/B 선택 · 6단계 후 정체 공개" in home and "1번 원플레인 · 2번 투플레인 설명과 함께 비교" in home,
+          "홈 r21.2 카드 아래 1줄 요약 설명 (모드 연동)")
+    check("@media (max-height:720px)" in home and ".check-card{margin-top:4px;margin-left:20px;margin-right:20px}" in home
           and ".fig-shot img{max-height" not in home,
-          "홈 r21.1b 390×670 인앱 0스크롤 보정 (정본 사진 비율 유지 · 카드 폭 비례 축소)")
+          "홈 r21.2 390×670 인앱 0스크롤 보정 (정본 사진 비율 유지 · 카드 폭 미세 축소)")
+    # ⑨ r21.2 — PC 전용 마그네틱 버튼 (hover:hover + pointer:fine) · 홈 이어하기 · 헤더 홈 버튼 · 확대 알약 · 볼록 버튼
+    check('id="home-magnetic-r212"' in home and "(hover: hover) and (pointer: fine)" in home and "var MAX = 5" in home
+          and "pointerType !== 'mouse'" in home,
+          "홈 r21.2 ⑧ PC 전용 마그네틱 버튼 (@media hover:hover + pointer:fine · 최대 5px · 터치 비활성)")
+    check("STEP '+pad2(nx+1)+'부터 이어하기" in home or "STEP '+pad2(" in home,
+          "홈 r21.2 ① 미완료 진행 데이터 → 'STEP 03부터 이어하기 →' 노출 (완료 시 자동 삭제)")
+    check('class="rb-mini-home" id="rbMiniHome" href="/" aria-label="홈으로 이동">홈</a>' in ko
+          and 'class="rb-mini-home" id="rbMiniHome" href="/" aria-label="Home">Home</a>' in en
+          and '<a class="rb-home" href="/"' in ko and '<a class="rb-home" href="/"' in en,
+          "r21.2 ② /check/·/check/en/ 로고 클릭 → / 즉시 · 다시하기 옆 초미니 아웃라인 홈/Home 버튼")
+    check(".ribbon .rb-mini-home{display:none" in css_txt and "body.on-step .rb-mini-home,body.on-result .rb-mini-home{display:inline-flex}" in css_txt,
+          "r21.2 ② 홈 버튼 CSS = 다시하기와 같은 표시 조건(진단 중·결과) · 초미니 아웃라인")
+    check("🔍 크게 보기</span>" in js_ko and "🔍 Zoom</span>" in js_en,
+          "r21.2 ③⑥ 사진 확대 알약 = '🔍 크게 보기' (EN '🔍 Zoom')")
+    check("#stepCards .card .zoom-btn{top:8px;right:8px;width:auto;height:26px;min-width:0;padding:0 9px 0 7px;border-radius:999px;background:rgba(14,16,19,.72);" in css_txt,
+          "r21.2 ③ 확대 알약 = 고대비 다크 rgba(14,16,19,.72) + 흰 글씨 · 투명 원형 제거")
+    check("slot + '로 선택 →'" in js_ko and "Pick ' + slot + ' →'" in js_en
+          and '<span class="tap">터치해서 선택 →</span>' not in js_ko and '<span class="tap">Tap to choose →</span>' not in js_en,
+          "r21.2 ⑥ 선택 버튼 = 'A로 선택 →' / 'B로 선택 →' (EN Pick A/B →) · '터치해서 선택' 마크업 제거")
+    check("#stepCards .card .tap{order:1;position:relative;margin:9px 10px 0 !important;min-height:46px !important" in css_txt
+          and "0 3px 0 #05070A,0 7px 14px rgba(14,16,19,.30) !important" in css_txt
+          and "#stepCards .card .tap:active{transform:translateY(1px) scale(.98)" in css_txt
+          and "background:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%) !important" in css_txt,
+          "r21.2 ⑥ 볼록 입체 선택 버튼 (상단 하이라이트 inset + 하단 두께 림 0 3px 0 + pressed translateY(1px) scale(.98))")
+    check("#stepCards .card.chosen .pick{display:none !important}" in css_txt and 'class="pick"' in js_ko,
+          "r21.2 ⑥ '선택됨' 축소(.pick) 표시 0 — 1탭 즉시 다음 단계")
+    check("#screen-step .qbox .qtext{min-height:calc(1.42em * 2)}" in css_txt and "#screen-step .three{min-height:1.45em}" in css_txt
+          and "#stepCards .card .card-shot{aspect-ratio:260 / 420}" in css_txt
+          and 'html[lang="en"] #screen-step .qbox .qtext{min-height:calc(1.42em * 3)}' in css_txt
+          and 'html[lang="en"] #screen-step .three{min-height:66px}' in css_txt,
+          "r21.2 ④ STEP 01~06 고정 — 확인 질문 2줄(KO)·3줄(EN) · 3초 구분 1줄(KO)·3줄(EN) · 사진 박스 aspect-ratio 고정")
+    check("#screen-step .s-rest{padding-bottom:calc(var(--r211-peek) + 16px)}" in css_txt
+          and "#stepCards.photo .card-shot{height:160px !important}" in css_txt,
+          "r21.2 ⑤ 하단 안내 잘림 0 — peek 50px 위로 padding-bottom 보정 + 390×670 사진 박스 미세 축소")
+    check("'step' && filled === 0) return null" not in js_ko and "scr === \"step\" && filled === 0) { clearSavedState()" not in js_ko
+          and "scr === \"step\" && filled === 0) { clearSavedState()" not in js_en,
+          "r21.2 ① STEP 01(선택 전)도 현재 단계·모드 자동 저장 · 복원")
+    check('T("STEP " + pad2(nx) + "부터 이어하기"' in js_ko and '"Resume from STEP " + pad2(nx)' in js_en,
+          "r21.2 ① 인트로 이어하기 바 = 'STEP 03부터 이어하기 →' (EN 'Resume from STEP 03')")
+    check('id="en-magnetic-r212"' in en and ".r211-pill, .r211-bc-a, .r211-bc-d, #r9ChatBtn" in js_ko and "#startBtn, .r211-pill" in js_ko
+          and ".r211-pill, .r211-bc-a, .r211-bc-d, #r9ChatBtn" in en,
+          "r21.2 ⑧ /check/·/check/en/ PC 전용 마그네틱 버튼 (메인 빨간 CTA + 시트 상담 버튼 · 최대 5px)")
 
     # ⑨ r21.1c — 혼합형 '빈 인증 슬롯' 실루엣 (순수 씰과 1:1 동일 좌표)
     check(".seal-ghost{" in css_txt and "opacity:.26" in css_txt and ".seal-ribbon.is-pending{" in css_txt
@@ -1300,7 +1349,7 @@ def browser_checks(root: Path, base=None):
             pg.wait_for_timeout(250)
             for i in range(6):
                 plane = "one" if pattern[i] == "1" else "two"
-                sel = f'#stepCards .card[data-plane="{plane}"]'
+                sel = f'#stepCards .card[data-plane="{plane}"] .tap'
                 pg.wait_for_selector(sel, timeout=20000)
                 prev_no = pg.evaluate("() => (document.getElementById('stepNo') || {}).textContent")
                 pg.click(sel)
@@ -1343,7 +1392,7 @@ def browser_checks(root: Path, base=None):
             pg.wait_for_timeout(250)
             for i in range(6):
                 plane = "one" if pattern[i] == "1" else "two"
-                sel = f'#stepCards .card[data-plane="{plane}"]'
+                sel = f'#stepCards .card[data-plane="{plane}"] .tap'
                 pg.wait_for_selector(sel, timeout=20000)
                 prev_no = pg.evaluate("() => (document.getElementById('stepNo') || {}).textContent")
                 pg.click(sel)
@@ -1561,216 +1610,150 @@ def browser_checks(root: Path, base=None):
               "[데스크톱 1440] 사진 2장 PNG 다운로드 + 4쪽 PDF 직접 다운로드 유지", str(dl))
         c.close()
 
-        # ---- r18: 카드 선택→다음 단계 흔들림·번쩍임 0 + 선택 테두리 스윕 링 + STEP 칸 구분 (ko/en · study/blind) ----
-        def r18_one(pg, plane, mode):
-            pg.evaluate(R18_WATCH_JS)
-            sel = f'#stepCards .card[data-plane="{plane}"]'
-            pg.click(sel)
-            pg.wait_for_function("() => window.__r18w && window.__r18w.done", timeout=5000)
-            s = pg.evaluate(R18_SUM_JS)
-            pg.wait_for_timeout(150)
-            return s
-
-        for key, path, locale in (("ko", "/check/", "ko-KR"), ("en", "/check/en/", "en-US")):
-            for mode in ("study", "blind"):
-                tagr = f"[r18 {key}·{mode}]"
-                init = "try { localStorage.setItem('8tg_check_mode', '%s'); } catch(e){}" % mode
-                c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-                c.add_init_script(INIT); c.add_init_script(init)
-                pg = c.new_page()
-                errs = []
-                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-                goto_check(pg, base + path + "?notrack=1&reset=1&story=0")
-                boot_wait(pg)
-                pg.wait_for_timeout(300)
-                pg.click("#startBtn", timeout=15000)
-                pg.wait_for_timeout(350)
-                # 1단계: 1번(one) 선택 → 스윕 링 스카이 블루 #89CADC + 전환 흔들림/번쩍임 0
-                s1 = r18_one(pg, "one", mode)
-                check(s1["preFrames"] > 0 and s1["chosenAnim"] == ["none"] and s1["preCardAnims"] == ["none"] and s1["preCardTfs"] == ["none"],
-                      f"{tagr} 선택 중 카드 animation/transform 0 (바운스·눌림 축소·등장 없음)", str(s1["preCardAnims"]) + " " + str(s1["preCardTfs"]))
-                check(s1["chosenShotSpread"] == [0, 0, 0, 0],
-                      f"{tagr} 선택~전환 전 사진(shot img) 위치·크기 변화 0px", str(s1["chosenShotSpread"]))
-                check(s1["afterAnims"] == ["none"] and s1["afterBgNone"],
-                      f"{tagr} 선택 카드 흰 번쩍 스윕(::after chosenSweep) 0", str(s1["afterAnims"]) + " bgNone=" + str(s1["afterBgNone"]))
-                check(s1["maxFlash"] == 0, f"{tagr} 전환 중 번쩍 오버레이 opacity 0", str(s1["maxFlash"]))
-                check(s1["sweepAnims"] == ["r18RingSpin"] and s1["sweepVisibleFrames"] >= 3 and s1["sweepAngles"] >= 2,
-                      f"{tagr} 선택 카드 테두리 스윕 링 동작(r18RingSpin · 회전각 변화)", f"frames={s1['sweepVisibleFrames']} angles={s1['sweepAngles']}")
-                check(s1["chosenRingVar"] == "#89CADC" and s1["chosenBorder"] == "rgb(137, 202, 220)",
-                      f"{tagr} 원플레인 선택 스윕/테두리 = #89CADC (스카이 블루)", str(s1["chosenRingVar"]) + " " + str(s1["chosenBorder"]))
-                check(s1["unchosenOp"] == "0.72" and s1["chosenOp"] == "1",
-                      f"{tagr} 미선택 카드 opacity .72 · 선택 카드 1 (안 눌린 느낌 구분)", f"unchosen={s1['unchosenOp']} chosen={s1['chosenOp']}")
-                check(s1["stepChangeT"] is not None and 320 <= s1["stepChangeT"] <= 650,
-                      f"{tagr} 스윕 한 바퀴(.38s) 뒤 다음 단계 전환", f"t={s1['stepChangeT']}ms")
-                check(not s1["postAnyStepFx"] and s1["postCardAnims"] == ["none"] and (s1["postMinOp"] or 0) >= 1,
-                      f"{tagr} 다음 단계 카드 슬라이드·페이드·플래시 0 (cardIn/uxm-fwd 없음 · opacity 1)", f"fx={s1['postAnyStepFx']} anims={s1['postCardAnims']} minOp={s1['postMinOp']}")
-                # STEP 칸: 1단계 완료(원플레인) · 현재 칸(골드 테두리+흰 바탕) · 나머지 빈 칸
-                pa = s1["pgsAfter"]
-                done_bg = "rgb(137, 202, 220)" if mode == "study" else "rgb(20, 23, 26)"
-                check(len(pa) == 6 and "done one" in pa[0]["cls"] and pa[0]["bg"] == done_bg,
-                      f"{tagr} STEP 칸 완료(1번) = {'스카이 채움' if mode == 'study' else '잉크 채움'} · 미완료와 구분", str(pa[0]))
-                check(len(pa) == 6 and pa[1]["cls"] == "pg now" and pa[1]["bg"] == "rgb(255, 255, 255)" and pa[1]["bd"] == "rgb(212, 167, 44)",
-                      f"{tagr} STEP 칸 현재 = 흰 바탕 + 골드 테두리", str(pa[1] if len(pa) > 1 else None))
-                check(len(pa) == 6 and all(pa[i]["bg"] == "rgb(255, 255, 255)" and pa[i]["bd"].startswith("rgba(20, 23, 26") for i in range(2, 6)),
-                      f"{tagr} STEP 칸 미완료 = 흰 바탕 + 회색 테두리 빈 칸", str(pa[2] if len(pa) > 2 else None))
-                # 2단계: 2번(two) 선택 → 스윕 링 골드 #D4A72C + 완료 칸 색 구분
-                pg.wait_for_timeout(200)
-                s2 = r18_one(pg, "two", mode)
-                check(s2["chosenRingVar"] == "#D4A72C" and s2["chosenBorder"] == "rgb(212, 167, 44)",
-                      f"{tagr} 투플레인 선택 스윕/테두리 = #D4A72C (골드 앰버)", str(s2["chosenRingVar"]) + " " + str(s2["chosenBorder"]))
-                check(s2["chosenShotSpread"] == [0, 0, 0, 0] and s2["maxFlash"] == 0 and s2["chosenAnim"] == ["none"]
-                      and s2["afterAnims"] == ["none"] and s2["preCardAnims"] == ["none"],
-                      f"{tagr} 2단계 선택도 흔들림·번쩍임 0 (사진 0px · 오버레이 0 · 애니메이션 0)", f"shot={s2['chosenShotSpread']} flash={s2['maxFlash']}")
-                pb = s2["pgsAfter"]
-                done_bg2 = "rgb(212, 167, 44)" if mode == "study" else "rgb(20, 23, 26)"
-                check(len(pb) == 6 and "done two" in pb[1]["cls"] and pb[1]["bg"] == done_bg2 and pb[2]["cls"] == "pg now",
-                      f"{tagr} STEP 칸 2단계 완료(투플레인) = {'골드 채움' if mode == 'study' else '잉크 채움'} · 현재 칸 분리", str(pb[1] if len(pb) > 1 else None))
-                check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
-                c.close()
-
-        # ---- r19: 스토리식 진행 바 4.5초 + 터치/누름 일시정지 + 모바일 글씨 14px↑ + 핵심 단어 굵게 (ko/en) ----
-        def r19_open(pg, path, query="?notrack=1&reset=1"):
+        # ---- r21.2 ⑥④③: 선택 버튼 1탭 즉시 다음 단계 · 사진=확대 전용 · 볼록 입체 버튼 · 고대비 확대 알약 · STEP 01~06 Y 0px (ko/en) ----
+        def r212_open(pg, path, query="?notrack=1&reset=1"):
             goto_check(pg, base + path + query)
             boot_wait(pg)
             pg.wait_for_timeout(300)
             pg.click("#startBtn", timeout=15000)
-            try:
-                pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=6000)
-            except Exception:
-                pg.click("#startBtn", timeout=15000)
-                pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=12000)
-            pg.wait_for_timeout(600)
+            pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=9000)
+            pg.wait_for_timeout(450)
 
-        def r19_last(pg):
-            return pg.evaluate("() => window.__r19.snap()")
+        R212_JS = r"""() => {
+          const r = e => { if(!e) return null; const b=e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), h:Math.round(b.height), w:Math.round(b.width), l:Math.round(b.left), rr:Math.round(b.right)}; };
+          const cs = (e, p) => e ? getComputedStyle(e, p || null) : null;
+          const cards = [...document.querySelectorAll('#stepCards .card')];
+          const c0 = cards[0];
+          const tap0 = c0 ? c0.querySelector('.tap') : null;
+          const zoom0 = c0 ? c0.querySelector('.zoom-btn') : null;
+          const zr = zoom0 ? zoom0.getBoundingClientRect() : null, sr = c0 && c0.querySelector('.card-shot') ? c0.querySelector('.card-shot').getBoundingClientRect() : null;
+          return {
+            step: (document.getElementById('stepNo') || {}).textContent,
+            tapTxt: cards.map(c => c.querySelector('.tap') ? c.querySelector('.tap').innerText.trim() : null),
+            tapGeom: cards.map(c => c.querySelector('.tap') ? r(c.querySelector('.tap')) : null),
+            tapBg: cs(tap0) ? cs(tap0).backgroundImage : null, tapShadow: cs(tap0) ? cs(tap0).boxShadow : null,
+            tapRadius: cs(tap0) ? cs(tap0).borderTopLeftRadius : null, tapH: tap0 ? Math.round(tap0.getBoundingClientRect().height) : null,
+            zoomTxt: cards.map(c => c.querySelector('.zoom-btn') ? c.querySelector('.zoom-btn').innerText.trim() : null),
+            zoomBg: cs(zoom0) ? cs(zoom0).backgroundColor : null, zoomColor: cs(zoom0) ? cs(zoom0).color : null,
+            zoomGeom: zoom0 ? r(zoom0) : null, zoomRadius: cs(zoom0) ? cs(zoom0).borderTopLeftRadius : null,
+            zoomInsideShot: !!(zr && sr && zr.right <= sr.right + 1 && zr.top >= sr.top - 1 && zr.left > sr.left + sr.width / 2 && zr.bottom < sr.top + sr.height / 2 + 12),
+            picks: [...document.querySelectorAll('#stepCards .pick')].map(e => cs(e).display),
+            chosen: document.querySelectorAll('#stepCards .card.chosen').length,
+            pgs: [...document.querySelectorAll('#progress .pg')].map(e => ({ cls: e.className, bg: getComputedStyle(e).backgroundColor, bd: getComputedStyle(e).borderTopColor })),
+            qbox: r(document.querySelector('.qbox')), three: r(document.querySelector('.three')), cards: r(document.getElementById('stepCards')),
+            shotH: cards.map(c => c.querySelector('.card-shot') ? Math.round(c.querySelector('.card-shot').getBoundingClientRect().height) : null),
+            shotW: cards.map(c => c.querySelector('.card-shot') ? Math.round(c.querySelector('.card-shot').getBoundingClientRect().width) : null),
+            underHint: r(document.querySelector('.under-hint')), sheetTop: Math.round(document.querySelector('.r211-sheet').getBoundingClientRect().top),
+            lbHidden: document.getElementById('lightboxModal') ? document.getElementById('lightboxModal').hidden : null
+          };
+        }"""
 
-        for key, path, locale, hint_play, hint_pause in (
-                ("ko", "/check/", "ko-KR", "사진을 잠시 눌러 멈춤", "일시정지됨 · 다시 눌러 계속"),
-                ("en", "/check/en/", "en-US", "Tap or hold to pause", "Paused · tap to resume")):
-            tagr = f"[r19 {key}]"
+        R212_TAP = {"blind": (("A로 선택 →", "B로 선택 →"), ("Pick A →", "Pick B →")),
+                    "study": (("원플레인 선택 →", "투플레인 선택 →"), ("One plane →", "Two plane →"))}
 
-            # A) 1번(원플) 선택 → #89CADC 진행 바가 4.5초 동안 차오른 뒤 다음 사진(단계)으로
+        for key, path, locale in (("ko", "/check/", "ko-KR"), ("en", "/check/en/", "en-US")):
+            for mode in ("blind", "study"):
+                tagm = f"[r21.2 {key}·{mode}]"
+                initm = "try { localStorage.setItem('8tg_check_mode', '%s'); } catch(e){}\n" % mode
+                c = br.new_context(viewport={"width": 390, "height": 670}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+                c.add_init_script(INIT); c.add_init_script(initm)
+                pg = c.new_page(); errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+                r212_open(pg, path)
+                m0 = pg.evaluate(R212_JS)
+                exp_taps = list(R212_TAP[mode][0 if key == "ko" else 1])
+                check(m0["tapTxt"] == exp_taps,
+                      f"{tagm} 선택 버튼 문구 = {' / '.join(exp_taps)}", str(m0["tapTxt"]))
+                check("linear-gradient" in (m0["tapBg"] or "") and "inset" in (m0["tapShadow"] or "")
+                      and "rgb(5, 7, 10)" in (m0["tapShadow"] or "") and m0["tapRadius"] == "12px" and (m0["tapH"] or 0) >= 44,
+                      f"{tagm} 볼록 입체 선택 버튼 (그라디언트 + 상단 inset 하이라이트 + 하단 두께 림 0 3px 0 + 높이 ≥44)",
+                      str((m0["tapBg"], m0["tapShadow"][:120] if m0["tapShadow"] else None, m0["tapRadius"], m0["tapH"])))
+                exp_zoom = "🔍 크게 보기" if key == "ko" else "🔍 Zoom"
+                check(m0["zoomTxt"] == [exp_zoom, exp_zoom] and m0["zoomBg"] == "rgba(14, 16, 19, 0.72)"
+                      and m0["zoomColor"] == "rgb(255, 255, 255)" and m0["zoomRadius"] == "999px"
+                      and m0["zoomGeom"] and m0["zoomGeom"]["w"] >= 60 and m0["zoomInsideShot"] is True,
+                      f"{tagm} 확대 알약 = 고대비 다크 rgba(14,16,19,.72)+흰 글씨 '{exp_zoom}' · 사진 우측 상단 안쪽",
+                      str((m0["zoomTxt"], m0["zoomBg"], m0["zoomColor"], m0["zoomGeom"])))
+                check(m0["picks"] == ["none", "none"] and m0["chosen"] == 0,
+                      f"{tagm} '선택됨' 축소(.pick) 표시 0 · 선택 전 chosen 0", str((m0["picks"], m0["chosen"])))
+
+                # 1) 사진 칸 터치 = 확대(라이트박스) 전용 · 선택 0
+                pg.click('#stepCards .card[data-plane="one"] .card-shot img')
+                pg.wait_for_timeout(350)
+                mz = pg.evaluate(R212_JS)
+                check(mz["lbHidden"] is False and mz["step"] == "01" and mz["chosen"] == 0 and "done" not in mz["pgs"][0]["cls"],
+                      f"{tagm} 사진 칸 터치 = 확대(라이트박스) 전용 · 선택 0 (STEP 01 유지)", str((mz["lbHidden"], mz["step"], mz["chosen"], mz["pgs"][0]["cls"])))
+                pg.keyboard.press("Escape"); pg.wait_for_timeout(250)
+                check(pg.evaluate("() => document.getElementById('lightboxModal').hidden") is True,
+                      f"{tagm} 라이트박스 Esc 닫힘")
+
+                # 2) 선택 버튼 1탭 = 즉시 다음 단계 (스토리 4.5초 대기 0)
+                t0 = pg.evaluate("() => performance.now()")
+                pg.click('#stepCards .card[data-plane="one"] .tap')
+                pg.wait_for_function("() => document.getElementById('stepNo').textContent !== '01'", timeout=4000)
+                dt = pg.evaluate("(t) => Math.round(performance.now() - t)", t0)
+                m1 = pg.evaluate(R212_JS)
+                check(dt <= 800 and m1["step"] == "02",
+                      f"{tagm} 선택 버튼 1탭 = 즉시 다음 단계 (스토리 대기 0)", f"{dt}ms step={m1['step']}")
+                check("done one" in m1["pgs"][0]["cls"] and m1["pgs"][0]["bg"] == ("rgb(137, 202, 220)" if mode == "study" else "rgb(20, 23, 26)")
+                      and m1["pgs"][1]["cls"] == "pg now" and m1["pgs"][1]["bg"] == "rgb(255, 255, 255)" and m1["pgs"][1]["bd"] == "rgb(212, 167, 44)",
+                      f"{tagm} STEP 칸 완료(1번) · 현재 칸 = 흰 바탕 + 골드 테두리", str((m1["pgs"][0], m1["pgs"][1])))
+
+                # 3) STEP 01~06 선택 버튼 상단 Y좌표 · 질문 박스 · 3초 구분 · 사진 박스 높이 0px 고정
+                tops, qhs, ths, shh, shw = [m0["tapGeom"][0]["t"]], [m0["qbox"]["h"]], [m0["three"]["h"]], [tuple(m0["shotH"])], [tuple(m0["shotW"])]
+                cur = m1
+                for _ in range(4):
+                    tops.append(cur["tapGeom"][0]["t"]); qhs.append(cur["qbox"]["h"]); ths.append(cur["three"]["h"])
+                    shh.append(tuple(cur["shotH"])); shw.append(tuple(cur["shotW"]))
+                    pg.click('#stepCards .card .tap')
+                    pg.wait_for_timeout(220)
+                    cur = pg.evaluate(R212_JS)
+                check(len(tops) == 5 and len(set(qhs)) == 1 and len(set(ths)) == 1 and len(set(shh)) == 1 and len(set(shw)) == 1,
+                      f"{tagm} STEP 01~05 질문 박스·3초 구분·사진 박스 높이 모두 동일 (0px)", str((qhs, ths, shh)))
+                check(max(tops) - min(tops) == 0,
+                      f"{tagm} STEP 01~05 선택 버튼 상단 Y좌표 흔들림 0px", str(tops))
+                check(len(errs) == 0, f"{tagm} 콘솔/페이지 에러 0", str(errs[:2]))
+                c.close()
+
+            # ④ STEP 06까지 포함 0px 실측 (390×844 사파리) + ⑤ 사진만 모드 390×670 하단 안내 잘림 0
             c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'blind'); } catch(e){}\n")
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            r19_open(pg, path)
-            check(pg.evaluate("() => { const s = [...document.querySelectorAll('#stepCards .r19-story')]; return s.length === 2 && s.every(e => e.hidden); }") is True,
-                  f"{tagr} 선택 전에는 스토리 진행 바 숨김(카드 사진 안 오버레이 2장 모두 hidden)")
-            pg.evaluate(R19_TRACK_JS)
-            pg.click('#stepCards .card[data-plane="one"]')
-            pg.wait_for_timeout(1100)
-            s_mid = r19_last(pg)
-            check(s_mid["hidden"] is False and 0.08 <= (s_mid["p"] or 0) <= 0.45,
-                  f"{tagr} 카드 선택 직후 스토리 진행 바 표시 · 1.1초 시점 진행률", str({k: s_mid.get(k) for k in ("t", "p", "hidden", "fillW", "step")}))
-            check(s_mid["fillBg"] == "rgb(137, 202, 220)",
-                  f"{tagr} 진행 바 색 = 원플레인 선택 #89CADC(스카이)", str(s_mid.get("fillBg")))
-            check(bool(re.match(r"^\d\.\d(초|s) · " + re.escape(hint_play) + r"$", s_mid.get("cap") or "")) and s_mid["btn"] == "⏸",
-                  f"{tagr} 진행 바 문구 = '3.2초 · {hint_play}' · 작은 일시정지 버튼 '⏸'", str((s_mid.get("cap"), s_mid.get("btn"))))
-            check(s_mid["step"] == "01",
-                  f"{tagr} 1.1초 시점에는 아직 다음 사진(단계)으로 넘어가지 않음", str(s_mid.get("step")))
-            check(s_mid["storyRect"] and s_mid["shotRect"]
-                  and abs(s_mid["storyRect"]["x"] - s_mid["shotRect"]["x"]) <= 1 and abs(s_mid["storyRect"]["w"] - s_mid["shotRect"]["w"]) <= 1
-                  and s_mid["storyRect"]["y"] >= s_mid["shotRect"]["y"] - 1 and s_mid["storyRect"]["bottom"] <= s_mid["shotRect"]["bottom"] + 1,
-                  f"{tagr} 진행 바가 별도 박스가 아니라 선택한 카드 사진(.card-shot) 안쪽 오버레이", str((s_mid["storyRect"], s_mid["shotRect"])))
-            pg.wait_for_function("() => window.__r19.tChange !== null", timeout=7000)
-            tA = pg.evaluate("() => window.__r19.tChange")
-            check(4300 <= tA <= 5600, f"{tagr} 카드 선택 → 4.5초 정지 뒤 다음 사진(단계) 전환", f"t={tA}ms")
-            mono = pg.evaluate("""() => { const L = window.__r19.log.filter(s => s.step === window.__r19.first);
-              let ok = true, prev = -1, n = 0; for (const s of L) { if (s.p === null) continue; n++; if (s.p < prev - 0.001) ok = false; prev = s.p; }
-              return { ok: ok, n: n, max: Math.max(...L.map(s => s.p || 0)) }; }""")
-            check(mono["ok"] and mono["n"] >= 10 and mono["max"] >= 0.9,
-                  f"{tagr} 진행 바 왼쪽→오른쪽 단조 증가(0→1)", str(mono))
-            after = pg.evaluate("() => ({ step: document.getElementById('stepNo').textContent, vis: [...document.querySelectorAll('#stepCards .r19-story')].filter(e => !e.hidden).length })")
-            check(after["step"] == "02" and after["vis"] == 0,
-                  f"{tagr} 다음 단계 도착 후 진행 바 숨김", str(after))
-            check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
+            r212_open(pg, path)
+            tops6 = []
+            for i in range(6):
+                mm = pg.evaluate(R212_JS)
+                tops6.append(mm["tapGeom"][0]["t"])
+                if i < 5:
+                    pg.click('#stepCards .card .tap'); pg.wait_for_timeout(220)
+            check(len(tops6) == 6 and max(tops6) - min(tops6) == 0,
+                  f"[r21.2 {key}·blind 390×844] STEP 01~06 선택 버튼 상단 Y좌표 흔들림 0px", str(tops6))
+            check(len(errs) == 0, f"[r21.2 {key}·blind 390×844] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-            # B) 2번(투플) 선택 → 골드 #D4A72C · 사진 짧게 탭 = 일시정지(진행 멈춤) · 길게 누름(r20.2 = 손을 떼도 정지 유지) · 버튼 = 재개
-            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            c = br.new_context(viewport={"width": 390, "height": 670}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'photo'); } catch(e){}\n")
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            r19_open(pg, path)
-            pg.evaluate(R19_TRACK_JS)
-            pg.click('#stepCards .card[data-plane="two"]')
-            pg.wait_for_timeout(900)
-            s_two = r19_last(pg)
-            check(s_two["fillBg"] == "rgb(212, 167, 44)",
-                  f"{tagr} 진행 바 색 = 투플레인 선택 #D4A72C(골드)", str(s_two.get("fillBg")))
-            pg.click("#stepCards .card.chosen")          # 짧은 탭 = 일시정지 토글
-            pg.wait_for_timeout(350)
-            sp1 = r19_last(pg)
-            check(sp1["paused"] is True and sp1["btn"] == "▶" and sp1["cap"] == hint_pause,
-                  f"{tagr} 사진을 짧게 탭 → 일시정지(바 멈춤 · '{hint_pause}' · 버튼 '▶')", str((sp1.get("paused"), sp1.get("btn"), sp1.get("cap"))))
-            pg.wait_for_timeout(900)
-            sp2 = r19_last(pg)
-            check(abs((sp2["p"] or 0) - (sp1["p"] or 0)) <= 0.02 and sp2["step"] == "01",
-                  f"{tagr} 일시정지 동안 진행률 고정(0.9초 변화 ≤0.02) · 단계 유지", f"{sp1.get('p')} -> {sp2.get('p')} step={sp2.get('step')}")
-            pg.click("#stepCards .card.chosen .r19-story-pause")   # 사진 안 작은 버튼 = 재개
-            pg.wait_for_timeout(450)
-            sp3 = r19_last(pg)
-            check(sp3["paused"] is False and (sp3["p"] or 0) > (sp2["p"] or 0) + 0.02,
-                  f"{tagr} 사진 안 '▶' 버튼으로 재개 → 진행률 다시 증가", f"{sp2.get('p')} -> {sp3.get('p')}")
-            # r20.2 — 길게 누름(hold) = 누르는 동안 정지 + 손을 떼도 일시정지 유지 ('다시 눌러 계속'으로만 재개)
-            box = pg.evaluate("() => { const r = document.querySelector('#stepCards .card.chosen').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }")
-            pg.mouse.move(box["x"], box["y"])
-            pg.mouse.down()
-            pg.wait_for_timeout(420)
-            sh1 = r19_last(pg)
-            pg.wait_for_timeout(400)
-            sh2 = r19_last(pg)
-            pg.mouse.up()
-            pg.wait_for_timeout(260)
-            sh3 = r19_last(pg)
-            check(sh1["paused"] is True and abs((sh2["p"] or 0) - (sh1["p"] or 0)) <= 0.02,
-                  f"{tagr} 사진을 길게 누르는(hold) 동안 정지", f"{sh1.get('p')} -> {sh2.get('p')} paused={sh1.get('paused')}")
-            check(sh3["paused"] is True and abs((sh3["p"] or 0) - (sh2["p"] or 0)) <= 0.02,
-                  f"{tagr} r20.2 길게 누른 뒤 손을 떼도 일시정지 유지(진행률 고정)", f"{sh2.get('p')} -> {sh3.get('p')} paused={sh3.get('paused')}")
-            pg.click("#stepCards .card.chosen .r19-story-pause")   # '▶' 다시 눌러 계속 = 재개
-            pg.wait_for_timeout(450)
-            sh4 = r19_last(pg)
-            check(sh4["paused"] is False and (sh4["p"] or 0) > (sh3["p"] or 0) + 0.01,
-                  f"{tagr} r20.2 '▶' 버튼으로 재개 → 진행률 다시 증가", f"{sh3.get('p')} -> {sh4.get('p')}")
-            pg.wait_for_function("() => window.__r19.tChange !== null", timeout=9000)
-            tB = pg.evaluate("() => window.__r19.tChange")
-            check(5600 <= tB <= 9000,
-                  f"{tagr} 일시정지·누름 시간만큼 늦춰져 다음 단계 전환(4.5초 + 멈춘 시간)", f"t={tB}ms")
-            check(len(errs) == 0, f"{tagr}(일시정지) 콘솔/페이지 에러 0", str(errs[:2]))
-            c.close()
-
-            # C) r20.2 — 7.0초 일시정지 실측: 카드 선택 → 일시정지 버튼 터치 탭 → 7.0초 대기(4.5초 상한 초과) → STEP 불변 → '다시 눌러 계속' 터치 → 남은 시간으로 재개 후 정상 전환
-            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
-            pg = c.new_page(); errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            r19_open(pg, path)
-            pg.evaluate(R19_TRACK_JS)
-            pg.tap('#stepCards .card[data-plane="one"]')
-            pg.wait_for_timeout(700)
-            bb = pg.evaluate("""() => { const b = document.querySelector('#stepCards .card.chosen .r19-story-pause').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }""")
-            pg.touchscreen.tap(bb["x"], bb["y"])
-            pg.wait_for_timeout(300)
-            p0 = r19_last(pg)
-            check(p0["paused"] is True and p0["cap"] == hint_pause and p0["btn"] == "▶",
-                  f"{tagr} r20.2 터치로 일시정지 버튼 탭 → 일시정지 상태('{hint_pause}' · ▶)", str((p0.get("paused"), p0.get("cap"), p0.get("btn"))))
-            check(p0["step"] == "01", f"{tagr} r20.2 일시정지 직후 STEP 01 유지", str(p0.get("step")))
-            pg.wait_for_timeout(7000)   # 4.5초 상한을 넘어 7.0초 대기
-            p1 = r19_last(pg)
-            check(p1["step"] == "01" and p1["paused"] is True and abs((p1["p"] or 0) - (p0["p"] or 0)) <= 0.02,
-                  f"{tagr} r20.2 일시정지 7.0초 경과 — STEP 번호 불변 · 진행률 고정", f"{p0.get('p')} -> {p1.get('p')} step={p1.get('step')}")
-            mb = pg.evaluate("""() => { const b = document.querySelector('#stepCards .card.chosen .r19-story-cap').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }""")
-            pg.touchscreen.tap(mb["x"], mb["y"])
-            pg.wait_for_timeout(500)
-            p2 = r19_last(pg)
-            check(p2["paused"] is False and p2["step"] == "01" and (p2["p"] or 0) > (p1["p"] or 0) + 0.02,
-                  f"{tagr} r20.2 '다시 눌러 계속' 터치 → 남은 시간으로 재개(즉시 전환 0)", f"{p1.get('p')} -> {p2.get('p')} step={p2.get('step')}")
-            pg.wait_for_function("() => document.getElementById('stepNo').textContent !== '01'", timeout=7000)
-            p3 = r19_last(pg)
-            check(p3["step"] == "02",
-                  f"{tagr} r20.2 재개 뒤 남은 시간이 차면 정상적으로 다음 STEP 02 로 전환", str(p3.get("step")))
-            check(len(errs) == 0, f"{tagr}(r20.2 일시정지 7초) 콘솔/페이지 에러 0", str(errs[:2]))
+            r212_open(pg, path)
+            cut, cutb = [], []
+            for i in range(6):
+                mm = pg.evaluate(R212_JS)
+                cut.append(mm["underHint"]["b"] - mm["sheetTop"])
+                pg.evaluate("() => window.scrollTo(0, 99999)"); pg.wait_for_timeout(140)
+                mb = pg.evaluate(R212_JS)
+                cutb.append(mb["underHint"]["b"] - mb["sheetTop"])
+                pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(90)
+                if i < 5:
+                    pg.click('#stepCards .card .tap'); pg.wait_for_timeout(220)
+            if key == "ko":
+                check(max(cut) <= -2,
+                      f"[r21.2 {key}·photo 390×670] '더 가까운 쪽을 톡 누르면…' 안내 = 시트 peek 위 · 잘림 0px (스크롤 0 · STEP 01~06)", str(cut))
+            else:
+                check(max(cutb) <= -2,
+                      f"[r21.2 {key}·photo 390×670] '더 가까운 쪽을 톡 누르면…' 안내 = 맨 아래 스크롤 시 시트 peek 위 · 잘림 0px (STEP 01~06)", str(cutb))
+            check(len(errs) == 0, f"[r21.2 {key}·photo 390×670] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
         # ---- r20.3: 02 교정 방법 카드 — [✕ 원플/투플] 크림슨 배지 + 섞임·꼬임·충돌 문구 + 상단 요약 1줄 (KO/EN) ----
@@ -1879,7 +1862,7 @@ def browser_checks(root: Path, base=None):
         okflow = True
         try:
             for i in range(6):
-                sel = '#stepCards .card[data-plane="one"]'
+                sel = '#stepCards .card[data-plane="one"] .tap'
                 pg.wait_for_selector(sel, timeout=20000)
                 prev = pg.evaluate("() => (document.getElementById('stepNo')||{}).textContent")
                 pg.click(sel)
@@ -2045,92 +2028,112 @@ def browser_checks(root: Path, base=None):
         check(len(errs) == 0, "[r21 홈 시트] 콘솔/페이지 에러 0", str(errs[:2]))
         c.close()
 
-        # ---- r20.4: 일시정지 = 선택 카드 '사진 영역'만 · 선택 버튼(.pick/.tap) = 일시정지 해제 + 즉시 다음 단계 (KO/EN) ----
-        def r204_snap(pg):
-            return pg.evaluate("""() => { const card=document.querySelector('#stepCards .card.chosen'); const st=card?card.querySelector('.r19-story'):null;
-              const cap=card?card.querySelector('.r19-story-cap'):null; const step=document.getElementById('stepNo');
-              return { step: step?step.textContent:null, chosen: card?card.getAttribute('data-plane'):null,
-                paused: st?st.classList.contains('is-paused'):null, p: st?parseFloat(st.getAttribute('data-p')||'0'):null,
-                cap: cap?cap.innerText.replace(/\\s+/g,' ').trim():null }; }""")
-
-        for key, path, locale, hint_pause, note_open, note_close in (
-                ("ko", "/check/", "ko-KR", "일시정지됨 · 다시 눌러 계속", "설명 접기 ▴", "설명 보기 ▾"),
-                ("en", "/check/en/", "en-US", "Paused · tap to resume", "Hide notes ▴", "Show notes ▾")):
-            tag4 = f"[r20.4 {key}]"
-            # ① 카드 선택 → 제목·설명·카드 바깥 여백 터치 = 일시정지 0(진행 계속) → 사진 탭 = 일시정지 → 7초 대기 STEP 유지 → '이쪽 선택됨'(.pick) = 즉시 STEP 02
+        # ---- r21.2 ②: 헤더 홈 복귀 동선 — 로고 → / 즉시 · '다시하기' 옆 초미니 아웃라인 '홈'/'Home' (진단 중) ----
+        for key, path, locale, home_txt in (("ko", "/check/", "ko-KR", "홈"), ("en", "/check/en/", "en-US", "Home")):
+            tagh = f"[r21.2 ② {key}]"
             c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'study'); } catch(e){}")
+            c.add_init_script(INIT)
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            r19_open(pg, path)
-            pg.click('#stepCards .card[data-plane="one"]')
-            pg.wait_for_timeout(500)
-            s0 = r204_snap(pg)
-            check(s0["paused"] is False and s0["step"] == "01", f"{tag4} 카드 선택 직후 진행 중(일시정지 아님) STEP 01", str(s0))
-            pg.click("#stepCards .card.chosen .card-top")      # 제목 터치
+            goto_check(pg, base + path + "?notrack=1&reset=1", None)
+            boot_wait(pg); pg.wait_for_timeout(350)
+            ih = pg.evaluate("""() => { const h = document.getElementById('rbMiniHome'); return { disp: h ? getComputedStyle(h).display : null, logoHref: (document.querySelector('.rb1 .rb-home') || {}).getAttribute ? document.querySelector('.rb1 .rb-home').getAttribute('href') : null }; }""")
+            check(ih["logoHref"] == "/", f"{tagh} 8TONGOLF 로고 클릭 → / 즉시 이동", str(ih["logoHref"]))
+            check(ih["disp"] == "none", f"{tagh} 인트로에서는 홈 버튼 숨김(진단 중에만)", str(ih["disp"]))
+            pg.click("#startBtn", timeout=15000)
+            pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden); }", timeout=8000)
+            pg.wait_for_timeout(350)
+            hd = pg.evaluate("""() => { const q = s => document.querySelector(s);
+              const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), rr: Math.round(b.right) }; };
+              const home = q('#rbMiniHome'), redo = q('#redoTopBtn');
+              const cs = home ? getComputedStyle(home) : null;
+              return { home: r(home), homeTxt: home ? home.innerText.trim() : null, homeHref: home ? home.getAttribute('href') : null, homeDisp: cs ? cs.display : null,
+                homeBorder: cs ? cs.borderTopWidth + ' ' + cs.borderTopColor : null, homeBg: cs ? cs.backgroundColor : null, homeFs: cs ? parseFloat(cs.fontSize) : null,
+                redo: r(redo), ribbonScrollW: q('.ribbon') ? q('.ribbon').scrollWidth : null, ribbonClientW: q('.ribbon') ? q('.ribbon').clientWidth : null,
+                docW: document.documentElement.scrollWidth }; }""")
+            check(hd["homeTxt"] == home_txt and hd["homeHref"] == "/" and hd["homeDisp"] in ("inline-flex", "flex"),
+                  f"{tagh} 진단 중 '다시하기' 옆 초미니 '{home_txt}' 버튼 → /", str((hd["homeTxt"], hd["homeHref"], hd["homeDisp"])))
+            check(hd["home"] and hd["redo"] and hd["home"]["l"] >= hd["redo"]["rr"] - 1 and hd["home"]["rr"] <= 390
+                  and hd["home"]["h"] <= 34 and hd["home"]["h"] >= 24 and hd["homeFs"] and hd["homeFs"] <= 12.5
+                  and "1px" in (hd["homeBorder"] or "") and (hd["homeBg"] in ("rgba(255, 255, 255, 0.03)", "rgba(0, 0, 0, 0)")),
+                  f"{tagh} 초미니 아웃라인(1px 테두리 · 높이 24~34 · 글씨 ≤12.5px) · 다시하기 바로 오른쪽 · 화면 안",
+                  str((hd["home"], hd["redo"], hd["homeBorder"], hd["homeBg"])))
+            check(hd["ribbonScrollW"] is not None and hd["ribbonScrollW"] <= hd["ribbonClientW"] and hd["docW"] <= 390,
+                  f"{tagh} 헤더 가로 넘침 0 (390px 한 줄)", str((hd["ribbonScrollW"], hd["ribbonClientW"], hd["docW"])))
+            check(len(errs) == 0, f"{tagh} 콘솔/페이지 에러 0", str(errs[:2]))
+            c.close()
+
+        # ---- r21.2 ①: STEP 01 자동 저장 → 재방문 시 그 단계로 복원 + 인트로 'STEP 0N부터 이어하기 →' ----
+        for key, path, locale in (("ko", "/check/", "ko-KR"), ("en", "/check/en/", "en-US")):
+            tagr = f"[r21.2 ① {key}]"
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
+            c.add_init_script(INIT)
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            goto_check(pg, base + path + "?notrack=1&reset=1", "#startBtn")
+            boot_wait(pg); pg.wait_for_timeout(300)
+            pg.click("#startBtn", timeout=15000)
+            pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=8000)
             pg.wait_for_timeout(400)
-            s1 = r204_snap(pg)
-            check(s1["paused"] is False and s1["step"] == "01" and (s1["p"] or 0) > (s0["p"] or 0) + 0.02,
-                  f"{tag4} 카드 제목(.card-top) 터치 = 일시정지 토글 0 · 진행 계속", f"{s0['p']} -> {s1['p']} paused={s1['paused']}")
-            pg.click("#stepCards .card.chosen .pts")            # 설명(비교 포인트) 터치
-            pg.wait_for_timeout(300)
-            s1b = r204_snap(pg)
-            check(s1b["paused"] is False and s1b["step"] == "01", f"{tag4} 카드 설명(.pts) 터치 = 일시정지 토글 0", str((s1b['paused'], s1b['p'])))
-            gap = pg.evaluate("() => { const b = document.querySelector('#stepCards').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + 24 }; }")
-            pg.mouse.click(gap["x"], gap["y"])                 # 카드 사이 빈 영역
-            pg.wait_for_timeout(300)
-            s1c = r204_snap(pg)
-            check(s1c["paused"] is False and s1c["step"] == "01", f"{tag4} 카드 바깥 빈 영역 터치 = 일시정지 토글 0", str((s1c['paused'], s1c['p'])))
-            pg.click("#stepQ")                                  # 카드 바깥 문제 제목
-            pg.wait_for_timeout(300)
-            s1d = r204_snap(pg)
-            check(s1d["paused"] is False and s1d["step"] == "01", f"{tag4} 카드 바깥 제목(#stepQ) 터치 = 일시정지 토글 0", str((s1d['paused'], s1d['p'])))
-            pg.click("#stepCards .card.chosen .card-shot img")  # 사진 영역 탭
-            pg.wait_for_timeout(350)
-            s2 = r204_snap(pg)
-            check(s2["paused"] is True and s2["cap"] == hint_pause and s2["step"] == "01",
-                  f"{tag4} 사진 영역 탭 = 일시정지('{hint_pause}')", str((s2['paused'], s2['cap'], s2['step'])))
-            pg.wait_for_timeout(7000)                           # 4.5초 상한 초과 7초 대기
-            s3 = r204_snap(pg)
-            check(s3["step"] == "01" and s3["paused"] is True and abs((s3["p"] or 0) - (s2["p"] or 0)) <= 0.02,
-                  f"{tag4} 일시정지 7초 경과 — STEP 01 유지 · 진행률 고정", f"{s2['p']} -> {s3['p']} step={s3['step']}")
-            pg.click("#stepCards .card.chosen .pick")          # 하단 '이쪽 선택됨' 버튼
-            pg.wait_for_timeout(600)
-            s4 = r204_snap(pg)
-            check(s4["step"] == "02", f"{tag4} 일시정지 상태에서 하단 선택 버튼(.pick '이쪽 선택됨') → 일시정지 해제 + 즉시 STEP 02", str(s4))
-            check(len(errs) == 0, f"{tag4}(사진만 일시정지·선택 버튼 즉시 이동) 콘솔/페이지 에러 0", str(errs[:2]))
+            # STEP 01 선택 전에도 저장되는가
+            sv = pg.evaluate("() => { try { const o = JSON.parse(localStorage.getItem('8tongolf_check_saved_state_v1') || 'null'); return o ? { screen: o.screen, cur: o.cur, filled: (o.state || []).filter(x => x === 'one' || x === 'two').length, mode: o.testMode } : null; } catch (e) { return null; } }")
+            check(sv is not None and sv["screen"] == "step" and sv["cur"] == 0 and sv["filled"] == 0,
+                  f"{tagr} STEP 01(선택 전)도 현재 단계·모드 자동 저장", str(sv))
+            # 2단계까지 진행 → 새로 열면 STEP 02 로 복원
+            pg.click('#stepCards .card .tap'); pg.wait_for_timeout(350)
+            pg.click('#stepCards .card .tap'); pg.wait_for_timeout(350)
+            pg.reload(wait_until="load")
+            boot_wait(pg); pg.wait_for_timeout(500)
+            rs = pg.evaluate("() => ({ stepHidden: document.getElementById('screen-step').hidden, step: (document.getElementById('stepNo') || {}).textContent, introHidden: document.getElementById('screen-intro').hidden })")
+            check(rs["stepHidden"] is False and rs["step"] == "03",
+                  f"{tagr} 새로 열면 미완료 단계(STEP 03)부터 자동 복원", str(rs))
+            # 인트로 이어하기 바 문구 = 'STEP 03부터 이어하기 →'
+            pg.evaluate("() => { document.getElementById('backBtn').click(); }"); pg.wait_for_timeout(250)
+            pg.evaluate("() => { document.getElementById('backBtn').click(); }"); pg.wait_for_timeout(250)
+            pg.evaluate("() => { document.getElementById('backBtn').click(); }"); pg.wait_for_timeout(400)
+            bar = pg.evaluate("""() => { const b = document.getElementById('progressResumeBar'); return b ? { hidden: b.hidden, txt: b.innerText.replace(/\\s+/g, ' ').trim() } : null; }""")
+            exp_bar = ("STEP 03부터 이어하기 →" if key == "ko" else "Resume from STEP 03 →")
+            check(bar is not None and bar["hidden"] is False and bar["txt"] == exp_bar,
+                  f"{tagr} 인트로 이어하기 바 = '{exp_bar}'", str(bar))
+            check(len(errs) == 0, f"{tagr} 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-            # ② 사진만 모드: 일시정지 중 '설명 보기' = 일시정지 변화 0 + 설명 펼침 · 반대 카드 '터치해서 선택 →'(.tap) = 즉시 STEP 02(선택 변경 확정)
-            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale=locale, user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
-            c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'photo'); } catch(e){}")
-            pg = c.new_page(); errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            r19_open(pg, path)
-            pg.click('#stepCards .card[data-plane="one"]')
-            pg.wait_for_timeout(500)
-            pg.click("#stepCards .card.chosen .card-shot img")
-            pg.wait_for_timeout(350)
-            p0 = r204_snap(pg)
-            check(p0["paused"] is True and p0["cap"] == hint_pause, f"{tag4} 사진만 모드 사진 탭 = 일시정지", str(p0))
-            tg0 = pg.evaluate("() => { const t=document.querySelector('#stepCards .card.chosen .pts-toggle'); return t?t.textContent.trim():null; }")
-            check(tg0 == note_close, f"{tag4} 사진만 모드 '설명 보기' 버튼 초기 문구 = '{note_close}'", str(tg0))
-            pg.click("#stepCards .card.chosen .pts-toggle")
-            pg.wait_for_timeout(350)
-            p1 = r204_snap(pg)
-            pts1 = pg.evaluate("() => { const c=document.querySelector('#stepCards .card.chosen'); const p=c?c.querySelector('.pts'):null; const t=c?c.querySelector('.pts-toggle'):null; return { open: p?(!p.hasAttribute('hidden')):null, txt: t?t.textContent.trim():null, exp: t?t.getAttribute('aria-expanded'):null }; }")
-            check(p1["paused"] is True and p1["cap"] == hint_pause and p1["step"] == "01",
-                  f"{tag4} '설명 보기' 터치 = 일시정지 상태 변화 0(일시정지 유지 · 진행률 고정)", str((p1['paused'], p1['cap'], p0['p'], p1['p'])))
-            check(pts1["open"] is True and pts1["txt"] == note_open and pts1["exp"] == "true",
-                  f"{tag4} '설명 보기' 터치 = 설명 펼쳐짐('{note_open}' · pts 표시)", str(pts1))
-            pg.click("#stepCards .card:not(.chosen) .tap")     # 반대 카드 '터치해서 선택 →'
-            pg.wait_for_timeout(600)
-            p2 = r204_snap(pg)
-            pgclass = pg.evaluate("() => { const g=document.querySelector('#progress .pg'); return g?g.className:null; }")
-            check(p2["step"] == "02" and "done two" in (pgclass or ""),
-                  f"{tag4} 일시정지 중 반대 카드 '터치해서 선택 →'(.tap) = 일시정지 해제 + 그 카드로 선택 확정 + 즉시 STEP 02", str((p2, pgclass)))
-            check(len(errs) == 0, f"{tag4}(설명 보기·터치해서 선택) 콘솔/페이지 에러 0", str(errs[:2]))
-            c.close()
+        # ---- r21.2 ⑧: PC 전용 마그네틱 버튼 (hover:hover + pointer:fine) · 터치 기기 완전 비활성 ----
+        c = ctx_new(None, 1440, 900, False)
+        pg = c.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        goto_check(pg, base + "/?notrack=1&instant=1", None)
+        pg.wait_for_timeout(700)
+        mg = pg.evaluate("""() => { const b = document.getElementById('homeCheckCard'); if (!b) return null;
+          const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          b.dispatchEvent(new PointerEvent('pointermove', { clientX: r.right - 4, clientY: cy, pointerType: 'mouse', bubbles: true }));
+          const tf1 = b.style.transform || getComputedStyle(b).transform;
+          b.dispatchEvent(new PointerEvent('pointermove', { clientX: cx, clientY: cy, pointerType: 'mouse', bubbles: true }));
+          const tf2 = b.style.transform || 'none';
+          b.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+          return { api: !!window.__mg212, max: window.__mg212 ? window.__mg212.max : null, tf1: tf1, tf2: tf2, after: b.style.transform || '' }; }""")
+        check(mg and mg["api"] and mg["max"] == 5 and "translate(" in (mg["tf1"] or ""),
+              "[r21.2 ⑧ PC] 홈 빨간 CTA 마그네틱 — 마우스 커서 반응(최대 5px)", str(mg))
+
+        def _mag_px(tf):
+            import re as _re
+            m = _re.search(r"translate\(([-\d.]+)px,\s*([-\d.]+)px\)", tf or "")
+            if not m:
+                return None
+            return max(abs(float(m.group(1))), abs(float(m.group(2))))
+        check(_mag_px(mg["tf1"] if mg else "") is not None and _mag_px(mg["tf1"]) <= 5.01,
+              "[r21.2 ⑧ PC] 마그네틱 변위 최대 4~6px 이내", str(mg["tf1"]) if mg else None)
+        check(_mag_px((mg or {}).get("tf2")) is not None and _mag_px((mg or {}).get("tf2")) <= 1.0,
+              "[r21.2 ⑧ PC] 커서가 가운데면 변위 ≈0 (±1px)", str((mg or {}).get("tf2")))
+        check(len(errs) == 0, "[r21.2 ⑧ PC] 홈 콘솔/페이지 에러 0", str(errs[:2]))
+        c.close()
+        c = ctx_new(UA_IPHONE, 390, 844, True)
+        pg = c.new_page()
+        goto_check(pg, base + "/?notrack=1&instant=1", None)
+        pg.wait_for_timeout(600)
+        check(pg.evaluate("() => window.__mg212 === undefined") is True,
+              "[r21.2 ⑧ 모바일] 터치 기기는 마그네틱 완전 비활성")
+        c.close()
 
         # ---- r21.1: ① 헤더 정리(노란 점 0 · 1:1 레슨 버튼 0 · 다시하기 유지) — 홈 · /check/ · /check/en/ 공통 320/375/390 ----
         HDR211_JS = r"""() => {
@@ -2240,7 +2243,7 @@ def browser_checks(root: Path, base=None):
                       f"{tag2} STEP 화면 상단 중앙 '다시하기' 버튼 유지", str(redo_vis))
                 pick = s4["pick"]
                 check(pick is not None and pick["b"] <= h - 50,
-                      f"{tag2} STEP '터치해서 선택 →' 버튼이 시트 peek 에 가리지 않음", str(pick))
+                      f"{tag2} STEP 선택 버튼(.tap)이 시트 peek 에 가리지 않음", str(pick))
                 pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
                 pg.wait_for_timeout(350)
                 s5 = pg.evaluate(SHEET211_JS)
@@ -2363,22 +2366,27 @@ def browser_checks(root: Path, base=None):
                   f"[r21.1 추적 {tag}] check_start 에 utm_source 병합 (이벤트명 버그 수리)", str(hit.get("check_start")))
             c.close()
 
-        # ---- r21.1b: 홈 첫 화면 3모드 알약 (390×670 인앱 · 390×844 모두 0스크롤 · CTA 문구/href 연동 · 3모드 전부 STEP 01 직행) ----
+        # ---- r21.2 ⑦: 홈 3모드 선택 카드 (IMG_7237 패턴 · 정본 사진 아래 · 빨간 버튼 위) · 390×670/844 0스크롤 · CTA 문구/href 연동 ----
         HOME_MODE_JS = r"""() => {
           const q = s => document.querySelector(s);
-          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), h:Math.round(b.height), w:Math.round(b.width)}; };
-          const sh = q('#sheet'), card = q('#homeCheckCard');
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), h:Math.round(b.height), w:Math.round(b.width), l:Math.round(b.left), rr:Math.round(b.right)}; };
+          const sh = q('#sheet'), card = q('#homeCheckCard'), photo = q('#homePhotoCard');
           return { vh: innerHeight, docH: document.documentElement.scrollHeight, vw: innerWidth, docW: document.documentElement.scrollWidth,
-            pills: r(q('#homeModeRow')), hint: q('#homeModeHint') ? q('#homeModeHint').textContent.trim() : null,
-            card: r(card), cta: r(q('.ccta')), ctaText: q('#homeCtaLabel') ? q('#homeCtaLabel').textContent.trim() : null,
-            href: card ? card.getAttribute('href') : null,
-            checked: [...document.querySelectorAll('.hmp')].map(b => b.getAttribute('aria-checked')),
-            opacity: [...document.querySelectorAll('.hmp')].map(b => getComputedStyle(b).opacity),
-            names: [...document.querySelectorAll('.hmp .hmp-t')].map(b => b.textContent.trim()),
-            sheetTop: sh ? Math.round(sh.getBoundingClientRect().top) : null,
-            resume: r(q('#resumeCheck')) };
+            row: r(q('#homeModeRow')), cards: [...document.querySelectorAll('.hmc')].map(r),
+            badges: [...document.querySelectorAll('.hmc')].map(b => [...b.querySelectorAll('.hmc-badge')].map(x => x.textContent.trim())),
+            names: [...document.querySelectorAll('.hmc .hmc-t')].map(b => b.textContent.trim()),
+            subs: [...document.querySelectorAll('.hmc .hmc-s')].map(b => b.textContent.trim()),
+            checked: [...document.querySelectorAll('.hmc')].map(b => b.getAttribute('aria-checked')),
+            radio: [...document.querySelectorAll('.hmc')].map(b => getComputedStyle(b.querySelector('.hmc-radio')).backgroundColor),
+            hint: q('#homeModeHint') ? q('#homeModeHint').textContent.trim() : null,
+            hintOver: q('#homeModeHint') ? q('#homeModeHint').scrollWidth - q('#homeModeHint').clientWidth : null,
+            photo: r(photo), cta: r(q('.ccta')), ctaText: q('#homeCtaLabel') ? q('#homeCtaLabel').textContent.trim() : null,
+            href: card ? card.getAttribute('href') : null, photoHref: photo ? photo.getAttribute('href') : null,
+            sheetTop: sh ? Math.round(sh.getBoundingClientRect().top) : null, resume: r(q('#resumeCheck')) };
         }"""
-        MODE_EXPECT = (("blind", "정답 숨김으로 바로 시작", "가장 정확 · 추천"), ("photo", "사진만 보고 바로 시작", "가장 빠름"), ("study", "설명 보며 바로 시작", "입문"))
+        MODE_EXPECT = (("blind", "정답 숨김으로 · 6단계 자가진단 시작", "정답을 숨긴 A/B 선택 · 6단계 후 정체 공개"),
+                       ("photo", "사진만 보고 · 6단계 자가진단 시작", "사진만 보고 A·B 선택 · 설명은 설명 보기로 펼침 · 6단계 후 공개"),
+                       ("study", "설명 보며 · 6단계 자가진단 시작", "1번 원플레인 · 2번 투플레인 설명과 함께 비교"))
         for w, h in ((390, 670), (390, 844)):
             c = ctx_new(UA_IPHONE, w, h, True)
             pg = c.new_page()
@@ -2387,44 +2395,64 @@ def browser_checks(root: Path, base=None):
             goto_check(pg, base + "/?notrack=1&instant=1", None)
             pg.wait_for_timeout(900)
             m = pg.evaluate(HOME_MODE_JS)
-            tag = f"[r21.1b 홈 @390×{h}]"
-            check(m["pills"] is not None and 29 <= m["pills"]["h"] <= 34,
-                  f"{tag} 첫 화면 3모드 알약 1줄 높이 30~34px", str(m["pills"]))
-            check(m["names"] == ["정답 숨김", "사진만 보고", "설명 보며"] and m["checked"] == ["true", "false", "false"],
-                  f"{tag} 이름·기본 선택 = 정답 숨김(✓) · 사진만 보고 · 설명 보며", str((m["names"], m["checked"])))
-            check(m["opacity"][0] == "1" and m["opacity"][1] == "0.68" and m["opacity"][2] == "0.68",
-                  f"{tag} 안 고른 2칸 opacity .68", str(m["opacity"]))
-            check(m["ctaText"] == "정답 숨김으로 바로 시작" and m["hint"] == "가장 정확 · 추천"
-                  and "start=1&mode=blind" in (m["href"] or ""),
-                  f"{tag} CTA = '정답 숨김으로 바로 시작' · href ?start=1&mode=blind", str((m["ctaText"], m["href"])))
-            scroll_ok = m["docH"] <= h + 1 and m["card"] and m["card"]["b"] <= (m["sheetTop"] or h) - 4
-            resume_ok = (m["resume"] is None or m["resume"]["h"] == 0) or (m["sheetTop"] and m["resume"]["b"] <= m["sheetTop"] - 2)
+            tag = f"[r21.2 ⑦ 홈 @390×{h}]"
+            check(m["badges"] == [["추천", "보통"], ["어려움"], ["쉬움"]],
+                  f"{tag} 난이도 배지 = 추천·보통 / 어려움 / 쉬움", str(m["badges"]))
+            check(m["names"] == ["정답 숨김", "사진만 보고", "설명 보며"] and m["subs"] == ["A·B 정체 숨김", "사진으로만 비교", "원플·투플 비교"]
+                  and m["checked"] == ["true", "false", "false"] and m["radio"][0] == "rgb(143, 18, 22)" and m["radio"][1] == "rgb(255, 255, 255)",
+                  f"{tag} 3카드 = 정답 숨김(기본 ✓ 크림슨) · 사진만 보고 · 설명 보며 + 1줄 설명", str((m["names"], m["subs"], m["checked"], m["radio"])))
+            check(m["cards"] and len(m["cards"]) == 3 and len(set(cc["t"] for cc in m["cards"])) == 1 and 56 <= m["cards"][0]["h"] <= 74,
+                  f"{tag} 카드 3장 한 줄 정렬 · 슬림 높이 56~74px", str(m["cards"]))
+            check(m["photo"] and m["row"] and m["cta"] and m["photo"]["b"] <= m["row"]["t"] + 0.5 and m["row"]["b"] <= m["cta"]["t"] + 0.5,
+                  f"{tag} 위치 = 정본 사진 바로 아래 · 빨간 시작 버튼 바로 위", str((m["photo"], m["row"], m["cta"])))
+            check(m["ctaText"] == "정답 숨김으로 · 6단계 자가진단 시작" and "start=1&mode=blind" in (m["href"] or "")
+                  and m["photoHref"] == m["href"] and m["hint"] == MODE_EXPECT[0][2] and m["hintOver"] == 0,
+                  f"{tag} CTA = '정답 숨김으로 · 6단계 자가진단 시작' · href ?start=1&mode=blind · 1줄 요약 잘림 0",
+                  str((m["ctaText"], m["href"], m["hint"], m["hintOver"])))
+            scroll_ok = m["docH"] <= h + 1 and m["cta"] and m["cta"]["b"] <= (m["sheetTop"] or h) - 2
+            resume_ok = (m["resume"] is None or m["resume"]["h"] == 0) or (m["sheetTop"] and m["resume"]["b"] <= m["sheetTop"] - 1)
             check(scroll_ok and resume_ok and m["docW"] <= w + 1,
-                  f"{tag} 0스크롤 · 시트 peek·이어보기 바 잘림 0px", str((m["docH"], m["card"], m["sheetTop"], m["resume"])))
+                  f"{tag} 한 화면 0스크롤 · peek 50px·이어보기 바 포함 잘림·겹침 0px", str((m["docH"], m["cta"], m["sheetTop"], m["resume"])))
             for mode, cta, hint in MODE_EXPECT:
-                pg.click(f'.hmp[data-mode="{mode}"]')
+                pg.click(f'.hmc[data-mode="{mode}"]')
                 pg.wait_for_timeout(180)
                 mi = pg.evaluate(HOME_MODE_JS)
-                check(mi["ctaText"] == cta and mi["hint"] == hint and f"mode={mode}" in (mi["href"] or "")
+                check(mi["ctaText"] == cta and mi["hint"] == hint and f"mode={mode}" in (mi["href"] or "") and mi["photoHref"] == mi["href"]
                       and mi["checked"] == ["true" if mode == "blind" else "false",
                                             "true" if mode == "photo" else "false",
                                             "true" if mode == "study" else "false"],
-                      f"{tag} '{mode}' 선택 → CTA '{cta}' · href mode={mode}", str((mi["ctaText"], mi["href"], mi["checked"])))
-                # 실제 이동 → 인트로 없이 STEP 01 + 그 모드로 시작
+                      f"{tag} '{mode}' 선택 → CTA '{cta}' · href mode={mode} · 요약 1줄 연동", str((mi["ctaText"], mi["href"], mi["checked"])))
                 pg.goto(base + "/check/?start=1&mode=" + mode + "&notrack=1&reset=1", wait_until="load", timeout=60000)
                 boot_wait(pg)
                 pg.wait_for_timeout(700)
                 mv = pg.evaluate("""() => { const q=s=>document.querySelector(s);
                   const st = q('#screen-step'), intro = q('#screen-intro');
-                  return { stepHidden: st ? st.hidden : null, introHidden: intro ? intro.hidden : null,
-                    stepNo: q('#stepNo') ? q('#stepNo').textContent.trim() : null,
+                  return { stepHidden: st ? st.hidden : null, stepNo: q('#stepNo') ? q('#stepNo').textContent.trim() : null,
                     mode: [...document.querySelectorAll('.mode-opt')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.getAttribute('data-mode')),
-                    startLabel: q('#startBtn') ? q('#startBtn').innerText.trim() : null }; }""")
-                check(mv["stepHidden"] is False and mv["stepNo"] == "01" and mode in mv["mode"],
-                      f"{tag} ?start=1&mode={mode} → 인트로 건너뛰고 STEP 01 (모드 적용)", str(mv))
+                    tap: q('#stepCards .card .tap') ? q('#stepCards .card .tap').innerText.trim() : null }; }""")
+                exp_tap0 = "A로 선택 →" if mode != "study" else "원플레인 선택 →"
+                check(mv["stepHidden"] is False and mv["stepNo"] == "01" and mode in mv["mode"] and mv["tap"] == exp_tap0,
+                      f"{tag} ?start=1&mode={mode} → 인트로 건너뛰고 STEP 01 (모드 적용 · '{exp_tap0}')", str(mv))
                 pg.goto(base + "/?notrack=1&instant=1", wait_until="load", timeout=60000)
                 pg.wait_for_timeout(700)
             check(len(errs) == 0, f"{tag} 페이지 에러 0", str(errs[:2]))
+            c.close()
+
+        # ---- r21.2 ①: 홈 'STEP 03부터 이어하기 →' (미완료 진행 데이터) ----
+        for w, h in ((390, 670), (390, 844)):
+            c = ctx_new(UA_IPHONE, w, h, True,
+                        "try { localStorage.setItem('8tongolf_check_saved_state_v1', JSON.stringify({v:1,screen:'step',state:['one','two',null,null,null,null],confidence:[null,null,null,null,null,null],cur:2,stepSwap:[false,false,false,false,false,false],testMode:'blind',ts:Date.now()})); } catch(e){}")
+            pg = c.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            goto_check(pg, base + "/?notrack=1&instant=1", None)
+            pg.wait_for_timeout(800)
+            rb = pg.evaluate("""() => { const e = document.getElementById('resumeCheck'); if (!e) return null; const b = e.getBoundingClientRect();
+              return { hidden: e.hidden, txt: e.innerText.replace(/\\s+/g, ' ').trim(), href: e.getAttribute('href'), h: Math.round(b.height), b: Math.round(b.bottom),
+                sheetTop: Math.round(document.getElementById('sheet').getBoundingClientRect().top), docH: document.documentElement.scrollHeight, vh: innerHeight }; }""")
+            check(rb and rb["hidden"] is False and rb["txt"].startswith("STEP 03부터 이어하기") and rb["txt"].endswith("→") and rb["href"] == "/check/"
+                  and rb["b"] <= rb["sheetTop"] - 1 and rb["docH"] <= h + 1,
+                  f"[r21.2 ① 홈 @390×{h}] 미완료 진행 → 'STEP 03부터 이어하기 →' · 시트 위 표시 · 0스크롤", str(rb))
+            check(len(errs) == 0, f"[r21.2 ① 홈 @390×{h}] 페이지 에러 0", str(errs[:2]))
             c.close()
 
         # ---- r21.1c: 혼합형 '빈 인증 슬롯' 실루엣 (5:1 · 4:2 · 3:3) ----
