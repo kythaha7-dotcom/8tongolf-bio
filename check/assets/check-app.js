@@ -1105,7 +1105,7 @@
     /* 타입별 추천 카드 + 결과 카드 PNG 준비 + 드릴·체크리스트·상담코드·다음영상 */
     renderRec(d);
     renderTools(d);
-    prepResultCard(d);
+    /* r21.5 — 옛 1080×1080 결과 카드 버튼 삭제에 따라 prepResultCard(d) 호출 제거 */
     prepResultPhotoCard(d);
 
     /* 혼합형 전용: 자주 섞이는 조합 TOP 2 */
@@ -1909,21 +1909,7 @@
     }
   }
 
-  $("saveCardBtn").addEventListener("click", function () {
-    if (!allAnswered()) return;
-    var d = diagnose();
-    var type = resultTypeKey(d);
-    try { gaEv("result_card_save", { page: "check", type: type, variant: "1x1" }); } catch (e) {}
-    var code = codeOf();
-    if (cardDataUrl && cardForCode === code) { openCardSheet(cardDataUrl, { heading: "내 결과 카드 · 1080×1080 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_카드.png", w: 1080, h: 1080 }); return; }
-    cardForCode = code;
-    withWordmark(function () { withCardFonts(function () {
-      try {
-        cardDataUrl = drawResultCard(d).toDataURL("image/png");
-        openCardSheet(cardDataUrl, { heading: "내 결과 카드 · 1080×1080 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_카드.png", w: 1080, h: 1080 });
-      } catch (e) { toast("카드를 만들지 못했습니다. 다시 누르십시오."); }
-    }); });
-  });
+  /* r21.5 — 옛 1080×1080 결과 카드 버튼·이벤트 삭제 (IMG_7286) */
 
   /* ══════════ 결과 카드 사진 저장 v2 (4:5 · 1080×1350 · 2026-12-25 로컬 시안 · 배포 안 함) ══════════
      Card 1 · 결과 카드 (매거진 커버)      : 스플릿 스포트라이트(compare_swing_original.jpg) + 01~06 스탬프 + 10초 요약 + 02 내 연습법 vs 쟤 연습법
@@ -3346,11 +3332,8 @@
       var stripBottom = stripTop + stripH;
       window.__r20Strip = { top: stripTop, h: stripH, bottom: stripBottom, tileW: tileW, gap: Math.round(tileGap * 10) / 10, picks: stripPicks, mixed: isMixed ? mSteps.slice() : [] };
 
-      /* 6 · 섹션 헤더 */
-      var secY = stripBottom + 12;
-      put(isMixed ? "STEP BY STEP · 섞인 단계만 옮기기" : ("STEP BY STEP · " + (practice.side === "one" ? "원플 vs 피해야 할 투플" : "투플 vs 피해야 할 원플")), M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
-      put(isMixed ? "왼쪽 = 지금 선택 · 오른쪽 = 옮길 방향" : "내 스윙(유지) vs 피해야 할 반대쪽", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
-      c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);
+      /* 6 · r21.5 — 사진 6장 하단에 겹치던 STEP BY STEP 문구 2줄(헤더·피해야 할 반대쪽) 완전 삭제 · 헤더 규칙선도 제거 · 여백만 */
+      var secY = stripBottom;
       var rowsBottom = secY + 14;
 
       /* 실제 동작 사진 타일 — 4:5 cover-fit + 둥근 모서리 (사진이 없으면 빈 흰칸 대신 어두운 플레이스홀더) */
@@ -4883,21 +4866,7 @@
     return cv;
   }
 
-  function saveAuxCard(kind) {
-    if (!allAnswered()) return;
-    var d = diagnose();
-    gaEv("result_card_save", { page: "check", type: resultTypeKey(d), variant: kind });
-    withWordmark(function () { withCardFonts(function () {
-      try {
-        var cv = kind === "story" ? drawStoryCard(d) : drawWallCard(d);
-        var url = cv.toDataURL("image/png");
-        if (kind === "story") openCardSheet(url, { heading: "스토리용 세로 카드 · 1080×1920 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_스토리.png", w: 1080, h: 1920 });
-        else openCardSheet(url, { heading: "연습장 1장 요약 · 1080×1920 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_연습장1장.png", w: 1080, h: 1920 });
-      } catch (e) { toast("카드를 만들지 못했습니다. 다시 눌러 주십시오."); }
-    }); });
-  }
-  if ($("saveStoryBtn")) $("saveStoryBtn").addEventListener("click", function () { saveAuxCard("story"); });
-  if ($("saveWallBtn")) $("saveWallBtn").addEventListener("click", function () { saveAuxCard("wall"); });
+  /* r21.5 — 옛 9:16 스토리·연습장 1장 버튼(saveStoryBtn·saveWallBtn)과 saveAuxCard 이벤트 삭제 (IMG_7286) */
 
   $("cardShareBtn").addEventListener("click", function () {
     if (!cardShareFile || !navigator.share) return;
@@ -4912,6 +4881,34 @@
 
   $("cardCloseBtn").addEventListener("click", function () { $("cardModal").hidden = true; });
   $("cardModal").addEventListener("click", function (ev) { if (ev.target === $("cardModal")) $("cardModal").hidden = true; });
+
+  /* ── r21.5 — 릴리스 2종(트위스트·스루) 보기 + 사진 저장 모달 ── */
+  var REL_RELEASE = {
+    twist: { src: "assets/release_twist.jpg?v=20261230r2150", file: "8TONGOLF_트위스트릴리즈_투플레인.jpg", title: "트위스트 릴리즈 (투플레인)", alt: "트위스트 릴리즈 (투플레인) · 손목을 왼쪽으로 돌리는 릴리스" },
+    through: { src: "assets/release_through.jpg?v=20261230r2150", file: "8TONGOLF_스루릴리즈_원플레인.jpg", title: "스루 릴리즈 (원플레인)", alt: "스루 릴리즈 (원플레인) · 손목을 왼손등 쪽으로 접어가는 릴리스" }
+  };
+  function openReleaseModal(key) {
+    var it = REL_RELEASE[key];
+    var m = $("relModal");
+    if (!it || !m) return;
+    $("relModalH").textContent = it.title;
+    var rimg = $("relImg");
+    rimg.src = it.src; rimg.alt = it.alt;
+    var rdl = $("relDl");
+    rdl.href = it.src; rdl.setAttribute("download", it.file);
+    rdl.hidden = IN_APP; rdl.style.display = IN_APP ? "none" : "";
+    var rop = $("relOpen");
+    rop.href = it.src;
+    rop.textContent = IS_ANDROID_UA ? "🖼 이미지 새 창에서 열기 (길게 눌러 저장)" : "이미지 새 창에서 열기";
+    $("relGuide").textContent = IN_APP
+      ? "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요."
+      : "아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 사진 저장 버튼으로 저장하십시오.";
+    m.hidden = false;
+  }
+  if ($("relTwistBtn")) $("relTwistBtn").addEventListener("click", function () { openReleaseModal("twist"); });
+  if ($("relThroughBtn")) $("relThroughBtn").addEventListener("click", function () { openReleaseModal("through"); });
+  if ($("relCloseBtn")) $("relCloseBtn").addEventListener("click", function () { $("relModal").hidden = true; });
+  if ($("relModal")) $("relModal").addEventListener("click", function (ev) { if (ev.target === $("relModal")) $("relModal").hidden = true; });
 
   /* 13) 선택 사항: 소리·진동 (기본 OFF · localStorage 저장 · iOS는 try/catch로 안전하게)
      카드팩 개봉 리빌: 6:0 = 가벼운 승리 소리 + 짧은 진동 1회 / 5:1 = 가벼운 주의음 / 4:2·3:3 = 묵직한 이중 경고음 + 이중 진동 */
@@ -4977,6 +4974,7 @@
     if (ev.key === "Escape") {
       if ($("angleModal") && !$("angleModal").hidden) $("angleModal").hidden = true;
       if ($("cardModal") && !$("cardModal").hidden) $("cardModal").hidden = true;
+      if ($("relModal") && !$("relModal").hidden) $("relModal").hidden = true;
       if ($("resultPhotoModal") && !$("resultPhotoModal").hidden) $("resultPhotoModal").hidden = true;
     }
   });
@@ -7109,7 +7107,7 @@
   "use strict";
   var MQ = (window.matchMedia ? window.matchMedia("(min-width:960px)") : null);
   function isDk() { return !!(MQ && MQ.matches); }
-  var MODALS = ["resultPhotoModal", "cardModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
+  var MODALS = ["resultPhotoModal", "cardModal", "relModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
   function anyModalOpen() {
     for (var i = 0; i < MODALS.length; i++) {
       var m = document.getElementById(MODALS[i]);
@@ -7578,7 +7576,7 @@
   }
 
   /* 4) 키보드 — 모든 폭에서 동작. 데스크톱(≥960) 캡처 단축키가 먼저 처리한 키는 defaultPrevented로 건너뜀 */
-  var MODALS = ["resultPhotoModal", "cardModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
+  var MODALS = ["resultPhotoModal", "cardModal", "relModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
   function anyModalOpen() {
     for (var i = 0; i < MODALS.length; i++) {
       var m = document.getElementById(MODALS[i]);

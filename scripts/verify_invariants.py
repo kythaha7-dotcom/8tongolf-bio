@@ -192,10 +192,10 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2146" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2146 (r21.4b)")
-    check("check-app.css?v=20261230r2146" in ko and "check-app.css?v=20261230r2146" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2146 (r21.4b · ko/en)")
+    check("check-app.js?v=20261230r2150" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2150 (r21.5)")
+    check("check-app.css?v=20261230r2150" in ko and "check-app.css?v=20261230r2150" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2150 (r21.5 · ko/en)")
     check("check-app-tail.js?v=20261230r2145" in ko,
           "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4 · r21.4b 미수정)")
     ko_links = check_footer_links(ko, "ko")
@@ -619,10 +619,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 7 and ko.count("?v=20261230r2146") == 2
-          and en.count("?v=20261230r2145") == 9 and en.count("?v=20261230r2146") == 1
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 6
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.4b /check/ ?v= 9곳(check-app.css·check-app.js 2곳 = 20261230r2146 · 7곳 = 20261230r2145) · /check/en/ 10곳(check-app.css 1곳 = r2146 · 9곳 = r2145) (구 버스터 0)")
+          "r21.5 /check/ ?v= 11곳(2150 = css·r211-seal.js·check-app.js·릴리스 링크 2 = 5곳) · /check/en/ 14곳(2150 6곳) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -819,8 +819,8 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r2145' in html and f'{pre}r211-seal.js?v=20261230r2145' in html,
-              f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r2145)")
+        check(f'{pre}r211-sheet.js?v=20261230r2145' in html and f'{pre}r211-seal.js?v=20261230r2150' in html,
+              f"{name} r21.5 r211-sheet.js(r2145) · r211-seal.js(r2150) 로드")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
           "r21.1 닫힘 peek 50px · 본문 하단 calc(58px + safe-area) 확보 (가림 0px)")
@@ -917,8 +917,9 @@ def static_checks(root: Path):
               f"{name} r21.1 <link rel=icon> 3종 = 정식 URL (base64 인라인 0)")
         check('rel="icon" type="image/png" href="data:image/png;base64,' not in html,
               f"{name} r21.1 base64 인라인 파비콘 0")
-        check('rel="apple-touch-icon" href="/assets/apple-touch-icon.png"' in html,
-              f"{name} r21.1 apple-touch-icon → /assets/apple-touch-icon.png")
+        check('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"' in html
+              and 'rel="shortcut icon" href="/favicon.ico"' in html,
+              f"{name} r21.5 apple-touch-icon → /apple-touch-icon.png (루트) · shortcut icon 추가")
     SEO_T = "8TONGOLF · 원플레인 스윙 기준 & 8초 자가진단"
     SEO_D = "스윙이 어려운 게 아니라 기준이 없던 겁니다. 원플·투플 8초 판정 + 무료 교정표 저장 · 서울 논현 1:1 예약제 레슨."
     check(f"<title>{SEO_T}</title>" in home and f'<meta property="og:title" content="{SEO_T}">' in home
@@ -1024,10 +1025,11 @@ def static_checks(root: Path):
           and "#resHero .res-hero-c .uxm-seal-glow{display:none !important" in css_txt
           and "#resHero .res-hero-c .uxm-seal-ring{box-shadow:none !important;background:none !important;border:1.5px solid rgba(212,167,44,.92) !important}" in css_txt,
           "r21.2c 방사형 글로우·후광·스파클 100% 제거 (화면 CSS) · 쇼크 링 1개만")
-    check("/* r21.2c — 방사형 글로우·스파클·링 100% 삭제 (번짐 0) · 씰 본체 + 타이트한 접촉 그림자 1개만 */" in seal_txt
-          and "c.shadowColor = 'rgba(20,23,26,.22)'" in seal_txt and "createRadialGradient" not in seal_txt
+    check("r21.5 — 투플레인(밝은 골드/크림)은 #FAF8F4 배경에서 외곽 미세 그림자를" in seal_txt
+          and "c.shadowColor = 'rgba(20,23,26,.22)'" in seal_txt and "c.shadowColor = 'rgba(20,23,26,.25)'" in seal_txt
+          and "createRadialGradient" not in seal_txt
           and 'class="seal-halo"' not in seal_txt and 'class="seal-sparks"' not in seal_txt,
-          "r21.2c 카드 PNG/PDF 캔버스 씰 = 글로우·스파클·링 0 · 타이트 그림자 1개 (r211-seal.js 전수)")
+          "r21.5 카드 PNG/PDF 캔버스 씰 = 글로우·스파클·링 0 · 원플 .22 / 투플 .25 타이트 그림자만 (r211-seal.js 전수)")
     check("@keyframes uxmSealDrop3D" in css_txt and "perspective(700px) rotateY(0deg)" in css_txt and "perspective(700px) rotateY(1080deg)" in css_txt
           and "animation:uxmSealDrop3D 1s linear both !important" in css_txt
           and "filter:none !important;will-change:transform !important;backface-visibility:visible !important}" in css_txt
@@ -1118,8 +1120,10 @@ def static_checks(root: Path):
           and "/check/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
           and "/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
           and "/og-cover-v2.png\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
-          and "/favicon.ico\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt,
-          "r21.4 _headers immutable 1년 캐시 제거 · CSS·JS·이미지 자산 전부 no-cache (비겹침 와일드카드)")
+          and "/favicon.ico\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt
+          and "/apple-touch-icon.png\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt
+          and "/assets/favicon-48.png\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt,
+          "r21.5 _headers immutable 1년 캐시 0 · 자산 no-cache 유지 · 파비콘·홈아이콘은 정상 캐시 max-age=3600")
     check(hdr_txt.count("Cache-Control: no-store") == 12 and "\n/*\n" not in hdr_txt and not hdr_txt.startswith("/*\n"),
           "r21.4 _headers no-store 12경로 · 와일드카드 /* 겹침 없음 (같은 헤더 콤마 연결 0)")
     check("if (state === 'closed' || sheet.dataset.state === 'closing') return;" in sheet_txt
@@ -1132,6 +1136,87 @@ def static_checks(root: Path):
           and "?v=20261230r2145" in (root / "privacy.html").read_text(encoding="utf-8")
           and "?v=20261230r2145" in (root / "index.html").read_text(encoding="utf-8"),
           "r21.4 index·check·en·pdf·privacy 전 ?v= → 20261230r2145 통일")
+
+    # ⑪ r21.5 (2026-12-30) — 교정카드 겹침 문구 삭제 · 옛 버튼 3개 삭제 · 릴리스 2종 저장 · 파비콘 v2 A안 표준 서빙
+    # ① 교정 처방 카드(02) 캔버스에서 사진 6장 하단 겹침 문구 2줄 완전 삭제 (KO·EN)
+    check("c2-sec-h" not in js_ko and "c2-sec-sub" not in js_ko and "c2-sec-h" not in js_en and "c2-sec-sub" not in js_en,
+          "r21.5 교정 처방 카드(02) 캔버스 STEP BY STEP·피해야 할 반대쪽 텍스트 줄 0건 (KO·EN)")
+    check('"STEP BY STEP · " + (practice.side' not in js_ko and "내 스윙(유지) vs 피해야 할 반대쪽" not in js_ko
+          and "STEP BY STEP · Move only the mixed steps" not in js_en and "Your chosen direction as-is" not in js_en
+          and 'put(isMixed ? "STEP BY STEP' not in js_ko and 'put(isMixed ? "STEP BY STEP' not in js_en
+          and "Left = current pick · Right = direction to move" not in js_en
+          and "내 스윙(유지) vs 피해야 할 반대쪽" not in js_en and "Your chosen direction as-is" not in js_en
+          and "r21.5 — 사진 6장 하단에 겹치던 STEP BY STEP 문구 2줄" in js_ko
+          and "r21.5 — removed the overlapping STEP BY STEP caption lines" in js_en,
+          "r21.5 교정 처방 카드 겹침 문구 삭제 표식 · 혼합형/EN 변형까지 전수 0건")
+    check("var secY = stripBottom;" in js_ko and "var secY = stripBottom;" in js_en
+          and "c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);" not in js_ko
+          and "c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);" not in js_en,
+          "r21.5 교정 처방 카드 사진 6장 아래 = 헤더 규칙선도 제거 · 여백만(secY = stripBottom)")
+    # ② 옛 파일 버튼 3개 삭제 (KO·EN) + 유지 버튼 + 릴리스 2종 추가
+    for nm, html in (("/check/", ko), ("/check/en/", en)):
+        check('id="saveCardBtn"' not in html and 'id="saveStoryBtn"' not in html and 'id="saveWallBtn"' not in html
+              and "saveAuxCard(" not in html and 'variant: "1x1"' not in html,
+              f"{nm} r21.5 옛 버튼 3개(PNG 1080×1080 · 9:16 스토리 · 연습장 1장) 마크업·이벤트 0건")
+        check('data-en="Save my result card (Kakao·Story)"' not in html and "내 결과 카드 저장 (카톡·스토리용)" not in html
+              and "스토리용 세로 PNG 저장" not in html and "연습장 1장 요약 저장" not in html
+              and "Save vertical Story PNG" not in html and "Save 1-page range summary" not in html,
+              f"{nm} r21.5 옛 버튼 문구 잔존 0건")
+        check('id="partnerShareBtn"' in html and 'id="igDmCopyBtn"' in html and 'id="againBtn"' in html
+              and 'id="resultPhotoSaveBtn"' in html and 'id="resultPhotoSaveBtn2"' in html and 'id="resultPhotoSaveBothBtn"' in html,
+              f"{nm} r21.5 카톡·DM·다시 진단 + 요약/교정/2장 한 번에 저장 유지")
+    check("prepResultCard(d);" not in js_ko and "prepResultCard(d);" not in js_en,
+          "r21.5 결과 화면에서 옛 1080×1080 카드 미리 생성(prepResultCard) 호출 제거")
+    # 릴리스 2종 버튼·모달·이미지 자산
+    check('id="relTwistBtn"' in ko and 'id="relThroughBtn"' in ko and 'id="relModal"' in ko
+          and "트위스트 릴리즈 (투플레인)" in ko and "스루 릴리즈 (원플레인)" in ko
+          and 'id="relTwistBtn"' in en and 'id="relThroughBtn"' in en and 'id="relModal"' in en
+          and "Twist Release (Two Plane)" in en and "Through Release (One Plane)" in en,
+          "r21.5 릴리스 2종 버튼·저장 모달 = KO(트위스트 릴리즈 (투플레인)·스루 릴리즈 (원플레인)) / EN(Twist Release (Two Plane)·Through Release (One Plane))")
+    rel_files = ["check/assets/release_twist.jpg", "check/assets/release_through.jpg",
+                 "check/assets/release_twist_en.jpg", "check/assets/release_through_en.jpg"]
+    check(all((root / f).exists() and (root / f).stat().st_size > 100000 for f in rel_files),
+          "r21.5 릴리스 정본 이미지 4장 (4K v6 마스터 디코드 프레임 · KO·EN × 트위스트·스루)")
+    check("assets/release_twist.jpg?v=20261230r2150" in js_ko and "assets/release_through.jpg?v=20261230r2150" in js_ko
+          and "../assets/release_twist_en.jpg?v=20261230r2150" in js_en and "../assets/release_through_en.jpg?v=20261230r2150" in js_en
+          and "function openReleaseModal(key)" in js_ko and "function openReleaseModal(key)" in js_en
+          and 'id="relDl"' in ko and 'id="relDl"' in en
+          and 'download=' in ko.split('id="relModal"')[1].split('id="angleModal"')[0]
+          and 'download=' in en.split('id="relModal"')[1].split('id="angleModal"')[0],
+          "r21.5 릴리스 모달 = 이미지 보기 + <a download> 사진 저장 + 인앱 길게 눌러 저장 안내")
+    check('"relModal"' in js_ko and js_ko.count('"relModal"') >= 4 and js_en.count('"relModal"') >= 4
+          and 'if ($("relModal") && !$("relModal").hidden) $("relModal").hidden = true;' in js_ko
+          and 'if ($("relModal") && !$("relModal").hidden) $("relModal").hidden = true;' in js_en,
+          "r21.5 relModal ESC 닫힘 = MODALS 목록 + keydown Escape 핸들러 포함 (KO·EN)")
+    # ③ 씰 — 원플·투플 렌더 크기 동일(84px · 카드 151px 동일 코드) + 투플 외곽 미세 그림자만 추가
+    check("seal_pure_" in js_ko and "seal_pure_" in js_en
+          and "dkSealSize = Math.round(156 * Math.min(1, CW / 992))" in js_ko and "dkSealSize = Math.round(156 * Math.min(1, CW / 992))" in js_en
+          and "#resHero .res-hero-c .seal-img{width:84px !important;height:84px !important;margin:0 !important;filter:drop-shadow(0 3px 6px rgba(20,23,26,.22)) !important}" in css_txt
+          and "#resHero .res-hero-c.pure-two .seal-img{filter:drop-shadow(0 3px 6px rgba(20,23,26,.22)) drop-shadow(0 1px 1px rgba(20,23,26,.20)) !important}" in css_txt,
+          "r21.5 씰 = 원플/투플 같은 84px·같은 카드 151px · 투플만 외곽 미세 그림자(0 1px 1px .20) 추가")
+    # ④ 파비콘 — v2 A안 표준 서빙 (루트 apple-touch-icon · shortcut icon · 멀티사이즈 ICO · _headers max-age=3600)
+    import struct as _st
+    ico = (root / "favicon.ico").read_bytes()
+    ico_ok = ico[:4] == b"\x00\x00\x01\x00" and int.from_bytes(ico[4:6], "little") == 3
+    ico_sizes = []
+    if ico_ok:
+        for i in range(3):
+            off = 6 + i * 16
+            ico_sizes.append(ico[off] if ico[off] else 256)
+    check(ico_ok and sorted(ico_sizes) == [16, 32, 48],
+          "r21.5 favicon.ico = 16/32/48 멀티사이즈 ICO", str(ico_sizes))
+    root_ati = root / "apple-touch-icon.png"
+    check(root_ati.exists() and root_ati.read_bytes() == (root / "assets/apple-touch-icon.png").read_bytes(),
+          "r21.5 루트 /apple-touch-icon.png 추가 (assets/apple-touch-icon.png 와 동일 bytes)")
+    check((root / "assets/favicon-48.png").exists() and (root / "assets/favicon-192.png").exists()
+          and (root / "robots.txt").exists() and "Disallow" not in (root / "robots.txt").read_text(encoding="utf-8"),
+          "r21.5 /assets/favicon-48.png · favicon-192.png 존재 · robots.txt 차단 0")
+    check((root / "check/r/pure-one.html").read_text(encoding="utf-8").count("/favicon.ico") == 1
+          and "mark_oneplane.png\">" not in (root / "check/r/pure-one.html").read_text(encoding="utf-8").split("</head>")[0]
+          and "data:image/png;base64" not in (root / "privacy.html").read_text(encoding="utf-8")
+          and "data:image/png;base64" not in (root / "pdf.html").read_text(encoding="utf-8")
+          and "data:image/png;base64" not in (root / "404.html").read_text(encoding="utf-8"),
+          "r21.5 pdf·privacy·404·check/r 아이콘 = 구 base64·마크 아이콘 → 정식 /favicon.ico 링크 교체")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────

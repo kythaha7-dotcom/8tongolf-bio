@@ -4075,3 +4075,6 @@ body.r211-sheet-open{overflow:hidden !important}
 .lightbox .lb2-f .lb2-head{cursor:default !important}
 .lightbox .lb2-f .lb2-head .lb2-mark{pointer-events:none !important}
 #screen-intro .fig-tab,#screen-intro .fig-tab .mark{pointer-events:none !important}
+
+/* r21.5 — 원플·투플 씰 렌더 크기 동일 확인 · 투플레인(밝은 골드/크림)이 #FAF8F4 배경에서 원플(스카이)만큼 또렷하도록 외곽 미세 그림자만 추가 (크기·색·레이아웃 무변경) */
+#resHero .res-hero-c.pure-two .seal-img{filter:drop-shadow(0 3px 6px rgba(20,23,26,.22)) drop-shadow(0 1px 1px rgba(20,23,26,.20)) !important}

@@ -29,9 +29,10 @@
 <meta name="twitter:description" content="See which set of conditions your swing already follows. 6 steps · about 8 seconds.">
 <meta name="twitter:image" content="https://8tongolf.com/check/assets/og-cover-en.jpg?v=20261230r2145">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="shortcut icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="../assets/compare_swing_original.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,8 +40,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2146">
-<script src="../assets/r211-seal.js?v=20261230r2145"></script>
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2150">
+<script src="../assets/r211-seal.js?v=20261230r2150"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
 :root{--sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
@@ -551,9 +552,8 @@ body{letter-spacing:-.005em}
           <button type="button" class="rc-save-both" id="resultPhotoSaveBothBtn"><b>Save both photos at once</b> <span class="rsb-s">(Summary + Fix Guide)</span></button>
           <p class="rc-photo-sub">Saves only the clean image card to your photo album · no webpage, ads or text</p>
         </div>
-      <button type="button" class="save-card-btn" id="saveCardBtn"><span class="scb-tag" aria-hidden="true">PNG</span><span class="scb-txt"><span>Save my result card (Kakao·Story)</span><small>1080×1080 result card image · tap to save</small></span><span class="scb-arr" aria-hidden="true">↓</span></button>
-      <button type="button" class="save-card-btn" id="saveStoryBtn"><span class="scb-tag" aria-hidden="true">9:16</span><span class="scb-txt"><span>Save vertical Story PNG</span><small>1080×1920 Instagram story card · tap to save</small></span><span class="scb-arr" aria-hidden="true">↓</span></button>
-      <button type="button" class="save-card-btn" id="saveWallBtn"><span class="scb-tag" aria-hidden="true">1-pg</span><span class="scb-txt"><span>Save 1-page range summary</span><small>Vertical PNG phone wallpaper · one-page summary</small></span><span class="scb-arr" aria-hidden="true">↓</span></button>
+      <button type="button" class="save-card-btn" id="relTwistBtn"><span class="scb-tag" aria-hidden="true">2-PLANE</span><span class="scb-txt"><span>Twist Release (Two Plane)</span><small>Rolls the lead wrist left · tap to view &amp; save</small></span><span class="scb-arr" aria-hidden="true">↓</span></button>
+      <button type="button" class="save-card-btn" id="relThroughBtn"><span class="scb-tag" aria-hidden="true">1-PLANE</span><span class="scb-txt"><span>Through Release (One Plane)</span><small>Folds the wrist to the back of the hand · tap to view &amp; save</small></span><span class="scb-arr" aria-hidden="true">↓</span></button>
       <button type="button" id="partnerShareBtn" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0 6px;padding:13px 14px;border:1px solid #DCD6C8;border-radius:8px;background:#FFFFFF;color:#14171A;box-shadow:0 2px 12px rgba(20,23,26,.06);font-size:14.5px;font-weight:900;cursor:pointer;text-align:center;"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:999px;background:#FEE500;color:#191919;font-size:12px;font-weight:900;border:1px solid #E5CE00;flex-shrink:0;line-height:1;"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><circle cx="12" cy="12" r="12" fill="#FEE500"/><path d="M12 6C7.8 6 4.5 8.6 4.5 11.7c0 2 1.3 3.8 3.4 4.8l-.8 2.8c-.1.2.2.4.4.3l3.3-2.2c.4.1.8.1 1.2.1 4.2 0 7.5-2.6 7.5-5.8S16.2 6 12 6z" fill="#191919"/></svg>Share</span><span id="partnerShareTxt" style="word-break:keep-all;line-height:1.35;text-align:left;">Check your partner’s swing too<br><span style="font-size:13.5px;color:#555046;font-weight:800;">Are you One Plane or Two Plane?</span></span></button>
       <button type="button" class="ig-dm-btn" id="igDmCopyBtn"><span class="ig-tag" aria-hidden="true">DM</span><span class="ig-txt"><span>Copy Instagram DM / Threads one-liner</span><small>One-line result message + link</small></span><span class="ig-arr" aria-hidden="true">→</span></button>
         </div>
@@ -717,6 +717,17 @@ body{letter-spacing:-.005em}
     <button type="button" class="card-share primary" id="cardShareBtn" hidden>📤 Save from share sheet · Save to Photos</button>
     <a class="card-dl" id="cardDl" download="8TONGOLF_swing-result.png" href="#">⬇ Save PNG (8TONGOLF_swing-result.png)</a>
     <a class="card-open" id="cardOpen" target="_blank" rel="noopener" href="#">Open image in a new tab</a>
+    <p class="card-modal-hint">If saving fails, press and hold the image above and choose ‘Save to Photos’.</p>
+  </div>
+</div>
+
+<div class="card-modal" id="relModal" hidden role="dialog" aria-modal="true" aria-labelledby="relModalH">
+  <div class="card-modal-in">
+    <div class="card-modal-top"><span class="card-modal-h" id="relModalH">Twist Release (Two Plane)</span><button type="button" class="card-modal-x" id="relCloseBtn">Close ✕</button></div>
+    <p class="card-save-guide" id="relGuide">Press and hold the image below to “Save to Photos”, or save it with the button.</p>
+    <img class="card-modal-img" id="relImg" alt="Twist Release (Two Plane) official image" width="2160" height="2160" decoding="async">
+    <a class="card-dl" id="relDl" download="8TONGOLF_twist-release_two-plane.jpg" href="../assets/release_twist_en.jpg?v=20261230r2150">⬇ Save photo</a>
+    <a class="card-open" id="relOpen" target="_blank" rel="noopener" href="../assets/release_twist_en.jpg?v=20261230r2150">Open image in a new tab</a>
     <p class="card-modal-hint">If saving fails, press and hold the image above and choose ‘Save to Photos’.</p>
   </div>
 </div>
@@ -1794,6 +1805,7 @@ body{letter-spacing:-.005em}
     /* r21.1c — 혼합형도 순수 씰과 같은 자리에 '빈 인증 슬롯' 실루엣 */
     if (heroEl) heroEl.classList.remove("no-seal");
     if (sealCol) {
+      window.__8tg21Asset = '../assets/';   /* r21.5 — EN 혼합형 빈 인증 슬롯 실루엣(seal_pure_two.png)이 /check/en/assets/ 로 404 나던 것 수정 (혼합 분기보다 먼저 설정) */
       if (d.kind === "mixed") {
         var pendText = "PENDING · " + (Math.min(d.o, d.t) >= 3 ? "SPLIT 3:3" : (Math.min(d.o, d.t) === 2 ? "2 STEPS LEFT" : "1 STEP LEFT"));
         sealCol.className = "res-hero-c is-pending";
@@ -1882,7 +1894,7 @@ body{letter-spacing:-.005em}
      
     renderRec(d);
     renderTools(d);
-    prepResultCard(d);
+    /* r21.5 — old 1080×1080 result card button removed → prepResultCard(d) call removed */
     prepResultPhotoCard(d);
 
      
@@ -2683,21 +2695,7 @@ body{letter-spacing:-.005em}
     }
   }
 
-  $("saveCardBtn").addEventListener("click", function () {
-    if (!allAnswered()) return;
-    var d = diagnose();
-    var type = resultTypeKey(d);
-    try { gaEv("result_card_save", { page: "en", type: type, variant: "1x1" }); } catch (e) {}
-    var code = codeOf();
-    if (cardDataUrl && cardForCode === code) { openCardSheet(cardDataUrl, { heading: "My result card · 1080×1080 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_card.png", w: 1080, h: 1080 }); return; }
-    cardForCode = code;
-    withWordmark(function () { withCardFonts(function () {
-      try {
-        cardDataUrl = drawResultCard(d).toDataURL("image/png");
-        openCardSheet(cardDataUrl, { heading: "My result card · 1080×1080 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_card.png", w: 1080, h: 1080 });
-      } catch (e) { toast("Could not build the card. Tap again."); }
-    }); });
-  });
+  /* r21.5 — old 1080×1080 result card button & event removed (IMG_7286) */
 
    
   var RESULT_PHOTO_NAME = "8TONGOLF_result-card_4x5.png";
@@ -4090,11 +4088,8 @@ body{letter-spacing:-.005em}
       var stripBottom = stripTop + stripH;
       window.__r20Strip = { top: stripTop, h: stripH, bottom: stripBottom, tileW: tileW, gap: Math.round(tileGap * 10) / 10, picks: stripPicks, mixed: isMixed ? mSteps.slice() : [] };
 
-      /* 6 · 섹션 헤더 */
-      var secY = stripBottom + 12;
-      put(isMixed ? "STEP BY STEP · Move only the mixed steps" : "STEP BY STEP · My 6 steps in one line", M, secY, "900 20px " + SANS, INK, "left", 0, "c2-sec-h");
-      put(isMixed ? "Left = current pick · Right = direction to move" : "Your chosen direction as-is", W - M, secY, "700 17px " + SANS, QUIET, "right", 0, "c2-sec-sub");
-      c.fillStyle = INK; c.fillRect(M, secY + 6, CW, 3);
+      /* 6 · r21.5 — removed the overlapping STEP BY STEP caption lines under the 6-photo strip · spacing only */
+      var secY = stripBottom;
       var rowsBottom = secY + 14;
 
        
@@ -5521,21 +5516,7 @@ body{letter-spacing:-.005em}
     return cv;
   }
 
-  function saveAuxCard(kind) {
-    if (!allAnswered()) return;
-    var d = diagnose();
-    gaEv("result_card_save", { page: "en", type: resultTypeKey(d), variant: kind });
-    withWordmark(function () { withCardFonts(function () {
-      try {
-        var cv = kind === "story" ? drawStoryCard(d) : drawWallCard(d);
-        var url = cv.toDataURL("image/png");
-        if (kind === "story") openCardSheet(url, { heading: "Vertical story card · 1080×1920 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_story.png", w: 1080, h: 1920 });
-        else openCardSheet(url, { heading: "Range 1-page summary · 1080×1920 PNG", filename: "8TONGOLF_" + resultFileSlug(d) + "_range-1page.png", w: 1080, h: 1920 });
-      } catch (e) { toast("Could not build the card. Tap again."); }
-    }); });
-  }
-  if ($("saveStoryBtn")) $("saveStoryBtn").addEventListener("click", function () { saveAuxCard("story"); });
-  if ($("saveWallBtn")) $("saveWallBtn").addEventListener("click", function () { saveAuxCard("wall"); });
+  /* r21.5 — old 9:16 story & 1-page range buttons (saveStoryBtn·saveWallBtn) and saveAuxCard event removed (IMG_7286) */
 
   $("cardShareBtn").addEventListener("click", function () {
     if (!cardShareFile || !navigator.share) return;
@@ -5550,6 +5531,34 @@ body{letter-spacing:-.005em}
 
   $("cardCloseBtn").addEventListener("click", function () { $("cardModal").hidden = true; });
   $("cardModal").addEventListener("click", function (ev) { if (ev.target === $("cardModal")) $("cardModal").hidden = true; });
+
+  /* ── r21.5 — Release 2-up (Twist · Through) view + save modal ── */
+  var REL_RELEASE = {
+    twist: { src: "../assets/release_twist_en.jpg?v=20261230r2150", file: "8TONGOLF_twist-release_two-plane.jpg", title: "Twist Release (Two Plane)", alt: "Twist Release (Two Plane) · rolls the lead wrist left" },
+    through: { src: "../assets/release_through_en.jpg?v=20261230r2150", file: "8TONGOLF_through-release_one-plane.jpg", title: "Through Release (One Plane)", alt: "Through Release (One Plane) · folds the wrist to the back of the hand" }
+  };
+  function openReleaseModal(key) {
+    var it = REL_RELEASE[key];
+    var m = $("relModal");
+    if (!it || !m) return;
+    $("relModalH").textContent = it.title;
+    var rimg = $("relImg");
+    rimg.src = it.src; rimg.alt = it.alt;
+    var rdl = $("relDl");
+    rdl.href = it.src; rdl.setAttribute("download", it.file);
+    rdl.hidden = IN_APP; rdl.style.display = IN_APP ? "none" : "";
+    var rop = $("relOpen");
+    rop.href = it.src;
+    rop.textContent = IS_ANDROID_UA ? "🖼 Open image in a new tab (hold to save)" : "Open image in a new tab";
+    $("relGuide").textContent = IN_APP
+      ? "Press and hold the image below to ‘Save to Photos’."
+      : "Press and hold the image below to “Save to Photos”, or save it with the button.";
+    m.hidden = false;
+  }
+  if ($("relTwistBtn")) $("relTwistBtn").addEventListener("click", function () { openReleaseModal("twist"); });
+  if ($("relThroughBtn")) $("relThroughBtn").addEventListener("click", function () { openReleaseModal("through"); });
+  if ($("relCloseBtn")) $("relCloseBtn").addEventListener("click", function () { $("relModal").hidden = true; });
+  if ($("relModal")) $("relModal").addEventListener("click", function (ev) { if (ev.target === $("relModal")) $("relModal").hidden = true; });
 
    
   var soundOn = lsGet("8tg_fx_sound", "0") === "1";
@@ -5614,6 +5623,7 @@ body{letter-spacing:-.005em}
     if (ev.key === "Escape") {
       if ($("angleModal") && !$("angleModal").hidden) $("angleModal").hidden = true;
       if ($("cardModal") && !$("cardModal").hidden) $("cardModal").hidden = true;
+      if ($("relModal") && !$("relModal").hidden) $("relModal").hidden = true;
       if ($("resultPhotoModal") && !$("resultPhotoModal").hidden) $("resultPhotoModal").hidden = true;
     }
   });
@@ -7855,7 +7865,7 @@ body{letter-spacing:-.005em}
   "use strict";
   var MQ = (window.matchMedia ? window.matchMedia("(min-width:960px)") : null);
   function isDk() { return !!(MQ && MQ.matches); }
-  var MODALS = ["resultPhotoModal", "cardModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
+  var MODALS = ["resultPhotoModal", "cardModal", "relModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
   function anyModalOpen() {
     for (var i = 0; i < MODALS.length; i++) {
       var m = document.getElementById(MODALS[i]);
@@ -8089,7 +8099,7 @@ body{letter-spacing:-.005em}
   }
 
   /* keyboard — all widths (desktop capture shortcuts skip via defaultPrevented) */
-  var MODALS = ["resultPhotoModal", "cardModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
+  var MODALS = ["resultPhotoModal", "cardModal", "relModal", "angleModal", "qrModal", "pwaModal", "stageModal", "lightboxModal"];
   function anyModalOpen() {
     for (var i = 0; i < MODALS.length; i++) {
       var m = document.getElementById(MODALS[i]);

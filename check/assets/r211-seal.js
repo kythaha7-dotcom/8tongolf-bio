@@ -30,11 +30,18 @@
     var k = s / 196;                       /* 196px 기준 배율 */
     var isOne = o.kind === 'pure-one';
 
-    /* r21.2c — 방사형 글로우·스파클·링 100% 삭제 (번짐 0) · 씰 본체 + 타이트한 접촉 그림자 1개만 */
+    /* r21.2c — 방사형 글로우·스파클·링 100% 삭제 (번짐 0) · 씰 본체 + 타이트한 접촉 그림자 1개만
+       r21.5 — 투플레인(밝은 골드/크림)은 #FAF8F4 배경에서 외곽 미세 그림자를 아주 조금 더해 원플(스카이)과 같은 또렷함 (크기·위치 무변경) */
     c.save();
-    c.shadowColor = 'rgba(20,23,26,.22)';
-    c.shadowBlur = Math.max(2, 6 * k);
-    c.shadowOffsetY = Math.max(1.5, 3 * k);
+    if (o.kind === 'pure-two') {
+      c.shadowColor = 'rgba(20,23,26,.25)';
+      c.shadowBlur = Math.max(2, 6 * k) + 1;
+      c.shadowOffsetY = Math.max(1.5, 3 * k) + 0.5;
+    } else {
+      c.shadowColor = 'rgba(20,23,26,.22)';
+      c.shadowBlur = Math.max(2, 6 * k);
+      c.shadowOffsetY = Math.max(1.5, 3 * k);
+    }
     c.drawImage(o.img, x, y, s, s);
     c.restore();
 

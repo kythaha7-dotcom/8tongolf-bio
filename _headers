@@ -73,5 +73,22 @@
 /og-cover-v2.png
   Cache-Control: no-cache, must-revalidate, max-age=0
 
+# r21.5 — 파비콘·홈화면 아이콘(v2 A안 T-코일)은 정상 캐시 가능 max-age=3600 (no-cache 아님 · 리다이렉트 0)
 /favicon.ico
-  Cache-Control: no-cache, must-revalidate, max-age=0
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# /assets/* 보다 좁은 규칙을 뒤에 두고 Cache-Control 을 떼어 다시 설정 (CF Pages _headers detach)
+/assets/favicon-48.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/assets/favicon-192.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/assets/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
