@@ -192,14 +192,14 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2160" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2160 (r21.6)")
+    check("check-app.js?v=20261231r2161" in ko and "check-app.js?v=20261230r2160" not in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261231r2161 (r21.7 GA 이벤트 보강)")
     check("check-app.css?v=20261231r2161" in ko and "check-app.css?v=20261231r2161" in en
           and "check-app.css?v=20261230r2160" not in ko and "check-app.css?v=20261230r2160" not in en,
           "check-app.css 캐시 버스터 = ?v=20261231r2161 (r21.7 STEP 인앱 압축 · ko/en)")
-    check("r216-motion.js?v=20261230r2160" in ko and "r216-motion.js?v=20261230r2160" in en
+    check("r216-motion.js?v=20261231r2161" in ko and "r216-motion.js?v=20261231r2161" in en
           and (root / "check/assets/r216-motion.js").exists(),
-          "r21.6 공용 모션 스크립트 r216-motion.js?v=20261230r2160 — KO·EN 둘 다 로드")
+          "r21.7 공용 모션 스크립트 r216-motion.js?v=20261231r2161 — KO·EN 둘 다 로드")
     check("check-app-tail.js?v=20261230r2145" in ko,
           "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4 · r21.4b 미수정)")
     ko_links = check_footer_links(ko, "ko")
@@ -623,10 +623,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 2 and ko.count("?v=20261231r2161") == 1
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 1 and en.count("?v=20261231r2161") == 1
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r2161") == 3
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r2161") == 2
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2160 2 = check-app.js·r216-motion.js · 2161 1 = css) · /check/en/ (2145 8 · 2150 7 · 2160 1 = r216-motion.js · 2161 1 = css) · 구 버스터 0")
+          "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2161 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2161 2 = css·r216-motion.js) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -1136,6 +1136,9 @@ def static_checks(root: Path):
     check("serviceWorker.register" not in ko and "serviceWorker.register" not in js_ko and "caches.keys()" not in js_ko
           and "caches.keys()" not in ko and "sw.js" not in ko and "sw.js" not in js_ko,
           "r21.4 숨은 서비스워커·CacheStorage 코드 0건 (전수 grep)")
+    _rpages = [(root / "check/r/pure-one.html").read_text(encoding="utf-8"), (root / "check/r/pure-two.html").read_text(encoding="utf-8"), (root / "check/r/mixed.html").read_text(encoding="utf-8")]
+    check(all("?v=v8" not in t and "og-cover.jpg?v=20261230r2145" in t and t.count("og-cover.jpg?v=20261230r2145") == 2 for t in _rpages),
+          "r21.7 check/r 공유 랜딩 3장 = og:image·twitter:image 구 ?v=v8 → ?v=20261230r2145 통일")
     check("?v=r20" not in ko and "?v=v8" not in ko and "?v=v4" not in ko and "?v=20261228r7" not in (root / "pdf.html").read_text(encoding="utf-8")
           and "?v=20261230r2145" in (root / "privacy.html").read_text(encoding="utf-8")
           and "?v=20261230r2145" in (root / "index.html").read_text(encoding="utf-8"),
@@ -1261,17 +1264,19 @@ def static_checks(root: Path):
 
     # ── r21.7 (2026-12-31) — IMG_7302 인스타 인앱(390×660~690) STEP 상단 여백 압축: 선택 버튼이 바텀시트 peek 위에 노출 ──
     check("r21.7 (2026-12-31)" in css_txt
-          and "#stepGuide{padding:2px 8px !important;margin:0 0 1px !important;font-size:13px !important" in css_txt
+          and "#stepGuide{padding:2px 8px !important;margin:0 0 1px !important;font-size:14px !important;line-height:1.25 !important;min-height:0 !important}" in css_txt
           and "#screen-step .qbox{margin-top:3px !important;padding:3px 9px 3px !important}" in css_txt
-          and "#screen-step .qbox .qtext{margin:2px 0 0 !important;font-size:15px !important;line-height:1.3 !important;min-height:0 !important}" in css_txt
-          and "#screen-step .three{margin:1px 2px 0 !important;font-size:12.5px !important;line-height:1.3 !important;gap:5px !important;min-height:0 !important;flex-wrap:nowrap !important" in css_txt,
-          "r21.7 STEP 상단 리듬 압축 = 안내 띠·STEP 행·확인 질문·3초 구분 여백 축소 (≤959.98px · KO·EN 공통) · 글씨 15px·13px 가독성 유지")
+          and "#screen-step .qbox .qtext{margin:2px 0 0 !important;font-size:15px !important;line-height:1.3 !important;min-height:calc(1.3em * 2) !important}" in css_txt
+          and "html[lang=\"en\"] #screen-step .qbox .qtext{min-height:calc(1.3em * 3) !important}" in css_txt
+          and "#screen-step .three{margin:1px 2px 0 !important;font-size:14px !important;line-height:1.25 !important;gap:5px !important;min-height:1.25em !important;flex-wrap:nowrap !important;align-items:center !important}" in css_txt,
+          "r21.7 STEP 상단 리듬 압축 = 안내 띠·STEP 행·확인 질문·3초 구분 여백 축소 (≤959.98px · KO·EN 공통) · 글씨 14px·15px 가독성 유지 · 질문 2줄(KO)/3줄(EN) 고정")
     check("@media (max-width:959.98px) and (max-height:760px)" in css_txt
           and "@media (max-width:959.98px) and (max-height:700px)" in css_txt
-          and "#stepCards .card .card-shot{height:172px !important;aspect-ratio:auto !important}" in css_txt.replace("\n  ", "").replace("\n", " ").replace("#stepCards.photo .card .card-shot", "") or ("height:172px !important" in css_txt and "aspect-ratio:auto !important" in css_txt)
-          and "height:132px !important" in css_txt
-          and "object-fit:cover !important" in css_txt,
-          "r21.7 인앱 높이 대응 = ≤760px 사진 172px · ≤700px 사진 132px (cover · 비율 유지 crop) · 설명 행간 13→12.5px / EN 12.5→11.5px")
+          and "height:172px !important;aspect-ratio:auto !important" in css_txt
+          and "height:126px !important" in css_txt
+          and "object-fit:cover !important" in css_txt
+          and "html[lang=\"en\"] #stepCards .card .pt{font-size:14.5px !important;line-height:1.34 !important}" in css_txt,
+          "r21.7 인앱 높이 대응 = ≤760px 사진 172px · ≤700px 사진 126px (cover · 비율 유지 crop) · 설명 .pt 13px / EN 14.5px(844) → 12.5/11.5(≤700)")
     check("/* ═══ 2026-12-31 r21.7 EN" in en
           and "#screen-step .step-bar{flex-wrap:nowrap !important;gap:4px !important;min-height:24px !important}" in en
           and "#screen-step .step-bar .step-head h2{font-size:17px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important" in en,
@@ -1282,6 +1287,12 @@ def static_checks(root: Path):
     _r217_block = css_txt.split("r21.7 (2026-12-31)")[-1]
     check(not _re_r217.search(r"#[0-9A-Fa-f]{3,8}\b", _r217_block),
           "r21.7 브랜드 색(#89CADC·#FEFDE1·#D4AF37·매트 블랙) 변경 0 (새 색상값 추가 없음)")
+    check('window.__8tEv("release_modal_open", { page: "check"' in js_ko and 'window.__8tEv("result_share_click", { page: "check"' in js_ko
+          and 'window.__8tEv("pattern_copy", { page: "check"' in js_ko and 'window.__8tEv("link_copy", { page: "check"' in js_ko
+          and js_en.count('window.__8tEv("release_modal_open", { page: "en"') == 1 and js_en.count('window.__8tEv("result_share_click", { page: "en"') == 1
+          and js_en.count('window.__8tEv("pattern_copy", { page: "en"') == 1 and js_en.count('window.__8tEv("link_copy", { page: "en"') == 1
+          and 'window.__8tEv("save_menu_open"' in mot,
+          "r21.7 GA4 누락 이벤트 보강 = save_menu_open(구이 메뉴 열기) · release_modal_open(트위스트/스루) · result_share_click(카톡 공유) · pattern_copy(1줄 요약 복사) · link_copy(공유 링크 복사) — KO·EN 공통")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -1958,12 +1969,16 @@ def browser_checks(root: Path, base=None):
             tapTxt: cards.map(c => c.querySelector('.tap') ? c.querySelector('.tap').innerText.trim() : null),
             tapGeom: cards.map(c => c.querySelector('.tap') ? r(c.querySelector('.tap')) : null),
             tapBg: cs(tap0) ? cs(tap0).backgroundImage : null, tapShadow: cs(tap0) ? cs(tap0).boxShadow : null,
+            tapBgColor: cs(tap0) ? cs(tap0).backgroundColor : null, tapColor: cs(tap0) ? cs(tap0).color : null,
+            tapBorder: cs(tap0) ? cs(tap0).borderTopColor : null, tapFont: cs(tap0) ? cs(tap0).fontSize : null,
             tapRadius: cs(tap0) ? cs(tap0).borderTopLeftRadius : null, tapH: tap0 ? Math.round(tap0.getBoundingClientRect().height) : null,
             tapNowrap: cs(tap0) ? cs(tap0).whiteSpace : null,
             zoomTxt: cards.map(c => c.querySelector('.zoom-btn') ? c.querySelector('.zoom-btn').innerText.trim() : null),
             zoomBg: cs(zoom0) ? cs(zoom0).backgroundColor : null, zoomColor: cs(zoom0) ? cs(zoom0).color : null,
             zoomGeom: zoom0 ? r(zoom0) : null, zoomRadius: cs(zoom0) ? cs(zoom0).borderTopLeftRadius : null,
-            zoomInsideShot: !!(zr && sr && zr.right <= sr.right + 1 && zr.top >= sr.top - 1 && zr.left > sr.left + sr.width / 2 && zr.bottom < sr.top + sr.height / 2 + 12),
+            zoomBorder: cs(zoom0) ? cs(zoom0).borderTopColor : null, zoomIco: !!(zoom0 && zoom0.querySelector("svg.zoom-ico")),
+            zoomFont: cs(zoom0) ? cs(zoom0).fontSize : null,
+            zoomInsideShot: !!(zr && sr && zr.right <= sr.right + 1 && zr.bottom <= sr.bottom + 1 && zr.right > sr.left + sr.width / 2 && zr.bottom > sr.top + sr.height / 2),
             picks: [...document.querySelectorAll('#stepCards .pick')].map(e => cs(e).display),
             chosen: document.querySelectorAll('#stepCards .card.chosen').length,
             pgs: [...document.querySelectorAll('#progress .pg')].map(e => ({ cls: e.className, bg: getComputedStyle(e).backgroundColor, bd: getComputedStyle(e).borderTopColor })),
@@ -1973,7 +1988,8 @@ def browser_checks(root: Path, base=None):
             underHint: r(document.querySelector('.under-hint')), sheetTop: Math.round(document.querySelector('.r211-sheet').getBoundingClientRect().top),
             lbHidden: document.getElementById('lightboxModal') ? document.getElementById('lightboxModal').hidden : null,
             kb: cs(document.querySelector('.qtext')) ? cs(document.querySelector('.qtext')).wordBreak : null,
-            wordBreakPt: cs(document.querySelector('#stepCards .pt')) ? cs(document.querySelector('#stepCards .pt')).wordBreak : null
+            wordBreakPt: cs(document.querySelector('#stepCards .pt')) ? cs(document.querySelector('#stepCards .pt')).wordBreak : null,
+            wordBreakG: cs(document.querySelector('#stepCards .g-tx')) ? cs(document.querySelector('#stepCards .g-tx')).wordBreak : null
           };
         }"""
 
@@ -1992,19 +2008,21 @@ def browser_checks(root: Path, base=None):
                 exp_taps = R212_TAP[key]
                 check(sorted(m0["tapTxt"]) == sorted(exp_taps) and m0["tapNowrap"] == "nowrap",
                       f"{tagm} 선택 버튼 문구 = {' / '.join(exp_taps)} · 줄바꿈 0 (nowrap)", str((m0["tapTxt"], m0["tapNowrap"])))
-                check("linear-gradient" in (m0["tapBg"] or "") and m0["tapBg"].count("linear-gradient") >= 2 and "242, 216, 138" in (m0["tapBg"] or "")
-                      and "inset" in (m0["tapShadow"] or "") and "rgb(5, 7, 10)" in (m0["tapShadow"] or "")
-                      and m0["tapRadius"] == "12px" and (m0["tapH"] or 0) >= 44,
-                      f"{tagm} 볼록 입체 버튼 + 샴페인 골드 헤어라인 림(1px 그라데이션) + 하단 두께 림",
-                      str((m0["tapBg"][:140] if m0["tapBg"] else None, m0["tapShadow"][:60] if m0["tapShadow"] else None, m0["tapH"])))
-                exp_zoom = "🔍 크게 보기" if key == "ko" else "🔍 Zoom"
-                check(m0["zoomTxt"] == [exp_zoom, exp_zoom] and m0["zoomBg"] == "rgba(14, 16, 19, 0.72)"
-                      and m0["zoomColor"] == "rgb(255, 255, 255)" and m0["zoomRadius"] == "999px"
-                      and m0["zoomGeom"] and m0["zoomGeom"]["w"] >= 60 and m0["zoomInsideShot"] is True,
-                      f"{tagm} 확대 알약 = 고대비 다크 rgba(14,16,19,.72)+흰 글씨 '{exp_zoom}' · 사진 우측 상단 안쪽",
-                      str((m0["zoomTxt"], m0["zoomBg"], m0["zoomGeom"])))
-                check(m0["picks"] == ["none", "none"] and m0["chosen"] == 0 and m0["kb"] == "keep-all" and m0["wordBreakPt"] == "keep-all",
-                      f"{tagm} '선택됨' 축소(.pick) 0 · 질문·불릿 word-break keep-all (어절 쪼개짐 0)", str((m0["picks"], m0["chosen"], m0["kb"], m0["wordBreakPt"])))
+                check(m0["tapBgColor"] == "rgb(28, 32, 38)" and m0["tapColor"] == "rgb(250, 248, 244)"
+                      and "rgba(20, 23, 26, 0.25)" in (m0["tapBorder"] or "")
+                      and "rgba(212, 167, 44, 0.32) 0px 1px 0px 0px inset" in (m0["tapShadow"] or "")
+                      and m0["tapRadius"] == "9px" and m0["tapH"] == 38 and m0["tapFont"] == "13.5px",
+                      f"{tagm} r21.4 확정 선택 버튼 = 슬림 38px · #1C2026 · #FAF8F4 · 골드 헤어라인 inset · radius 9px · 13.5px",
+                      str((m0["tapBgColor"], m0["tapColor"], m0["tapBorder"], (m0["tapShadow"] or "")[:60], m0["tapH"], m0["tapFont"])))
+                check(m0["zoomTxt"] == ["", ""] and m0["zoomIco"] is True
+                      and m0["zoomBg"] == "rgba(20, 23, 26, 0.72)" and m0["zoomColor"] == "rgb(255, 255, 255)"
+                      and m0["zoomRadius"] == "50%" and "rgba(255, 255, 255, 0.7" in (m0["zoomBorder"] or "").replace(", 0.7", ", 0.7")
+                      and m0["zoomGeom"] and m0["zoomGeom"]["w"] == 28 and m0["zoomGeom"]["h"] == 28 and m0["zoomInsideShot"] is True,
+                      f"{tagm} r21.4 원형 돋보기 = 28px · rgba(20,23,26,.72) · 흰 1.5px 윤곽 · SVG 아이콘(텍스트 0) · 사진 하단 오른쪽 안쪽",
+                      str((m0["zoomTxt"], m0["zoomBg"], m0["zoomBorder"], m0["zoomGeom"], m0["zoomIco"])))
+                wb_card = m0["wordBreakPt"] if m0["wordBreakPt"] is not None else m0.get("wordBreakG")
+                check(m0["picks"] == ["none", "none"] and m0["chosen"] == 0 and m0["kb"] == "keep-all" and wb_card == "keep-all",
+                      f"{tagm} '선택됨' 축소(.pick) 0 · 질문·불릿 word-break keep-all (어절 쪼개짐 0)", str((m0["picks"], m0["chosen"], m0["kb"], wb_card)))
 
                 # 1) 선택 버튼 1탭 = 선택 확정 + 게이지 시작 (story=0 QA 에선 .38s 뒤 자동 전진)
                 pg.click('#stepCards .card[data-plane="one"] .tap')
@@ -2024,8 +2042,12 @@ def browser_checks(root: Path, base=None):
                     cur = pg.evaluate(R212_JS)
                 check(len(tops) == 5 and len(set(qhs)) == 1 and len(set(ths)) == 1 and len(set(shh)) == 1 and len(set(shw)) == 1,
                       f"{tagm} STEP 01~05 질문 박스·3초 구분·사진 박스 높이 모두 동일 (0px)", str((qhs, ths, shh)))
-                check(max(tops) - min(tops) == 0,
-                      f"{tagm} STEP 01~05 선택 버튼 상단 Y좌표 흔들림 0px", str(tops))
+                # r21.4 확정: 설명(.pts) 이 선택 버튼 위 → 단계별 설명 줄 수가 달라 버튼 Y 는 단계 간 달라진다.
+                # 대신 같은 단계 좌·우 카드 선택 버튼은 같은 Y(0px) + 버튼이 바텀시트 peek 위에 있어야 한다.
+                same_step_y = all(abs(m0["tapGeom"][0]["t"] - m0["tapGeom"][1]["t"]) == 0 for _ in [0])
+                tap_under_sheet = [m0["tapGeom"][0]["b"] - m0["sheetTop"]]
+                check(same_step_y and m0["tapGeom"][0]["t"] == m0["tapGeom"][1]["t"],
+                      f"{tagm} r21.4 같은 단계 좌·우 카드 선택 버튼 상단 Y 동일 (0px)", str([m0["tapGeom"][0]["t"], m0["tapGeom"][1]["t"]]))
                 check(len(errs) == 0, f"{tagm} 콘솔/페이지 에러 0", str(errs[:2]))
                 c.close()
 
@@ -2035,14 +2057,14 @@ def browser_checks(root: Path, base=None):
             pg = c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             r212_open(pg, path)
-            tops6 = []
+            tops6, bottoms6 = [], []
             for i in range(6):
                 mm = pg.evaluate(R212_JS)
-                tops6.append(mm["tapGeom"][0]["t"])
+                tops6.append(mm["tapGeom"][0]["t"]); bottoms6.append(mm["tapGeom"][0]["b"] - mm["sheetTop"])
                 if i < 5:
                     pg.click('#stepCards .card .tap'); pg.wait_for_timeout(650)
-            check(len(tops6) == 6 and max(tops6) - min(tops6) == 0,
-                  f"[r21.2 {key}·blind 390×844] STEP 01~06 선택 버튼 상단 Y좌표 흔들림 0px", str(tops6))
+            check(len(tops6) == 6 and all(x is not None and x <= 795 for x in bottoms6),
+                  f"[r21.4 {key}·blind 390×844] STEP 01~06 선택 버튼 하단 = 바텀시트 peek 위 (겹침 0)", str(bottoms6))
             check(len(errs) == 0, f"[r21.2 {key}·blind 390×844] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
@@ -2070,7 +2092,7 @@ def browser_checks(root: Path, base=None):
             check(len(errs) == 0, f"[r21.2 {key}·photo 390×670] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 
-        # ---- r21.2b/d/e: 스토리 게이지 · 일시정지 · 4장 비교 모달(자동 일시정지) · 모달 게이지 · 재탭 즉시 (KO 390×670 · 4.5초 실측) ----
+        # ---- r21.4 확정(게이지 0): 1탭 즉시 다음 단계 · 돋보기/사진 = 4장 비교 모달(2×2) · 헤더 클릭 확대 0 · 자동 전환 0 (KO 390×670) ----
         c = br.new_context(viewport={"width": 390, "height": 670}, device_scale_factor=2, locale="ko-KR", user_agent=UA_IPHONE, is_mobile=True, has_touch=True)
         c.add_init_script(INIT); c.add_init_script("try { localStorage.setItem('8tg_check_mode', 'blind'); } catch(e){}\n")
         pg = c.new_page(); errs = []
@@ -2080,85 +2102,61 @@ def browser_checks(root: Path, base=None):
         pg.wait_for_function("() => { const s = document.getElementById('screen-step'); return !!(s && !s.hidden && document.querySelectorAll('#stepCards .card').length >= 2); }", timeout=9000)
         pg.wait_for_timeout(500)
         G_JS = r"""() => { const q = s => document.querySelector(s);
-          const w = q('#stepCards .card.chosen .r19-story'), cap = q('#stepCards .card.chosen .r19-story-cap'), tap = q('#stepCards .card.chosen .tap');
-          const m = q('#lightboxModal'), gr = q('#lightboxCompare');
-          const imgs = gr ? [...gr.querySelectorAll('img')].map(i => ({ src: (i.getAttribute('src') || '').split('/').pop(), nw: i.naturalWidth, h: Math.round(i.getBoundingClientRect().height), vis: i.getBoundingClientRect().height > 0 && i.getBoundingClientRect().bottom <= innerHeight + 1 })) : [];
-          return { step: (q('#stepNo') || {}).textContent, story: w ? !w.hidden : null, paused: w ? w.classList.contains('is-paused') : null,
-            cap: cap ? cap.innerText.trim() : null, p: w ? w.getAttribute('data-p') : null, tapDisp: tap ? getComputedStyle(tap).display : null,
-            modalHidden: m ? m.hidden : null, gridHidden: gr ? gr.hidden : null, singleHidden: q('#lightboxImg') ? q('#lightboxImg').hidden : null,
-            imgs: imgs, tags: gr ? [...gr.querySelectorAll('.lb2-tag')].map(e => e.innerText.replace(/\s+/g, ' ').trim()) : [],
-            gStep: q('#lightboxGaugeStep') ? q('#lightboxGaugeStep').textContent.trim() : null,
-            gPause: q('#lightboxGaugePause') ? q('#lightboxGaugePause').textContent.trim() : null,
-            pips: [...document.querySelectorAll('#lightboxGaugePips .lbg-pip')].map(e => e.className),
-            closeVis: q('#lightboxClose') ? q('#lightboxClose').getBoundingClientRect().height : null,
-            gridRect: gr ? (() => { const b = gr.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom) }; })() : null,
-            tapAfter: tap ? getComputedStyle(tap, '::after').animationName : null }; }"""
-        pg.click('#stepCards .card[data-plane="one"] .tap')
-        pg.wait_for_timeout(420)
-        g1 = pg.evaluate(G_JS)
-        check(g1["step"] == "01" and g1["story"] is True and g1["cap"] and "사진을 잠시 눌러 멈춤" in g1["cap"]
-              and g1["tapDisp"] == "flex" and g1["tapAfter"] == "tapSweep",
-              "[r21.2b 게이지] 선택 버튼 1탭 = 선택 확정 + 스토리 게이지 표시(즉시 넘김 0) · 버튼 유지 · 테두리 스윕 1회",
-              str((g1["step"], g1["story"], g1["cap"], g1["tapDisp"], g1["tapAfter"])))
-
-        # 게이지 진행 중 🔍 크게 보기 → 4장(2×2) 모달 · 게이지 자동 일시정지 · 4.8초 대기해도 자동 넘김 0
-        pg.click('#stepCards .card[data-plane="one"] .zoom-btn')
-        pg.wait_for_timeout(450)
-        g2 = pg.evaluate(G_JS)
-        check(g2["modalHidden"] is False and g2["gridHidden"] is False and len(g2["imgs"]) == 4 and all(i["nw"] > 0 and i["vis"] for i in g2["imgs"])
-              and sorted(i["src"] for i in g2["imgs"]) == ["step1_front_op.jpg", "step1_front_tp.jpg", "step1_side_op.jpg", "step1_side_tp.jpg"]
-              and g2["tags"] == ["1번 옆면", "2번 옆면", "1번 정면", "2번 정면"] and g2["closeVis"] and g2["closeVis"] >= 30
-              and g2["gStep"] == "STEP 01 / 06 · 어드레스" and g2["gPause"] == "⏸ 일시정지" and len(g2["pips"]) == 6 and "done one" in g2["pips"][0] and "now" in g2["pips"][0],
-              "[r21.2d/e 모달] 🔍 크게 보기 = 실제 4장(2×2: 1번·2번 × 옆면·정면) + 라벨 + 닫기 ✕ + 상단 게이지(STEP·⏸ 일시정지·핍 6)",
-              str((g2["imgs"], g2["tags"], g2["gStep"], g2["gPause"], g2["pips"])))
-        check(g2["paused"] is True and g2["cap"] and "일시정지" in g2["cap"] and g2["step"] == "01",
-              "[r21.2b 모달] 모달이 열려 있는 동안 진행 게이지 자동 일시정지", str((g2["paused"], g2["cap"])))
-        pg.wait_for_timeout(4800)
-        g3 = pg.evaluate(G_JS)
-        check(g3["step"] == "01" and g3["modalHidden"] is False,
-              "[r21.2b 모달] 4.8초 대기해도 자동으로 다음 단계로 넘어가지 않음 (자동 넘김 0)", str((g3["step"], g3["modalHidden"])))
-        pg.click("#lightboxCompare .lb2-f"); pg.wait_for_timeout(350)
-        g4 = pg.evaluate(G_JS)
-        check(g4["singleHidden"] is False and g4["gridHidden"] is True and g4["step"] == "01",
-              "[r21.2d 모달] 4칸 중 1장 탭 = 그 사진 1장 크게 (모달 유지 · 자동 넘김 0)", str((g4["singleHidden"], g4["gridHidden"])))
-        pg.click("#lightboxImg"); pg.wait_for_timeout(350)
-        g5 = pg.evaluate(G_JS)
-        check(g5["singleHidden"] is True and g5["gridHidden"] is False, "[r21.2d 모달] 1장 다시 탭 = 4장 비교로 복귀", str((g5["singleHidden"], g5["gridHidden"])))
-        pg.click("#lightboxClose"); pg.wait_for_timeout(300)
-        g6 = pg.evaluate(G_JS)
-        check(g6["modalHidden"] is True and g6["paused"] is False,
-              "[r21.2b 모달] 닫기 → 게이지 자동 재개 (모달이 건 일시정지 해제)", str((g6["modalHidden"], g6["paused"])))
-        pg.wait_for_function("() => document.getElementById('stepNo').textContent.trim() !== '01'", timeout=8000)
-        check(True, "[r21.2b 게이지] 재개 후 남은 시간 뒤 다음 단계로 자동 전환")
-
-        # 2단계: 버튼 재탭 = 즉시 다음 단계
-        pg.wait_for_timeout(300)
-        pg.click('#stepCards .card[data-plane="two"] .tap'); pg.wait_for_timeout(300)
+          const gr = q('#lightboxCompare'), m = q('#lightboxModal'), im = q('#lightboxImg');
+          const imgs = gr ? [...gr.querySelectorAll('.lb2-shot img')].map(i => ({ src: (i.getAttribute('src') || '').split('/').pop(), nw: i.naturalWidth, h: Math.round(i.getBoundingClientRect().height), vis: i.getBoundingClientRect().height > 0 && i.getBoundingClientRect().bottom <= innerHeight + 1 })) : [];
+          return { step: (q('#stepNo') || {}).textContent, modalHidden: m ? m.hidden : null, gridHidden: gr ? gr.hidden : null, singleHidden: im ? im.hidden : null,
+            imgs: imgs, heads: gr ? [...gr.querySelectorAll('.lb2-head')].map(e => e.innerText.replace(/\s+/g, ' ').trim()) : [],
+            closeH: q('#lightboxClose') ? Math.round(q('#lightboxClose').getBoundingClientRect().height) : null,
+            gauge: !!q('#lightboxGauge'), singleSrc: im ? (im.getAttribute('src') || '').split('/').pop() : null,
+            pgs: [...document.querySelectorAll('#progress .pg')].map(e => e.className) }; }"""
+        # 1) 선택 버튼 1탭 = 선택 확정 + 즉시 다음 단계 (게이지·대기 0)
         t0 = pg.evaluate("() => performance.now()")
-        pg.click('#stepCards .card[data-plane="two"] .tap')
-        pg.wait_for_function("() => document.getElementById('stepNo').textContent.trim() !== '02'", timeout=3000)
-        dt2 = pg.evaluate("(t) => Math.round(performance.now() - t)", t0)
-        check(dt2 <= 600 and pg.evaluate("() => document.getElementById('stepNo').textContent") == "03",
-              "[r21.2b 게이지] 게이지 진행 중 선택 버튼 다시 탭 = 즉시 다음 단계 (4.5초 대기 0)", f"{dt2}ms")
-
-        # 3단계: 사진 탭 = 일시정지 · 4.8초 정지 유지 · 다시 탭 = 재개
-        pg.wait_for_timeout(250)
-        pg.click('#stepCards .card[data-plane="one"] .tap'); pg.wait_for_timeout(350)
-        pg.click('#stepCards .card.chosen .card-shot img'); pg.wait_for_timeout(350)
+        pg.click('#stepCards .card[data-plane="one"] .tap')
+        pg.wait_for_function("() => document.getElementById('stepNo').textContent.trim() !== '01'", timeout=3000)
+        dt1 = pg.evaluate("(t) => Math.round(performance.now() - t)", t0)
+        g1 = pg.evaluate(G_JS)
+        check(dt1 <= 600 and g1["step"] == "02" and "done one" in g1["pgs"][0] and g1["pgs"][1] == "pg now",
+              "[r21.4 즉시전환] 선택 버튼 1탭 = 선택 확정 + 즉시 다음 단계 (게이지·자동 대기 0 · ≤600ms)",
+              str((dt1, g1["step"], g1["pgs"][:2])))
+        # 2) 이전 단계로 → 돋보기 클릭 → 4장 비교 모달(2×2)
+        pg.click("#backBtn"); pg.wait_for_timeout(400)
+        pg.click('#stepCards .card[data-plane="one"] .zoom-btn'); pg.wait_for_timeout(500)
+        g2 = pg.evaluate(G_JS)
+        check(g2["modalHidden"] is False and g2["gridHidden"] is False and g2["singleHidden"] is True and len(g2["imgs"]) == 4
+              and all(i["nw"] > 0 and i["vis"] for i in g2["imgs"])
+              and sorted(i["src"] for i in g2["imgs"]) == ["step1_front_op.jpg", "step1_front_tp.jpg", "step1_side_op.jpg", "step1_side_tp.jpg"]
+              and g2["heads"] == ["1번 One plane · 옆면", "2번 Two plane · 옆면", "1번 One plane · 정면", "2번 Two plane · 정면"]
+              and g2["closeH"] and g2["closeH"] >= 30 and g2["gauge"] is False,
+              "[r21.4 모달] 돋보기 = 4장 비교(2×2: 옆면 2 + 정면 2) · 라벨 4 · 닫기 ✕ · 상단 게이지 0(삭제)",
+              str((g2["imgs"], g2["heads"], g2["closeH"], g2["gauge"])))
+        # 3) 3.2초 대기 → 자동 전환 0 (모달 유지)
+        pg.wait_for_timeout(3200)
+        g3 = pg.evaluate(G_JS)
+        check(g3["step"] == "01" and g3["modalHidden"] is False and g3["gridHidden"] is False,
+              "[r21.4 모달] 3.2초 대기해도 자동으로 다음 단계로 넘어가지 않음 (자동 전환 0)", str((g3["step"], g3["modalHidden"])))
+        # 4) 헤더(라벨·아이콘) 클릭 = 확대 0 (r21.4b IMG_7280 수리)
+        pg.click("#lightboxCompare .lb2-f .lb2-head"); pg.wait_for_timeout(300)
+        g4 = pg.evaluate(G_JS)
+        check(g4["singleHidden"] is True and g4["gridHidden"] is False,
+              "[r21.4b 모달] 헤더(.lb2-head) 클릭 → 확대 안 됨 (4장 비교 유지)", str((g4["singleHidden"], g4["gridHidden"])))
+        # 5) 사진 탭 = 1장 확대 → 다시 탭 = 4장 비교 복귀
+        pg.click("#lightboxCompare .lb2-f .lb2-shot img"); pg.wait_for_timeout(350)
+        g5 = pg.evaluate(G_JS)
+        check(g5["singleHidden"] is False and g5["gridHidden"] is True and g5["singleSrc"] in ("step1_side_op.jpg", "step1_side_tp.jpg", "step1_front_op.jpg", "step1_front_tp.jpg"),
+              "[r21.4 모달] 4칸 중 사진 탭 = 그 스윙 사진 1장 확대", str((g5["singleHidden"], g5["gridHidden"], g5["singleSrc"])))
+        pg.click("#lightboxImg"); pg.wait_for_timeout(350)
+        g6 = pg.evaluate(G_JS)
+        check(g6["singleHidden"] is True and g6["gridHidden"] is False, "[r21.4 모달] 1장 다시 탭 = 4장 비교로 복귀", str((g6["singleHidden"], g6["gridHidden"])))
+        pg.click("#lightboxClose"); pg.wait_for_timeout(300)
         g7 = pg.evaluate(G_JS)
-        check(g7["paused"] is True and g7["cap"] == "일시정지됨 · 다시 눌러 계속",
-              "[r21.2b 일시정지] 선택 카드 사진 탭 = 즉시 일시정지 ('일시정지됨 · 다시 눌러 계속')", str((g7["paused"], g7["cap"])))
-        pg.wait_for_timeout(4800)
+        check(g7["modalHidden"] is True and g7["step"] == "01", "[r21.4 모달] 닫기 ✕ → 모달 닫힘 · 단계 유지", str((g7["modalHidden"], g7["step"])))
+        # 6) 카드 사진 탭 = 바로 4장 비교 모달 (r21.4)
+        pg.click('#stepCards .card[data-plane="one"] .card-shot'); pg.wait_for_timeout(500)
         g8 = pg.evaluate(G_JS)
-        check(g8["step"] == "03" and g8["paused"] is True,
-              "[r21.2b 일시정지] 일시정지 상태로 4.8초 대기 → 자동 넘김 0", str((g8["step"], g8["paused"])))
-        pg.click('#stepCards .card.chosen .card-shot img'); pg.wait_for_timeout(350)
-        g9 = pg.evaluate(G_JS)
-        check(g9["paused"] is False, "[r21.2b 일시정지] 사진 다시 탭 = 계속 (재개)", str(g9["paused"]))
-        pg.click('#stepCards .card.chosen .r19-story-pause'); pg.wait_for_timeout(200)
-        check(pg.evaluate("() => document.querySelector('#stepCards .card.chosen .r19-story').classList.contains('is-paused')") is True,
-              "[r21.2b 일시정지] ⏸ 버튼 = 일시정지 토글 동작")
-        check(len(errs) == 0, "[r21.2b~e 게이지/모달] 콘솔/페이지 에러 0", str(errs[:2]))
+        check(g8["modalHidden"] is False and g8["gridHidden"] is False,
+              "[r21.4 모달] 카드 사진 탭 = 바로 4장 비교 모달", str((g8["modalHidden"], g8["gridHidden"])))
+        pg.click("#lightboxClose"); pg.wait_for_timeout(250)
+        check(len(errs) == 0, "[r21.4 즉시전환·모달] 콘솔/페이지 에러 0", str(errs[:2]))
         c.close()
 
         # ---- r21.2c: 씰 84px · 우측 사진 겹침 0(≥8px) · 번짐 0 · 3D 스탬프(착지 0.62s) · Web Audio 동기 사운드(소리 꺼짐 존중) ----
@@ -2196,13 +2194,13 @@ def browser_checks(root: Path, base=None):
             mid = pg.evaluate("""() => { const s = getComputedStyle(document.querySelector('#resHeroSeal .seal-img')); const col = document.getElementById('resHeroSeal');
               return { anim: s.animationName, dur: s.animationDuration, cls: col.classList.contains('uxm-seal-stamp'), seq: window.__uxmImpactSeq || null }; }""")
             if sound_flag == "0":
-                check(mid["anim"] == "uxmSealDrop3D" and mid["dur"] == "0.95s" and mid["cls"] is True and mid["seq"] and mid["seq"].get("stamped") is True and mid["seq"].get("peakAt") == 620,
-                      "[r21.2c 스탬프] 다시 재생 = 3D 스핀 낙하(uxmSealDrop3D · 0.95s) 재실행 · 착지 0.62s", str(mid))
+                check(mid["anim"] == "uxmSealDrop3D" and mid["dur"] == "1s" and mid["cls"] is True and mid["seq"] and mid["seq"].get("stamped") is True and mid["seq"].get("peakAt") == 880,
+                      "[r21.2c 스탬프] 다시 재생 = 3D 스핀 낙하(uxmSealDrop3D · 1s · r21.5) 재실행 · 착지 0.88s", str(mid))
             pg.wait_for_timeout(650)
             snd = pg.evaluate("() => window.__uxmStampSound || null")
             if sound_flag == "1":
-                check(snd is not None and (snd.get("impact") == 620 or snd.get("skipped") == "no-audio"),
-                      "[r21.2c 사운드] 소리 켜짐 → 스탬프 사운드 재생 (스핀 0~620ms · 착지 임팩트 620ms)", str(snd))
+                check(snd is not None and (snd.get("impact") == 880 or snd.get("skipped") == "no-audio"),
+                      "[r21.2c 사운드] 소리 켜짐 → 스탬프 사운드 재생 (스핀 0~880ms · 착지 임팩트 880ms · r21.5)", str(snd))
             else:
                 check(snd is not None and snd.get("skipped") == "sound-off",
                       "[r21.2c 사운드] 소리 꺼짐(기본) → 스탬프 사운드 0 (기존 소리 정책 존중)", str(snd))
@@ -2719,6 +2717,7 @@ def browser_checks(root: Path, base=None):
             opacity: opts.map(o => getComputedStyle(o).opacity),
             border: opts.map(o => getComputedStyle(o).borderTopWidth + ' ' + getComputedStyle(o).borderTopColor),
             checkMark: opts.map(o => getComputedStyle(o, '::after').content),
+            ringOnSel: (() => { const r = q('.r216-seg-ring'); const a = opts.find(o => o.getAttribute('aria-checked') === 'true'); if (!r || !a) return false; const rr = r.getBoundingClientRect(), ar = a.getBoundingClientRect(); return Math.abs((rr.x + rr.width / 2) - (ar.x + ar.width / 2)) < 3 && Math.abs(rr.width - ar.width) < 4; })(),
             start: q('#startBtn') ? q('#startBtn').innerText.trim() : null,
             note: q('#modeNote') ? q('#modeNote').innerText.trim() : null };
         }"""
@@ -2738,9 +2737,10 @@ def browser_checks(root: Path, base=None):
                   f"[r21.1 3모드 {tag}] 순서 = {' · '.join(labels)} · 기본 = 가장 왼쪽 선택", str((m0["order"], m0["checked"])))
             check(m0["opacity"][0] == "1" and m0["opacity"][1] == "0.68" and m0["opacity"][2] == "0.68",
                   f"[r21.1 3모드 {tag}] 안 고른 2칸 opacity .68 · 고른 1칸 1", str(m0["opacity"]))
-            check((m0["border"][0].startswith("2.5px") or m0["border"][0].startswith("2px") or m0["border"][0].startswith("3px"))
-                  and "143, 18, 22" in m0["border"][0],
-                  f"[r21.1 3모드 {tag}] 고른 1칸 크림슨 테두리", str(m0["border"][0]))
+            # r21.6: 고른 1칸 테두리 = 투명(링이 대신) + r216-seg-ring 슬라이딩 선택 링이 고른 칸을 덮는다
+            _b0 = (m0["border"][0] or "").strip()
+            check(("transparent" in _b0 or _b0.endswith(", 0)") or _b0.endswith("0)")) and m0.get("ringOnSel") is True,
+                  f"[r21.6 3모드 {tag}] 고른 1칸 = 테두리 대신 r216-seg-ring 슬라이딩 링이 덮음", str((m0["border"][0], m0.get("ringOnSel"))))
             check("✓" in (m0["checkMark"][0] or ""), f"[r21.1 3모드 {tag}] 고른 1칸 ✓ 체크 강조", str(m0["checkMark"][0]))
             check(m0["start"] == starts[0], f"[r21.1 3모드 {tag}] 시작 버튼 = '{starts[0]}'", str(m0["start"]))
             for idx, mode in ((1, "photo"), (2, "study"), (0, "blind")):
@@ -3009,7 +3009,7 @@ def browser_checks(root: Path, base=None):
                   f"[r19 {key} STEP] 굵게 표시한 단어는 기존 문구 그대로(문구 변경 0)", str(st["kwTxt"][:3]))
             check(st["fhOver"] and st["fhOver"][0] <= st["fhOver"][1] + 1 and st["docW"] <= 390,
                   f"[r19 {key} STEP] 흐름 힌트 잘림 0 · 가로 넘침 0", str((st["fhOver"], st["docW"])))
-            check(st["storyHidden"] is True and st["storyN"] == 2, f"[r19 {key} STEP] 선택 전 스토리 바 숨김(hidden · 카드 2장 오버레이)")
+            check(st["storyN"] == 0, f"[r19 {key} STEP] r21.4 스토리 게이지 완전 삭제 (.r19-story 0건)", str(st["storyN"]))
             check(len(errs) == 0, f"[r19 {key} 글씨] 콘솔/페이지 에러 0", str(errs[:2]))
             c.close()
 

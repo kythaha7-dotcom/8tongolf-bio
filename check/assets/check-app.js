@@ -4904,6 +4904,7 @@
       ? "아래 이미지를 꾹 눌러 ‘사진에 저장’ 하세요."
       : "아래 이미지를 꾹 눌러 \"사진에 저장\" 하거나, 사진 저장 버튼으로 저장하십시오.";
     m.hidden = false;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("release_modal_open", { page: "check", kind: key }); } catch (e) {}
   }
   if ($("relTwistBtn")) $("relTwistBtn").addEventListener("click", function () { openReleaseModal("twist"); });
   if ($("relThroughBtn")) $("relThroughBtn").addEventListener("click", function () { openReleaseModal("through"); });
@@ -7404,6 +7405,7 @@
   function shareResult() {
     var code = STATE.code || codeFromDom(); if (!code) return;
     var o = STATE.o, t = STATE.t, kind = STATE.kind, phrase, url;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("result_share_click", { page: "check", kind: kind, via: (typeof navigator !== "undefined" && navigator.share) ? "share" : "copy" }); } catch (e) {}
     if (IS_EN) {
       phrase = kind === "pure-one" ? "I got Pure One Plane 6/6!" : (kind === "pure-two" ? "I got Pure Two Plane 6/6!" : ("I got Mixed (One " + o + " \u00b7 Two " + t + ")!"));
       phrase += " Are you One Plane or Two Plane?";
@@ -7431,11 +7433,13 @@
   /* 2-1: 1-line problem summary copy */
   on("resPatternCopyBtn", function () {
     var code = STATE.code || codeFromDom(); if (!code) return;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("pattern_copy", { page: "check", kind: STATE.kind }); } catch (e) {}
     copyText(patternLine(code), T.toastPat);
   });
   /* 2-3: short share-link copy */
   on("resShortLinkBtn", function () {
     var code = STATE.code || codeFromDom(); if (!code) return;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("link_copy", { page: "check", kind: STATE.kind }); } catch (e) {}
     copyText(shortUrl(code), T.toastLink);
   });
 

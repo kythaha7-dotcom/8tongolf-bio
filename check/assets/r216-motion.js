@@ -66,6 +66,7 @@
     function setOpen(v) {
       isOpen = !!v;
       if (isOpen) ensureFilter();
+      if (isOpen) { try { if (typeof window.__8tEv === "function") window.__8tEv("save_menu_open", { page: document.documentElement.getAttribute("lang") === "en" ? "en" : "check" }); } catch (e) {} }
       wrap.setAttribute("data-open", isOpen ? "1" : "0");
       btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
       if (!RM) {

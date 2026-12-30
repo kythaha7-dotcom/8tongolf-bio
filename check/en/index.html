@@ -5576,6 +5576,7 @@ body{letter-spacing:-.005em}
       ? "Press and hold the image below to ‘Save to Photos’."
       : "Press and hold the image below to “Save to Photos”, or save it with the button.";
     m.hidden = false;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("release_modal_open", { page: "en", kind: key }); } catch (e) {}
   }
   if ($("relTwistBtn")) $("relTwistBtn").addEventListener("click", function () { openReleaseModal("twist"); });
   if ($("relThroughBtn")) $("relThroughBtn").addEventListener("click", function () { openReleaseModal("through"); });
@@ -7850,6 +7851,7 @@ body{letter-spacing:-.005em}
   function shareResult() {
     var code = STATE.code || codeFromDom(); if (!code) return;
     var o = STATE.o, t = STATE.t, kind = STATE.kind;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("result_share_click", { page: "en", kind: kind, via: (typeof navigator !== "undefined" && navigator.share) ? "share" : "copy" }); } catch (e) {}
     var phrase = kind === "pure-one" ? "I got Pure One Plane 6/6!" : (kind === "pure-two" ? "I got Pure Two Plane 6/6!" : ("I got Mixed (One " + o + " \u00b7 Two " + t + ")!"));
     phrase += " Are you One Plane or Two Plane?";
     var url = shortUrl(code) + "&utm_source=share&utm_medium=referral";
@@ -7869,10 +7871,12 @@ body{letter-spacing:-.005em}
 
   on("resPatternCopyBtn", function () {
     var code = STATE.code || codeFromDom(); if (!code) return;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("pattern_copy", { page: "en", kind: STATE.kind }); } catch (e) {}
     copyText(patternLine(code), T.toastPat);
   });
   on("resShortLinkBtn", function () {
     var code = STATE.code || codeFromDom(); if (!code) return;
+    try { if (typeof window.__8tEv === "function") window.__8tEv("link_copy", { page: "en", kind: STATE.kind }); } catch (e) {}
     copyText(shortUrl(code), T.toastLink);
   });
 
@@ -8498,6 +8502,6 @@ body{letter-spacing:-.005em}
   } catch (e) {}
 })();
 </script>
-<script src="../assets/r216-motion.js?v=20261230r2160"></script>
+<script src="../assets/r216-motion.js?v=20261231r2161"></script>
 </body>
 </html>
