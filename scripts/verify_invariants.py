@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2120" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2120 (r21.2)")
-    check("check-app.css?v=20261230r2120" in ko and "check-app.css?v=20261230r2120" in en,
+    check("check-app.js?v=20261230r2130" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2130 (r21.2)")
+    check("check-app.css?v=20261230r2130" in ko and "check-app.css?v=20261230r2130" in en,
           "check-app.css 캐시 버스터 = ?v=20261230r2112 (r21.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r2120" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2120 (r21.2)")
+    check("check-app-tail.js?v=20261230r2130" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2130 (r21.2)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -596,8 +596,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r2120") == 5 and en.count("?v=20261230r2120") == 5 and "20261230r2112" not in ko and "20261230r2112" not in en,
-          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2120 (r21.2 · css·js·tail·seal·sheet)")
+    check(ko.count("?v=20261230r2130") == 5 and en.count("?v=20261230r2130") == 5 and "20261230r2112" not in ko and "20261230r2112" not in en,
+          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2130 (r21.2 · css·js·tail·seal·sheet)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -772,7 +772,7 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r2120' in html and f'{pre}r211-seal.js?v=20261230r2120' in html,
+        check(f'{pre}r211-sheet.js?v=20261230r2130' in html and f'{pre}r211-seal.js?v=20261230r2130' in html,
               f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
@@ -1013,9 +1013,9 @@ def static_checks(root: Path):
     check('id="homeWhyBtn"' in home and 'id="homeWhyModal"' in home and '세상에 골프 이론이 너무 많이 섞여서 뒤죽박죽입니다.' in home and '왜 만들었나?</h2>' in home and '하지만 원플레인과 투플레인, <b>둘로 나누면 다 풀립니다.</b>' in home and '헷갈리지 않고 내 기준 하나를 잡고 편하게 운동하실 수 있도록 만들었습니다.' in home
           and "기획·분석 김윤택 프로 · 8TONGOLF (@8tongolf)" in home and "왜 만들었나?" in home,
           "r21.2j 홈 '왜 만들었나?' 펼치기 버튼 + 설명 모달 (IMG_7251 · B안)")
-    check("seal_pure_' + sSide + '.png?v=20261230r2120" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2120"' in js_ko
-          and "seal_pure_' + sSide + '.png?v=20261230r2120" in en and "'seal_pure_' + side + '.png?v=20261230r2120" in seal_txt,
-          "r21.2k 새 왁스 씰(SWINGER 정본) 캐시버스터 ?v=20261230r2120 — 화면·카드 PNG·PDF 공통")
+    check("seal_pure_' + sSide + '.png?v=20261230r2130" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2130"' in js_ko
+          and "seal_pure_' + sSide + '.png?v=20261230r2130" in en and "'seal_pure_' + side + '.png?v=20261230r2130" in seal_txt,
+          "r21.2k 새 왁스 씰(SWINGER 정본) 캐시버스터 ?v=20261230r2130 — 화면·카드 PNG·PDF 공통")
 
     # ⑨ r21.1c — 혼합형 '빈 인증 슬롯' 실루엣 (순수 씰과 1:1 동일 좌표)
     check(".seal-ghost{" in css_txt and "opacity:.26" in css_txt and ".seal-ribbon.is-pending{" in css_txt

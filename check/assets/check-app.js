@@ -1226,7 +1226,7 @@
         window.__8tg21Asset = 'assets/';
         sealCol.innerHTML = (window.__8tg21SealHtml
           ? window.__8tg21SealHtml(sSide, '순수 6/6 인증')
-          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2120" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
+          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2130" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -2403,7 +2403,7 @@
       jobs.push(loadDrawableImage(sp.src, { probe: true, bust: !!opts.fresh }).then(function (im) { return ["step:" + sp.key, im]; }));
     });
     if (needSeal && !sealOk) {
-      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2120", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
+      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2130", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
     }
     if (!WM_WHITE) {
       jobs.push(loadDrawableImage("assets/logo_wordmark_white.png", { probe: true, timeout: 4000 }).then(function (im) { return ["wm", im]; }, function () { return ["wm", null]; }));
