@@ -194,8 +194,9 @@ def static_checks(root: Path):
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
     check("check-app.js?v=20261230r2160" in ko,
           "/check/ check-app.js 캐시 버스터 = ?v=20261230r2160 (r21.6)")
-    check("check-app.css?v=20261230r2160" in ko and "check-app.css?v=20261230r2160" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2160 (r21.6 · ko/en)")
+    check("check-app.css?v=20261231r2161" in ko and "check-app.css?v=20261231r2161" in en
+          and "check-app.css?v=20261230r2160" not in ko and "check-app.css?v=20261230r2160" not in en,
+          "check-app.css 캐시 버스터 = ?v=20261231r2161 (r21.7 STEP 인앱 압축 · ko/en)")
     check("r216-motion.js?v=20261230r2160" in ko and "r216-motion.js?v=20261230r2160" in en
           and (root / "check/assets/r216-motion.js").exists(),
           "r21.6 공용 모션 스크립트 r216-motion.js?v=20261230r2160 — KO·EN 둘 다 로드")
@@ -622,10 +623,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 3
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 2
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 2 and ko.count("?v=20261231r2161") == 1
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 1 and en.count("?v=20261231r2161") == 1
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.6 /check/ ?v= (2145 6 · 2150 5 · 2160 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2160 2 = css·r216-motion.js) · 구 버스터 0")
+          "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2160 2 = check-app.js·r216-motion.js · 2161 1 = css) · /check/en/ (2145 8 · 2150 7 · 2160 1 = r216-motion.js · 2161 1 = css) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -1257,6 +1258,30 @@ def static_checks(root: Path):
           and "r216-reveal-step" in mot and "r216-reveal-result" in mot and "r216-clip-pop" in mot and "r216-tcheck" in mot
           and "r216-dotpill" not in mot,
           "r21.6 r216-motion.js = 탭 슬라이딩(모드 3탭 선택 링) · 클립패스 리빌(인트로→STEP·결과·모달) · 성공 체크 토스트 (숨김 처리된 미리보기 점에는 미적용)")
+
+    # ── r21.7 (2026-12-31) — IMG_7302 인스타 인앱(390×660~690) STEP 상단 여백 압축: 선택 버튼이 바텀시트 peek 위에 노출 ──
+    check("r21.7 (2026-12-31)" in css_txt
+          and "#stepGuide{padding:2px 8px !important;margin:0 0 1px !important;font-size:13px !important" in css_txt
+          and "#screen-step .qbox{margin-top:3px !important;padding:3px 9px 3px !important}" in css_txt
+          and "#screen-step .qbox .qtext{margin:2px 0 0 !important;font-size:15px !important;line-height:1.3 !important;min-height:0 !important}" in css_txt
+          and "#screen-step .three{margin:1px 2px 0 !important;font-size:12.5px !important;line-height:1.3 !important;gap:5px !important;min-height:0 !important;flex-wrap:nowrap !important" in css_txt,
+          "r21.7 STEP 상단 리듬 압축 = 안내 띠·STEP 행·확인 질문·3초 구분 여백 축소 (≤959.98px · KO·EN 공통) · 글씨 15px·13px 가독성 유지")
+    check("@media (max-width:959.98px) and (max-height:760px)" in css_txt
+          and "@media (max-width:959.98px) and (max-height:700px)" in css_txt
+          and "#stepCards .card .card-shot{height:172px !important;aspect-ratio:auto !important}" in css_txt.replace("\n  ", "").replace("\n", " ").replace("#stepCards.photo .card .card-shot", "") or ("height:172px !important" in css_txt and "aspect-ratio:auto !important" in css_txt)
+          and "height:132px !important" in css_txt
+          and "object-fit:cover !important" in css_txt,
+          "r21.7 인앱 높이 대응 = ≤760px 사진 172px · ≤700px 사진 132px (cover · 비율 유지 crop) · 설명 행간 13→12.5px / EN 12.5→11.5px")
+    check("/* ═══ 2026-12-31 r21.7 EN" in en
+          and "#screen-step .step-bar{flex-wrap:nowrap !important;gap:4px !important;min-height:24px !important}" in en
+          and "#screen-step .step-bar .step-head h2{font-size:17px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important" in en,
+          "r21.7 EN = step-bar 한 줄 고정(nowrap · 24px) · 긴 단계명 17px · 상단 여백 압축 (KO·EN 동일 적용)")
+    check("#stepCards .card .tap{\n  order:3 !important;" in css_txt and "height:38px !important;" in css_txt,
+          "r21.7 선택 버튼 확정 디자인 유지 = order 3(설명 아래) · 38px · 색·카드 순서 불변")
+    import re as _re_r217
+    _r217_block = css_txt.split("r21.7 (2026-12-31)")[-1]
+    check(not _re_r217.search(r"#[0-9A-Fa-f]{3,8}\b", _r217_block),
+          "r21.7 브랜드 색(#89CADC·#FEFDE1·#D4AF37·매트 블랙) 변경 0 (새 색상값 추가 없음)")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────

@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2160">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261231r2161">
 <script src="../assets/r211-seal.js?v=20261230r2150"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
@@ -125,6 +125,15 @@ body{letter-spacing:-.005em}
   .site-foot .foot-tag{font-size:clamp(8px,.56vw,10px) !important}
   .site-foot .fine{font-size:clamp(8px,.56vw,10px) !important}
   .site-foot .foot-credit{font-size:clamp(8px,.56vw,10px) !important}
+}
+/* ═══ 2026-12-31 r21.7 EN — 인스타 인앱 좁은 화면 STEP 상단 압축 (step-bar 한 줄 고정 · 상단 여백) ═══ */
+@media (max-width:959.98px){
+  #screen-step .step-bar{flex-wrap:nowrap !important;gap:4px !important;min-height:24px !important}
+  #screen-step .step-bar .progress{min-width:22px !important;max-width:110px !important}
+  #screen-step .step-bar .step-head{flex:0 1 auto !important;margin:0 0 0 auto !important;min-width:0 !important;gap:4px !important}
+  #screen-step .step-bar .step-head h2{font-size:17px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;letter-spacing:-.045em !important;line-height:1.05 !important}
+  #screen-step .step-bar .step-numeral{width:22px !important;height:22px !important;font-size:13px !important}
+  #screen-step .step-bar .step-photo-day{font-size:9px !important}
 }
 </style>
 
