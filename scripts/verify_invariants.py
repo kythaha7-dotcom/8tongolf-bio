@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r211" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r211 (r21.1)")
-    check("check-app.css?v=20261230r211" in ko and "check-app.css?v=20261230r211" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r211 (r21.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r211" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r211 (r21.1)")
+    check("check-app.js?v=20261230r2112" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2112 (r21.1)")
+    check("check-app.css?v=20261230r2112" in ko and "check-app.css?v=20261230r2112" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2112 (r21.1 · ko/en)")
+    check("check-app-tail.js?v=20261230r2112" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2112 (r21.1)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -593,8 +593,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r211") == 5 and en.count("?v=20261230r211") == 3,
-          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r211 (r21.1 · css·js·tail·seal·sheet)")
+    check(ko.count("?v=20261230r2112") == 5 and en.count("?v=20261230r2112") == 3,
+          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2112 (r21.1 · css·js·tail·seal·sheet)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -668,7 +668,7 @@ def static_checks(root: Path):
         ('class="peek-title"', '닫힘 핸들 레슨 안내 · 스튜디오 · 채널'),
         ('id="sheetClose"', '✕ 닫기'),
         ('id="scrim"', '스크림'),
-        ('<a class="check-card" href="https://8tongolf.com/check/?start=1"', '#1 홈 CTA → /check/?start=1'),
+        ('<a class="check-card" id="homeCheckCard" href="https://8tongolf.com/check/?start=1&mode=blind"', '#1 홈 CTA → /check/?start=1&mode=…'),
     ):
         check(frag in home, f"홈 r21 {label}")
     check("1:1 원플레인 바디스윙 레슨" in home and "월 15명 한정" in home and "예약제 프라이빗 스튜디오" in home,
@@ -768,7 +768,7 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r211' in html and f'{pre}r211-seal.js?v=20261230r211' in html,
+        check(f'{pre}r211-sheet.js?v=20261230r2112' in html and f'{pre}r211-seal.js?v=20261230r2112' in html,
               f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
@@ -876,6 +876,38 @@ def static_checks(root: Path):
     check(f'<meta name="description" content="{SEO_D}">' in home and f'<meta property="og:description" content="{SEO_D}">' in home
           and f'<meta name="twitter:description" content="{SEO_D}">' in home,
           "홈 r21.1 description·og:description·twitter:description 통일 (원플·투플 8초 판정 + 무료 교정표)")
+
+    # ⑧ r21.1b — 홈 첫 화면 3모드 알약 1줄 (IMG_7225 A안 원문 · 0스크롤)
+    check('id="homeModeRow"' in home and home.count('class="hmp"') == 3
+          and 'data-mode="blind" role="radio" aria-checked="true"' in home
+          and '>정답 숨김<' in home and '>사진만 보고<' in home and '>설명 보며<' in home,
+          "홈 r21.1b 3모드 알약 1줄 = 정답 숨김(기본 ✓) · 사진만 보고 · 설명 보며")
+    check(".hmp{position:relative;display:flex" in home and '.hmp[aria-checked="true"]{opacity:1;' in home
+          and "opacity:.68" in home,
+          "홈 r21.1b 안 고른 2칸 opacity .68 · 고른 1칸 크림슨 2px + ✓")
+    check("'https://8tongolf.com/check/?start=1&mode=' + mode" in home
+          and "정답 숨김으로 바로 시작" in home and "사진만 보고 바로 시작" in home and "설명 보며 바로 시작" in home,
+          "홈 r21.1b CTA 문구·href 실시간 연동 (?start=1&mode=blind|photo|study)")
+    check("가장 정확 · 추천" in home and "가장 빠름" in home and "입문" in home,
+          "홈 r21.1b 모드 부제 = 가장 정확 · 추천 / 가장 빠름 / 입문")
+    check("@media (max-height:720px)" in home and ".check-card{margin-top:4px;margin-left:9px;margin-right:9px}" in home
+          and ".fig-shot img{max-height" not in home,
+          "홈 r21.1b 390×670 인앱 0스크롤 보정 (정본 사진 비율 유지 · 카드 폭 비례 축소)")
+
+    # ⑨ r21.1c — 혼합형 '빈 인증 슬롯' 실루엣 (순수 씰과 1:1 동일 좌표)
+    check(".seal-ghost{" in css_txt and "opacity:.26" in css_txt and ".seal-ribbon.is-pending{" in css_txt
+          and "border:1.5px dashed rgba(143,18,22,.55)" in css_txt,
+          "r21.1c 혼합형 빈 슬롯 CSS = 실루엣 opacity .26 + 점선 링·리본")
+    check("1단계 남음" in js_ko and "2단계 남음" in js_ko and "방향 선택 전" in js_ko and "__8tg21SealGhostArt" in js_ko,
+          "check-app.js r21.1c 혼합형 대기 문구 (1단계/2단계/3:3)")
+    check("PENDING · " in js_en and "1 STEP LEFT" in js_en and "2 STEPS LEFT" in js_en and "SPLIT 3:3" in js_en
+          and "__8tg21SealGhostArt" in js_en,
+          "/check/en/ r21.1c 혼합형 대기 문구 (PENDING · 1/2 STEPS LEFT · SPLIT 3:3)")
+    check('if (d.kind === "mixed") return "two";' in js_ko and 'if (d.kind === "mixed") return "two";' in js_en,
+          "r21.1c 카드 PNG 혼합형도 씰 이미지 로드(실루엣용)")
+    check('var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed");' in js_ko
+          and 'var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed");' in js_en,
+          "r21.1c 혼합형도 순수와 동일한 씰 칸(좌표) 확보")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -2275,7 +2307,11 @@ def browser_checks(root: Path, base=None):
             pg = c.new_page()
             boot_wait_ok = True
             goto_check(pg, base + path + "?notrack=1&r=" + code, None)
-            pg.wait_for_timeout(2600)
+            try:
+                pg.wait_for_function("() => { const i = window.__resultSealInfo; return !!(i && (i.drawn === true || i.pending === true)); }", timeout=12000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(600)
             sl = pg.evaluate(SEAL211_JS)
             tag3 = f"[r21.1 씰 {tag}]"
             check(sl["img"] is not None and 104 <= sl["img"]["w"] <= 118,
@@ -2325,6 +2361,115 @@ def browser_checks(root: Path, base=None):
                   f"[r21.1 추적 {tag}] sheet_open 에 utm_source 병합", str(hit.get("sheet_open")))
             check(hit.get("check_start") == src,
                   f"[r21.1 추적 {tag}] check_start 에 utm_source 병합 (이벤트명 버그 수리)", str(hit.get("check_start")))
+            c.close()
+
+        # ---- r21.1b: 홈 첫 화면 3모드 알약 (390×670 인앱 · 390×844 모두 0스크롤 · CTA 문구/href 연동 · 3모드 전부 STEP 01 직행) ----
+        HOME_MODE_JS = r"""() => {
+          const q = s => document.querySelector(s);
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), h:Math.round(b.height), w:Math.round(b.width)}; };
+          const sh = q('#sheet'), card = q('#homeCheckCard');
+          return { vh: innerHeight, docH: document.documentElement.scrollHeight, vw: innerWidth, docW: document.documentElement.scrollWidth,
+            pills: r(q('#homeModeRow')), hint: q('#homeModeHint') ? q('#homeModeHint').textContent.trim() : null,
+            card: r(card), cta: r(q('.ccta')), ctaText: q('#homeCtaLabel') ? q('#homeCtaLabel').textContent.trim() : null,
+            href: card ? card.getAttribute('href') : null,
+            checked: [...document.querySelectorAll('.hmp')].map(b => b.getAttribute('aria-checked')),
+            opacity: [...document.querySelectorAll('.hmp')].map(b => getComputedStyle(b).opacity),
+            names: [...document.querySelectorAll('.hmp .hmp-t')].map(b => b.textContent.trim()),
+            sheetTop: sh ? Math.round(sh.getBoundingClientRect().top) : null,
+            resume: r(q('#resumeCheck')) };
+        }"""
+        MODE_EXPECT = (("blind", "정답 숨김으로 바로 시작", "가장 정확 · 추천"), ("photo", "사진만 보고 바로 시작", "가장 빠름"), ("study", "설명 보며 바로 시작", "입문"))
+        for w, h in ((390, 670), (390, 844)):
+            c = ctx_new(UA_IPHONE, w, h, True)
+            pg = c.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            goto_check(pg, base + "/?notrack=1&instant=1", None)
+            pg.wait_for_timeout(900)
+            m = pg.evaluate(HOME_MODE_JS)
+            tag = f"[r21.1b 홈 @390×{h}]"
+            check(m["pills"] is not None and 29 <= m["pills"]["h"] <= 34,
+                  f"{tag} 첫 화면 3모드 알약 1줄 높이 30~34px", str(m["pills"]))
+            check(m["names"] == ["정답 숨김", "사진만 보고", "설명 보며"] and m["checked"] == ["true", "false", "false"],
+                  f"{tag} 이름·기본 선택 = 정답 숨김(✓) · 사진만 보고 · 설명 보며", str((m["names"], m["checked"])))
+            check(m["opacity"][0] == "1" and m["opacity"][1] == "0.68" and m["opacity"][2] == "0.68",
+                  f"{tag} 안 고른 2칸 opacity .68", str(m["opacity"]))
+            check(m["ctaText"] == "정답 숨김으로 바로 시작" and m["hint"] == "가장 정확 · 추천"
+                  and "start=1&mode=blind" in (m["href"] or ""),
+                  f"{tag} CTA = '정답 숨김으로 바로 시작' · href ?start=1&mode=blind", str((m["ctaText"], m["href"])))
+            scroll_ok = m["docH"] <= h + 1 and m["card"] and m["card"]["b"] <= (m["sheetTop"] or h) - 4
+            resume_ok = (m["resume"] is None or m["resume"]["h"] == 0) or (m["sheetTop"] and m["resume"]["b"] <= m["sheetTop"] - 2)
+            check(scroll_ok and resume_ok and m["docW"] <= w + 1,
+                  f"{tag} 0스크롤 · 시트 peek·이어보기 바 잘림 0px", str((m["docH"], m["card"], m["sheetTop"], m["resume"])))
+            for mode, cta, hint in MODE_EXPECT:
+                pg.click(f'.hmp[data-mode="{mode}"]')
+                pg.wait_for_timeout(180)
+                mi = pg.evaluate(HOME_MODE_JS)
+                check(mi["ctaText"] == cta and mi["hint"] == hint and f"mode={mode}" in (mi["href"] or "")
+                      and mi["checked"] == ["true" if mode == "blind" else "false",
+                                            "true" if mode == "photo" else "false",
+                                            "true" if mode == "study" else "false"],
+                      f"{tag} '{mode}' 선택 → CTA '{cta}' · href mode={mode}", str((mi["ctaText"], mi["href"], mi["checked"])))
+                # 실제 이동 → 인트로 없이 STEP 01 + 그 모드로 시작
+                pg.goto(base + "/check/?start=1&mode=" + mode + "&notrack=1&reset=1", wait_until="load", timeout=60000)
+                boot_wait(pg)
+                pg.wait_for_timeout(700)
+                mv = pg.evaluate("""() => { const q=s=>document.querySelector(s);
+                  const st = q('#screen-step'), intro = q('#screen-intro');
+                  return { stepHidden: st ? st.hidden : null, introHidden: intro ? intro.hidden : null,
+                    stepNo: q('#stepNo') ? q('#stepNo').textContent.trim() : null,
+                    mode: [...document.querySelectorAll('.mode-opt')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.getAttribute('data-mode')),
+                    startLabel: q('#startBtn') ? q('#startBtn').innerText.trim() : null }; }""")
+                check(mv["stepHidden"] is False and mv["stepNo"] == "01" and mode in mv["mode"],
+                      f"{tag} ?start=1&mode={mode} → 인트로 건너뛰고 STEP 01 (모드 적용)", str(mv))
+                pg.goto(base + "/?notrack=1&instant=1", wait_until="load", timeout=60000)
+                pg.wait_for_timeout(700)
+            check(len(errs) == 0, f"{tag} 페이지 에러 0", str(errs[:2]))
+            c.close()
+
+        # ---- r21.1c: 혼합형 '빈 인증 슬롯' 실루엣 (5:1 · 4:2 · 3:3) ----
+        MIXED_SLOT_JS = r"""() => {
+          const q = s => document.querySelector(s);
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {t:Math.round(b.top), b:Math.round(b.bottom), l:Math.round(b.left), r:Math.round(b.right), w:Math.round(b.width), h:Math.round(b.height)}; };
+          return { ghost: r(q('#resHeroSeal .seal-ghost')), img: r(q('#resHeroSeal .seal-img')),
+            ribbon: r(q('#resHeroSeal .seal-ribbon')), ribbonTxt: q('#resHeroSeal .seal-ribbon') ? q('#resHeroSeal .seal-ribbon').innerText.trim() : null,
+            ribbonStyle: q('#resHeroSeal .seal-ribbon') ? getComputedStyle(q('#resHeroSeal .seal-ribbon')).borderStyle : null,
+            info: window.__resultSealInfo || null, noSeal: q('#resHero') ? q('#resHero').classList.contains('no-seal') : null,
+            fig: r(q('#resHeroFig')), title: r(q('#resTitle')) };
+        }"""
+        for path, tag in (("/check/", "/check/"), ("/check/en/", "/check/en/")):
+            for code, ko_txt, en_txt in (("111112", "인증 대기 · 1단계 남음", "PENDING · 1 STEP LEFT"),
+                                         ("111122", "인증 대기 · 2단계 남음", "PENDING · 2 STEPS LEFT"),
+                                         ("111222", "인증 대기 · 방향 선택 전", "PENDING · SPLIT 3:3")):
+                exp = ko_txt if tag == "/check/" else en_txt
+                c = ctx_new(UA_IPHONE, 390, 844, True)
+                pg = c.new_page()
+                goto_check(pg, base + path + "?notrack=1&r=" + code, None)
+                try:
+                    pg.wait_for_function("() => { const i = window.__resultSealInfo; return !!(i && i.pending === true); }", timeout=12000)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(500)
+                mx = pg.evaluate(MIXED_SLOT_JS)
+                t3 = f"[r21.1c 혼합 {tag} {code[:3]}:{code[3:]}]"
+                check(mx["ghost"] is not None and mx["img"] is None and 104 <= mx["ghost"]["w"] <= 118,
+                      f"{t3} 순수 씰과 같은 크기(108px) 빈 실루엣", str(mx["ghost"]))
+                check(mx["ribbonTxt"] == exp, f"{t3} 대기 문구 = '{exp}'", str(mx["ribbonTxt"]))
+                check(mx["ribbonStyle"] == "dashed", f"{t3} 점선 리본", str(mx["ribbonStyle"]))
+                check(mx["info"] and mx["info"].get("pending") is True and mx["info"].get("w", 0) >= 185
+                      and mx["info"].get("ribbon") is not None,
+                      f"{t3} 카드 PNG 도 같은 좌표에 빈 슬롯(점선 리본)", str(mx["info"]))
+                check(mx["noSeal"] is False and mx["ribbon"]["r"] <= mx["fig"]["l"] + 30,
+                      f"{t3} 씰 칸 유지 · 사진 침범 최소", str((mx["noSeal"], mx["ribbon"], mx["fig"])))
+                c.close()
+            # 순수는 그대로 찬란하게 (회귀 0)
+            c = ctx_new(UA_IPHONE, 390, 844, True)
+            pg = c.new_page()
+            goto_check(pg, base + path + "?notrack=1&r=111111", None)
+            pg.wait_for_timeout(2400)
+            mx = pg.evaluate(MIXED_SLOT_JS)
+            check(mx["img"] is not None and mx["ghost"] is None and mx["info"] and mx["info"].get("drawn") is True,
+                  f"[r21.1c 순수 {tag}] 순수 6/6 씰은 그대로 (실루엣 0)", str((mx["img"], mx["ghost"])))
             c.close()
 
         # ---- r21 홈: 무대 글씨 실측 (승인 시안 값) ----

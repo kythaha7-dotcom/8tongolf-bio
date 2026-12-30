@@ -3656,3 +3656,19 @@ body.viewing-friend.on-result .friend-cta-sticky:not([hidden]){bottom:calc(var(-
 body.r211-sheet-open #introScrollPill,body.r211-sheet-open .thumb-bar,body.r211-sheet-open .mstep-bar,body.r211-sheet-open .uxm-thumb-cta,body.r211-sheet-open .friend-cta-sticky,body.r211-sheet-open .lang-toast{opacity:0;pointer-events:none}
 /* r21.1 — EN 리본 'Pure 6/6 certified' 는 길어서 좁은 씰 칸에서 살짝 작게 (사진 프레임 침범 최소) */
 html[lang="en"] #resHero .res-hero-c .seal-ribbon{font-size:8.8px;padding:0 9px;letter-spacing:0}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.1c (2026-12-30) — [불변 고정값] 혼합형 '빈 인증 슬롯' 실루엣 (IMG_7233)
+   · 순수 6/6 씰과 1:1 동일 좌표·크기 · opacity .26 실루엣 + 점선 링 + 점선 리본
+   · 문구: 인증 대기 · 1단계 남음 / 2단계 남음 / 방향 선택 전 (EN PENDING · 1 STEP LEFT / 2 STEPS LEFT / SPLIT 3:3)
+   ══════════════════════════════════════════════════════════════════ */
+#resHero .res-hero-c.is-pending .seal-halo{background:radial-gradient(circle,rgba(20,23,26,.07) 0%,rgba(20,23,26,.035) 46%,rgba(20,23,26,0) 74%)}
+#resHero .res-hero-c .seal-ghost{display:block;width:108px;height:108px;margin:0 -16px 0 -8px;position:relative;z-index:3;
+  opacity:.26;filter:grayscale(1) contrast(.72) brightness(1.35)}
+#resHero .res-hero-c.is-pending::after{content:"";position:absolute;left:50%;top:54px;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;
+  border:1.5px dashed rgba(143,18,22,.34);z-index:2;pointer-events:none}
+#resHero .res-hero-c .seal-ribbon.is-pending{background:rgba(250,248,244,.92);border:1.5px dashed rgba(143,18,22,.55);color:#8F1216;
+  box-shadow:0 2px 8px rgba(20,23,26,.10)}
+#resHero .res-hero-c .seal-ribbon.is-pending::before,#resHero .res-hero-c .seal-ribbon.is-pending::after{display:none}
+@media (min-width:960px){#resHero .res-hero-c .seal-ghost{width:clamp(108px,9.6vw,168px);height:clamp(108px,9.6vw,168px)}}
+html[lang="en"] #resHero .res-hero-c .seal-ribbon.is-pending{font-size:8.6px;padding:0 8px;letter-spacing:0}

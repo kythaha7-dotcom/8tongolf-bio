@@ -1215,8 +1215,19 @@
     }
     var sealCol = $("resHeroSeal");
     var heroEl = $("resHero");
-    if (heroEl) heroEl.classList.toggle("no-seal", !(d.kind === "pure-one" || d.kind === "pure-two"));
+    /* r21.1c — 혼합형도 순수 씰과 같은 자리에 '빈 인증 슬롯' 실루엣 (no-seal 해제) */
+    if (heroEl) heroEl.classList.remove("no-seal");
     if (sealCol) {
+      if (d.kind === "mixed") {
+        var pendText = (window.__8tg21Lang === "en")
+          ? "PENDING · " + (Math.min(d.o, d.t) >= 3 ? "SPLIT 3:3" : (Math.min(d.o, d.t) === 2 ? "2 STEPS LEFT" : "1 STEP LEFT"))
+          : "인증 대기 · " + (Math.min(d.o, d.t) >= 3 ? "방향 선택 전" : (Math.min(d.o, d.t) === 2 ? "2단계 남음" : "1단계 남음"));
+        sealCol.className = "res-hero-c is-pending";
+        sealCol.innerHTML = (window.__8tg21SealPendingHtml
+          ? window.__8tg21SealPendingHtml(pendText)
+          : '<span class="seal-ribbon is-pending"><span class="sr-t">' + pendText + '</span></span>');
+        sealCol.hidden = false;
+      } else {
       if (d.kind === "pure-one" || d.kind === "pure-two") {
         var sSide = d.kind === "pure-one" ? "one" : "two";
         sealCol.className = "res-hero-c pure-" + sSide;
@@ -1230,6 +1241,7 @@
         sealCol.className = "res-hero-c";
         sealCol.innerHTML = "";
         sealCol.hidden = true;
+      }
       }
     }
     var idBox = $("resIdentity");
@@ -2359,7 +2371,8 @@
     if (!d) return null;
     if (d.kind === "pure-one") return "one";
     if (d.kind === "pure-two") return "two";
-    return null; /* 혼합형에는 절대 그리지 않는다 */
+    if (d.kind === "mixed") return "two";   /* r21.1c — 혼합형은 '빈 인증 슬롯' 실루엣용 (연한 회색) */
+    return null;
   }
   function snapshotMarks(d) {
     var b = resultMarkBase || {};
@@ -2841,7 +2854,7 @@
       put(pillTxt, M + 17, 157, "900 19px " + SANS, "#FFFFFF", "left", pillW - 20, "pill"); ls(0);
 
       /* 4 · 히어로 — 왼쪽 타이틀 / 오른쪽 스플릿 스포트라이트 */
-      var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two");
+      var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed"); /* r21.1c — 혼합형도 같은 씰 칸 */
       /* r21.1 (IMG_7226) — 150 → 196(+30.7%) · 사진 존에 수직 중앙 정렬 · 사진과 12px 간격 유지(겹침 0) */
       var dkSealSize = Math.round(196 * Math.min(1, CW / 992)), dkSealX = FIGX - 12 - dkSealSize, dkSealY = Math.round(FIGY + (FIGH - dkSealSize) / 2);
       var leftW = dkPureSeal ? (dkSealX - M - 14) : (FIGX - M - 24);
@@ -2903,7 +2916,23 @@
         c.fillStyle = INK; c.fillRect(barX + wOne - 1, barY - 2, 2, barH + 4);
         put("원플 " + d.o, barX, barY + 28, "800 16px " + SANS, QUIET, "left", 120, "ratio-l");
         put("투플 " + d.t, barX + barW, barY + 28, "800 16px " + SANS, QUIET, "right", 120, "ratio-r");
-        window.__resultSealInfo = { kind: d.kind, drawn: false, reason: "mixed" }; /* 씰은 순수 6/6 전용 */
+        /* r21.1c — 혼합형: 순수 씰과 1:1 같은 좌표에 '빈 인증 슬롯' 실루엣 + 점선 리본 */
+        try {
+          var pendTxt = (window.__8tg21Lang === "en") ? "PENDING · " : "인증 대기 · ";
+          var pendTail = Math.min(d.o, d.t) >= 3
+            ? ((window.__8tg21Lang === "en") ? "SPLIT 3:3" : "방향 선택 전")
+            : (Math.min(d.o, d.t) === 2 ? ((window.__8tg21Lang === "en") ? "2 STEPS LEFT" : "2단계 남음")
+                                        : ((window.__8tg21Lang === "en") ? "1 STEP LEFT" : "1단계 남음"));
+          var ghostTxt = (String(pendTxt).indexOf("PENDING") === 0) ? ("PENDING · " + (String(pendTail))) : (pendTxt + pendTail);
+          var ghostSeal = marks ? marks.seal : null;
+          var ghostArt = null;
+          if (window.__8tg21SealGhostArt && ghostSeal && ghostSeal.complete && ghostSeal.naturalWidth > 0) {
+            ghostArt = window.__8tg21SealGhostArt(c, { img: ghostSeal, x: dkSealX, y: dkSealY, size: dkSealSize, kind: d.kind,
+              text: (window.__8tg21Lang === "en") ? ("PENDING · " + pendTail) : ("인증 대기 · " + pendTail),
+              font: "900 " + Math.round(22 * (dkSealSize / 196)) + "px " + SANS });
+          }
+          window.__resultSealInfo = { kind: d.kind, drawn: false, pending: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, ribbon: ghostArt ? ghostArt.ribbon : null };
+        } catch (eG) { window.__resultSealInfo = { kind: d.kind, drawn: false, pending: true, error: String(eG) }; }
         window.__resultSealTagInfo = { kind: d.kind, drawn: false, reason: "mixed" }; /* 미니 인증 태그도 혼합형엔 절대 안 그림 */
       } else {
                 /* 2026-12-25 순수 6/6: 공식 8TONGOLF 럭셔리 인증 씰 — 좌측 빈 공간(412,302,200,200) · 혼합형에는 절대 그리지 않음 */
