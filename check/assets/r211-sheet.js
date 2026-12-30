@@ -16,7 +16,7 @@
   var FULL_GAP = 24, OPEN_TOP = 22;
   var state = 'closed', ty = 0, snaps = { closed: 0, half: 0, full: 0 }, opened = false;
 
-  function vh() { return window.innerHeight || document.documentElement.clientHeight; }
+  function vh() { return Math.min(window.innerHeight || 0, document.documentElement.clientHeight || 0) || window.innerHeight || 844; }
   function computeSnaps() {
     var H = vh();
     var closed = H - PEEK;
@@ -124,11 +124,23 @@
   }
   if (scrim) scrim.addEventListener('click', function () { setState('closed', true); });
   if (closeBtn) closeBtn.addEventListener('click', function () { setState('closed', true); });
-  window.addEventListener('resize', function () {
+  function resync() {
     computeSnaps();
     applyTy(snaps[state] !== undefined ? snaps[state] : ty);
     paintScrim();
-  });
+  }
+  /* r21.1 — 모바일 인앱(주소창·툴바)에서 뷰포트 높이가 늦게 확정돼도 peek 50px 이 정확히 남도록 재정렬 */
+  window.addEventListener('resize', resync);
+  window.addEventListener('orientationchange', resync);
+  if (window.visualViewport) {
+    try {
+      window.visualViewport.addEventListener('resize', resync);
+      window.visualViewport.addEventListener('scroll', resync);
+    } catch (e) {}
+  }
+  window.addEventListener('load', function () { resync(); setTimeout(resync, 220); setTimeout(resync, 900); });
+  setTimeout(resync, 220);
+  setTimeout(resync, 900);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') setState('closed', true);
     else if (e.key === 'ArrowUp') { e.preventDefault(); setState(state === 'closed' ? 'half' : 'full', true); }
