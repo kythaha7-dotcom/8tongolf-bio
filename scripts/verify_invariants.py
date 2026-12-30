@@ -192,14 +192,14 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261231r2161" in ko and "check-app.js?v=20261230r2160" not in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261231r2161 (r21.7 GA 이벤트 보강)")
-    check("check-app.css?v=20261231r2161" in ko and "check-app.css?v=20261231r2161" in en
+    check("check-app.js?v=20261231r218" in ko and "check-app.js?v=20261230r2160" not in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261231r218 (r21.7 GA 이벤트 보강)")
+    check("check-app.css?v=20261231r218" in ko and "check-app.css?v=20261231r218" in en
           and "check-app.css?v=20261230r2160" not in ko and "check-app.css?v=20261230r2160" not in en,
-          "check-app.css 캐시 버스터 = ?v=20261231r2161 (r21.7 STEP 인앱 압축 · ko/en)")
-    check("r216-motion.js?v=20261231r2161" in ko and "r216-motion.js?v=20261231r2161" in en
+          "check-app.css 캐시 버스터 = ?v=20261231r218 (r21.7 STEP 인앱 압축 · ko/en)")
+    check("r216-motion.js?v=20261231r218" in ko and "r216-motion.js?v=20261231r218" in en
           and (root / "check/assets/r216-motion.js").exists(),
-          "r21.7 공용 모션 스크립트 r216-motion.js?v=20261231r2161 — KO·EN 둘 다 로드")
+          "r21.7 공용 모션 스크립트 r216-motion.js?v=20261231r218 — KO·EN 둘 다 로드")
     check("check-app-tail.js?v=20261230r2145" in ko,
           "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4 · r21.4b 미수정)")
     ko_links = check_footer_links(ko, "ko")
@@ -623,8 +623,8 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r2161") == 3
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r2161") == 2
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 3
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
           "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2161 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2161 2 = css·r216-motion.js) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
@@ -728,7 +728,7 @@ def static_checks(root: Path):
         check(frag in home, f"홈 r21 {label}")
     check("1:1 원플레인 바디스윙 레슨" in home and "월 15명 한정" in home and "예약제 프라이빗 스튜디오" in home,
           "홈 r21 벤토 카피 = 1:1 원플레인 바디스윙 레슨 · 예약제 프라이빗 스튜디오 · 월 15명 한정")
-    check("둘 다 맞습니다. 차이는 방향뿐." in home, "홈 r21 금지어 회피 문구 유지 ('둘 다 맞습니다. 차이는 방향뿐.')")
+    check("섞여 있던 내 스윙, 둘로 나누면 바로 풀립니다." in home, "홈 r21.8 확정 부제 문구 유지 ('섞여 있던 내 스윙, 둘로 나누면 바로 풀립니다.')")
     check("demo-bar" not in home and "db-btn" not in home, "홈 r21 로컬 시안용 PC 상태 스위처(.demo-bar) 0건")
     # ③ 헤더 B안 옵시디언 + 골드 림 (홈 · /check/ · /check/en/ 공통)
     check("background:linear-gradient(180deg,#21252B 0%,#14171B 100%)" in home and "border:1px solid rgba(212,167,44,.75)" in home
@@ -1295,6 +1295,22 @@ def static_checks(root: Path):
           "r21.7 GA4 누락 이벤트 보강 = save_menu_open(구이 메뉴 열기) · release_modal_open(트위스트/스루) · result_share_click(카톡 공유) · pattern_copy(1줄 요약 복사) · link_copy(공유 링크 복사) — KO·EN 공통")
 
     
+    # ── r21.8 (2026-12-31) — 프로님 IMG_7318 · IMG_7320 · IMG_7323 ──
+    check("r21.8 (2026-12-31)" in css_txt and ".flow-hint[hidden]{display:none !important}" in css_txt,
+          "r21.8 study 전용 '기울기 힌트' 줄 숨김 CSS (.flow-hint[hidden] display:none) — blind·photo 유지")
+    check("neutral ? (slot + ' 선택 →')" in js_ko and "neutral ? ('Select ' + slot + ' →')" in en,
+          "r21.8 blind·photo 선택 버튼 = A 선택 → / B 선택 → (KO) · Select A → / Select B → (EN) 고정 — 1번·2번 셔플 스포일러 0 · study 는 1번·2번 선택 → 유지")
+    check(js_ko.count("if (snap.mode === \"study\") { hint.setAttribute(\"hidden\", \"\")") == 1
+          and en.count("if (snap.mode === \"study\") { hint.setAttribute(\"hidden\", \"\")") == 1,
+          "r21.8 study 모드에서만 flowHint hidden 설정 (blind·photo 유지) — KO·EN")
+    _r218 = css_txt.split("r21.8 (2026-12-31)")[-1]
+    check("aspect-ratio:4 / 5 !important" in _r218 and "height:auto !important" in _r218 and "object-fit:contain" not in _r218,
+          "r21.8 카드 사진 4:5 전신 복원 (r21.7 172/126 가로 압축 취소 · cover 유지 crop 0)")
+    check("섞여 있던 내 스윙, 둘로 나누면 바로 풀립니다." in home and "확인 · 돌아가기" in home and "둘 다 맞습니다. 차이는 방향뿐." not in home,
+          "r21.8 홈 부제 = '섞여 있던 내 스윙, 둘로 나누면 바로 풀립니다.' · 왜 만들었나 모달 버튼 = '확인 · 돌아가기'")
+    check("A mixed swing clears up the moment you separate the two." in en,
+          "r21.8 /check/en/ 부제 = 'A mixed swing clears up the moment you separate the two.'")
+
 # ────────────────────────────── browser checks ──────────────────────────────
 UA_IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1")

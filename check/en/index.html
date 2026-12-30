@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261231r2161">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261231r218">
 <script src="../assets/r211-seal.js?v=20261230r2150"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
@@ -266,7 +266,7 @@ body{letter-spacing:-.005em}
         </div>
       </div>
       <h1 class="cover-h1" id="coverH1">One Plane <em class="vs-mark" aria-label="vs."><svg class="vs-svg" viewBox="427 13 2315 1544" aria-hidden="true" focusable="false"><g transform="translate(0 1500) skewX(-26) scale(0.86 -1)"><path d="M728 344H742L1096 1448H1428L928 0H542L40 1448H376Z" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/><path d="M658 1216Q583 1216 529.5 1194.5Q476 1173 448.0 1135.0Q420 1097 420 1048Q420 978 483.0 936.0Q546 894 652 870L782 838Q983 793 1099.5 689.5Q1216 586 1216 414Q1216 281 1149.0 183.5Q1082 86 956.0 33.0Q830 -20 656 -20Q480 -20 350.5 34.0Q221 88 149.5 193.5Q78 299 74 452H366Q373 345 450.5 288.5Q528 232 652 232Q730 232 789.0 255.0Q848 278 880.0 319.0Q912 360 912 414Q912 484 851.5 525.0Q791 566 664 598L506 636Q112 733 112 1030Q112 1160 182.5 1259.5Q253 1359 378.0 1413.5Q503 1468 660 1468Q818 1468 939.0 1413.0Q1060 1358 1127.0 1259.5Q1194 1161 1196 1034H908Q899 1120 833.0 1168.0Q767 1216 658 1216Z" transform="translate(1300 0)" fill="#8F1216" stroke="#8F1216" stroke-width="58" stroke-linejoin="round"/></g></svg></em> Two Plane<br><span class="h1b">Swing Type Finder</span></h1>
-      <p class="cover-deck">Find which swing fundamentals match your feel: compare the two swings at each step and tap the closer one in <mark>8 seconds</mark>. It is not about which is better; each step simply follows its own condition.</p>
+      <p class="cover-deck">A mixed swing clears up the moment you separate the two.</p>
 
       <p class="start-sub">No sign-up · 8-second check · result right after step 6</p>
       <p class="credit-line" style="margin:6px 0 9px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#3A3F43;line-height:1.45;word-break:keep-all;">Made and shared so every golfer can find their own swing<br>Concept & analysis <strong style="color:#14171A;">Coach Yuntaek Kim</strong> · <strong style="color:#8F1216;">8TONGOLF</strong> (@8tongolf)</p>
@@ -1252,7 +1252,7 @@ body{letter-spacing:-.005em}
         : (photoMode
           ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">Show notes ▾</span><span class="pts" hidden>' + pts + '</span>'
           : '<span class="pts">' + pts + '</span>'))
-      + '<span class="tap">' + (plane === "one" ? 'Select 1 →' : 'Select 2 →') + '</span>' /* r21.2f — unified across all 3 modes */
+      + '<span class="tap">' + (neutral ? ('Select ' + slot + ' →') : (plane === "one" ? 'Select 1 →' : 'Select 2 →')) + '</span>' /* r21.8 — blind·photo (Type A/B) = Select A → / Select B → · study = Select 1 → / Select 2 → */
       + '<span class="pick">Chosen</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
@@ -8062,6 +8062,9 @@ body{letter-spacing:-.005em}
     }
     var remain = 6 - done;
     var neutral = snap.mode !== "study";
+    /* r21.8 — hide the tilt-hint row in study mode only (blind · photo keep it) */
+    if (snap.mode === "study") { hint.setAttribute("hidden", ""); hint.setAttribute("aria-hidden", "true"); }
+    else { hint.removeAttribute("hidden"); hint.removeAttribute("aria-hidden"); }
     hint.setAttribute("data-mode", neutral ? "blind" : "study");
     hint.setAttribute("data-done", String(done));
     hint.setAttribute("data-one", String(o));
@@ -8502,6 +8505,6 @@ body{letter-spacing:-.005em}
   } catch (e) {}
 })();
 </script>
-<script src="../assets/r216-motion.js?v=20261231r2161"></script>
+<script src="../assets/r216-motion.js?v=20261231r218"></script>
 </body>
 </html>

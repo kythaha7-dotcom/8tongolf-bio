@@ -418,7 +418,7 @@
         : (photoMode
           ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">설명 보기 ▾</span><span class="pts" hidden>' + pts + '</span>'
           : '<span class="pts">' + pts + '</span>'))
-      + '<span class="tap">' + (plane === "one" ? '1번 선택 →' : '2번 선택 →') + '</span>' /* r21.2f — 3모드 공통 통일 (1번 선택 → / 2번 선택 →) */
+      + '<span class="tap">' + (neutral ? (slot + ' 선택 →') : (plane === "one" ? '1번 선택 →' : '2번 선택 →')) + '</span>' /* r21.8 — blind·photo(A/B 타입)는 'A 선택 →'·'B 선택 →' 고정(셔플 스포일러 0) · study(1번 One plane·2번 Two plane)만 1번·2번 선택 → */
       + '<span class="pick">이쪽 선택됨</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
       + '</button>';
@@ -7510,6 +7510,9 @@
     }
     var remain = 6 - done;
     var neutral = snap.mode !== "study"; /* blind · photo : A/B 정체 숨김 모드 */
+    /* r21.8 — study(설명 보며) 모드에서만 '기울기 힌트' 줄을 레이아웃에서 숨긴다(blind·photo 유지) */
+    if (snap.mode === "study") { hint.setAttribute("hidden", ""); hint.setAttribute("aria-hidden", "true"); }
+    else { hint.removeAttribute("hidden"); hint.removeAttribute("aria-hidden"); }
     hint.setAttribute("data-mode", neutral ? "blind" : "study");
     hint.setAttribute("data-done", String(done));
     hint.setAttribute("data-one", String(o));
