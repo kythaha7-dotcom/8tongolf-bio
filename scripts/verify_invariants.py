@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2140" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2140 (r21.2)")
-    check("check-app.css?v=20261230r2140" in ko and "check-app.css?v=20261230r2140" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2112 (r21.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r2140" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2140 (r21.2)")
+    check("check-app.js?v=20261230r2145" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2145 (r21.4)")
+    check("check-app.css?v=20261230r2145" in ko and "check-app.css?v=20261230r2145" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2145 (r21.4 · ko/en)")
+    check("check-app-tail.js?v=20261230r2145" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -389,8 +389,9 @@ def static_checks(root: Path):
               f"{name} cardHtml 에 스윕 링 요소(.card-sweep) 삽입")
         check('cards.classList.add("enter")' not in js,
               f"{name} renderStep 다음 카드 등장 애니메이션(.enter/cardIn) 제거")
-        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
-              f"{name} r21.2b 선택 버튼 1탭 = 선택 확정 + 스토리 게이지 4.5초 시작 (storyStart 호출)")
+        check("storyStart(function" not in js and "R19_STORY_MS" not in js and "function nextStepAfterPick()" in js
+              and "nextStepAfterPick();" in js and 'btn.classList.add("chosen")' in js,
+              f"{name} r21.4 선택 버튼(.tap) 1탭 = 선택 확정 + 즉시 다음 단계 (스토리 게이지 0 · nextStepAfterPick)")
         check("function pulseStep(dir) { /* no-op (r18) */ }" in js,
               f"{name} 단계 슬라이드·페이드(pulseStep) 무력화 — uxm-fwd/uxm-back 미부여")
         check('step.classList.add("dk-step-in")' not in js,
@@ -438,16 +439,19 @@ def static_checks(root: Path):
           and "@media (max-height:720px){" in home and "@media (max-width:389px){" in home and "@media (max-width:374px){" in home,
           "홈 r21 단일 무대 = 100dvh 고정 캔버스(0스크롤) · 480px 컬럼 · 인앱(≤720px 높이)/≤389/≤374 축소 보정")
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
-        check("R19_STORY_MS = 4500" in js and "storyStart(function" in js and "function storyStart(next, plane)" in js,
-              f"{name} r21.2b 스토리 게이지 복원 — 4.5초 게이지 · storyStart")
-        check('paramOf("story") === "0"' in js and "R19_STORY_MS = 380" in js,
-              f"{name} QA ?story=0 → 기존 .38s 전환(레거시 verify 플로우 전용)")
-        check("story.userPaused = !story.userPaused" in js and "story.holding = true" in js and 'addEventListener("pointerdown"' in js,
-              f"{name} 사진 짧게 탭 = 일시정지 토글 · 길게 누름(hold) = 누르는 동안 정지")
+        check("storyStart" not in js and "storyTogglePaused" not in js and "storyPausedNow" not in js and "storyCommitNow" not in js
+              and "r19-story" not in js and "storySetPaused" not in js,
+              f"{name} r21.4 스토리 게이지·자동 전환·일시정지 완전 삭제 (0건)")
+        check('paramOf("story")' not in js and "R19_STORY_MS" not in js,
+              f"{name} r21.4 스토리 타이머/QA story 파라미터 제거")
+        check('closest(".zoom-btn")' in js and 'closest(".card-shot")' in js and 'closest(".tap")' in js
+              and 'if (zc) openCompare(zc);' in js and 'if (sc) openCompare(sc);' in js,
+              f"{name} r21.4 돋보기(.zoom-btn) · 사진(.card-shot) 탭 = 바로 4장 비교 모달(openCompare) · 선택 버튼(.tap) 분리")
         check("r19Mark(" in js and "R19_KWS" in js and '<strong class="r19-kw">' in js,
               f"{name} 카드 비교 포인트 핵심 단어 굵게 표시(r19Mark · .r19-kw)")
-        check("function storyCancel()" in js and "storyCancel(); /* r19" in js,
-              f"{name} 단계가 바뀌면 진행 바 닫기(renderStep → storyCancel)")
+        check("function storyCancel" not in js and "function nextStepAfterPick()" in js
+              and "function guideRowsHtml(s, plane)" in js and "guide-rows" in js and "VER_3L" in js,
+              f"{name} r21.4 다음 단계 즉시 이동(nextStepAfterPick) · 설명 보며 3줄(guideRowsHtml · VER_3L)")
     for name, html in (("/check/", ko), ("/check/en/", en)):
         check('id="r19Story"' not in html and 'r19StoryFill' not in html and 'r19StoryPause' not in html,
               f"{name} 스토리 진행 바 별도 흰 박스(#r19Story) 0건 — 카드 사진 안쪽 오버레이로 이동(r20)")
@@ -474,17 +478,13 @@ def static_checks(root: Path):
     css_r20 = css_txt[pos_r20:] if pos_r20 >= 0 else ""
     check(pos_r20 > css_txt.rfind("r19 (2026-12-29)") and bool(css_r20),
           "check-app.css r20 블록이 파일 끝(r19 뒤)에 존재")
-    check("#stepCards .card .r19-story{position:absolute !important; inset:0 !important" in css_r20
-          and "#stepCards .card .r19-story-track{position:absolute; top:8px; left:8px; right:60px; height:5px" in css_r20
-          and "#stepCards .card .r19-story-fill{display:block; height:100%; width:0%; border-radius:3px; background:#89CADC;}" in css_r20
-          and "#stepCards .card.two .r19-story-fill" in css_r20 and "background:#D4A72C;}" in css_r20,
-          "check-app.css r20 스토리 오버레이(사진 안쪽 absolute inset 0 · 상단 5px 트랙 left 8 right 60 · 원플 #89CADC · 투플 #D4A72C)")
-    check("#stepCards .card .r19-story-meta{position:absolute; left:0; right:0; bottom:0" in css_r20
-          and "background:linear-gradient(to top, rgba(14,16,19,.92)" in css_r20
-          and "#stepCards .card .r19-story-cap{" in css_r20 and "font-size:clamp(10px,2.9vw,13px)" in css_r20
-          and "#stepCards .card .r19-story-pause{" in css_r20 and "min-height:0 !important" in css_r20
-          and "html[lang=\"en\"] #stepCards .card .r19-story-cap{font-size:clamp(8.6px,2.4vw,13px)" in css_r20,
-          "check-app.css r20 오버레이 하단 띠(반투명 그라데이션)·1줄 코멘트(반응형)·작은 일시정지 버튼(min-height 0)")
+    check("#stepCards .card .card-shot,\n#stepCards.photo .card .card-shot{" in css_txt
+          and "height:auto !important;\n  aspect-ratio:4 / 5 !important;" in css_txt
+          and "object-fit:cover !important;" in css_txt and "object-position:center top !important;" in css_txt,
+          "r21.4 카드 사진(.card-shot) = 4:5 고정 aspect-ratio(높이 변동 0px) · cover · center top")
+    check("#stepCards .card .card-shot::before{display:none !important;}" in css_txt
+          and "#stepCards .card .card-shot.has-alt img.shot-front{opacity:0 !important;}" in css_txt,
+          "r21.4 카드 사진 블러 배경 제거 · 측면 사진 고정(자동 정면/측면 전환 0)")
     check("#stepCards .card.chosen .shot-tag{bottom:47px !important;}" in css_r20,
           "check-app.css r20 선택 카드 1번/2번 배지(.shot-tag)를 하단 띠 위로 — 겹침 0")
     check(".uxm-thumb-cta{display:none !important;}" in css_r20
@@ -499,16 +499,8 @@ def static_checks(root: Path):
     check(".r9-cta .r17-ico{" in css_r20 and ".r9-cta .r17-btn.r17-pdf .r17-ico{color:#89CADC;}" in css_r20,
           "check-app.css r20 저장 버튼 SVG 아이콘 스타일(.r17-ico · 보조 PDF 아이콘 스카이 #89CADC)")
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
-        check('class="r19-story" hidden' in js and 'class="r19-story-track"' in js and 'class="r19-story-cap"' in js
-              and 'class="r19-story-pause" role="button"' in js and 'host.querySelector(".card.chosen")' in js and 'q(".r19-story")' in js,
-              f"{name} r20 스토리 오버레이를 카드 사진(.card-shot) 안에 삽입 · 선택 카드(.card.chosen)에서 조회")
-        if name == "check-app.js":
-            ok_txt = ("사진을 잠시 눌러 멈춤" in js and "일시정지됨 · 다시 눌러 계속" in js
-                      and "Tap or hold to pause" in js and "Paused · tap to resume" in js)
-        else:
-            ok_txt = ("Tap or hold to pause" in js and "Paused · tap to resume" in js)
-        check(ok_txt,
-              f"{name} r20 스토리 코멘트 문구(사진을 잠시 눌러 멈춤 / 일시정지됨 · 다시 눌러 계속 · EN Tap or hold to pause / Paused · tap to resume)")
+        check('class="r19-story"' not in js and 'class="r19-story-track"' not in js and 'r19-story-pause' not in js,
+              f"{name} r21.4 카드에서 스토리 게이지/일시정지 오버레이 DOM 삭제 (0건)")
         check("function resultStepPick(d, i)" in js and "resultStepPick(d, i)" in js and '"strip_" + pad2(si + 1)' in js and "var stripH = 84" in js,
               f"{name} CARD 02 r20 6단계 한 줄 띠(resultStepPick · strip_01~06 썸네일 · stripH 84)")
         check("var pFs2 = Math.round(24 * sf), pLH = Math.round(31 * sf);" in js or "var pFs2 = Math.round(25 * sf), pLH = Math.round(31 * sf);" in js,
@@ -535,11 +527,14 @@ def static_checks(root: Path):
               and '<span class="fig-tab two"><span class="ft-key">2번</span><img class="mark"' in html if name != "/check/en/" else
               (html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2 and '<span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark"' in html),
               f"{name} 비교 사진 상단 바 = [1번][원형 마크] One plane · [2번][원형 마크] Two plane (선택 창과 동일 정렬)")
-    # OG 2종(+EN) ?v=r20
-    check("https://8tongolf.com/og-cover-v2.png?v=r20" in home and "https://8tongolf.com/og-cover-v2.png?v=r20" in home.split("twitter:image")[1][:120],
-          "홈 og:image · twitter:image = og-cover-v2.png?v=r20 (파일명 유지 · 캐시 갱신)")
-    check("https://8tongolf.com/check/assets/og-cover.jpg?v=r20" in ko and "https://8tongolf.com/check/assets/og-cover-en.jpg?v=r20" in en,
-          "/check/ og-cover.jpg?v=r20 · /check/en/ og-cover-en.jpg?v=r20")
+    # OG 2종(+EN) ?v=20261230r2145 (r21.4)
+    check("https://8tongolf.com/og-cover-v2.png?v=20261230r2145" in home and "https://8tongolf.com/og-cover-v2.png?v=20261230r2145" in home.split("twitter:image")[1][:120],
+          "홈 og:image · twitter:image = og-cover-v2.png?v=20261230r2145 (스크래퍼 재수집 강제)")
+    check("https://8tongolf.com/check/assets/og-cover.jpg?v=20261230r2145" in ko and "https://8tongolf.com/check/assets/og-cover-en.jpg?v=20261230r2145" in en,
+          "/check/ og-cover.jpg?v=20261230r2145 · /check/en/ og-cover-en.jpg?v=20261230r2145")
+    _pdf_head = open(str(root / "pdf.html"), encoding="utf-8").read()
+    check(_pdf_head.count("https://8tongolf.com/og-cover-v2.png?v=20261230r2145") == 2 and "?v=v8" not in _pdf_head,
+          "pdf.html og:image · twitter:image = og-cover-v2.png?v=20261230r2145")
     for ogp in ("og-cover-v2.png", "check/assets/og-cover.jpg", "check/assets/og-cover-en.jpg"):
         op = root / ogp
         check(op.exists() and op.stat().st_size > 150000, f"OG 이미지 존재 {ogp} ({op.stat().st_size if op.exists() else 0} B)")
@@ -556,9 +551,9 @@ def static_checks(root: Path):
               f"{name} r20 카드 모달 다운로드·새 창 링크 = Blob objectURL (Android data: 차단 대응)")
         check("cop.hidden = false; cop.style.display = \"\";" in js and "다른 브라우저" in js or ("cop.hidden = false; cop.style.display = \"\";" in js and "another browser" in js),
               f"{name} r20 인앱 카드 모달 버튼 0개 금지(‘이미지 새 창에서 열기’ 유지) + ⋮ 다른 브라우저 안내")
-    check('id="r19PdfOpenBtn"' in pdf_txt and 'https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7' in pdf_txt
-          and "var PDF_URL = \"https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7\";" in pdf_txt,
-          "pdf.html r20 PDF_URL 절대 HTTPS · ‘원본 PDF 바로 열기’(#r19PdfOpenBtn · target _blank) 상시 노출")
+    check('id="r19PdfOpenBtn"' in pdf_txt and 'https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145' in pdf_txt
+          and "var PDF_URL = \"https://8tongolf.com/check/assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145\";" in pdf_txt,
+          "pdf.html r20 PDF_URL 절대 HTTPS · ‘원본 PDF 바로 열기’(#r19PdfOpenBtn · target _blank) · r21.4 ?v=20261230r2145")
     check("우측 상단 ⋮ → 다른 브라우저(Chrome/삼성인터넷)로 열기 → PDF 저장" in pdf_txt and "공유(□↑) → 파일에 저장" in pdf_txt
           and "IS_ANDROID_PDF && IN_APP_PDF" in pdf_txt,
           "pdf.html r20 OS별 안내 분기(iOS 공유(□↑) → 파일에 저장 · Android ⋮ → 다른 브라우저 → PDF 저장 · Android 인앱 HTTPS 열기 폴백)")
@@ -567,37 +562,66 @@ def static_checks(root: Path):
         chat_seg = html[i_chat:i_chat + 700] if i_chat >= 0 else ""
         check(i_chat >= 0 and 'stroke="#89CADC"' in chat_seg and chat_txt in chat_seg and "#DFB454" not in chat_seg,
               f"{name} 1:1 상담 버튼 아이콘 스카이 #89CADC · 문구 유지('{chat_txt}')")
-    # 15) r20.2 (2026-12-30) — 스토리 일시정지 긴급 수리: 일시정지 중에는 어떤 경로로도 다음 단계로 넘어가지 않는다
+    # 15) r21.4 (2026-12-30 사용자 확정) — 스토리 게이지/일시정지 0 · 1탭 즉시 · 슬림 버튼 · 돋보기 원형 · 4장 비교 정식 양식 · 가이드 3줄 · 비율 막대 공식 색 · 하단 배너 고정
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
-        check("function storyStopClock()" in js and "function storyArmClock()" in js and "function storyTogglePaused()" in js,
-              f"{name} r20.2 일시정지 클럭 단일 창구(storyStopClock · storyArmClock · storyTogglePaused)")
-        check("if (!story.active || storyPausedNow()) return;" in js and "if (!story.active || storyPausedNow()) { story.raf = 0; return; }" in js,
-              f"{name} r20.2 storyFinish·storyLoop·storyArmClock 전부 storyPausedNow 가드")
-        check('PAUSE_ZONE = ".card.chosen .card-shot"' in js and 'closest(".card-shot")' in js
-              and 'host.addEventListener("touchstart"' in js and 'host.addEventListener("touchend"' in js
-              and 'ev.stopPropagation();' in js,
-              f"{name} r20.4 일시정지 터치 영역 = 선택 카드 사진(.card.chosen .card-shot)만 + touchstart/touchend 폴백 + stopPropagation")
-        check('t.closest(".zoom-btn") || t.closest(".pts-toggle") || t.closest(".tap") || t.closest(".pick")' in js
-              and 'storyPhotoZone(ev)' in js and 'if (!pauseZone(ev)) { downValid = false; return; }' in js,
-              f"{name} r20.4 사진 영역 밖(설명 보기·선택 버튼·제목·여백·반대 카드) = 일시정지 토글 0(stopPropagation)")
-        check('closest(".tap")' in js and 'if (!selBtn) return;' in js and 'if (lock) return;' in js and "storyStart(function" in js
-              and "storyCommitNow(btn)" in js and 'btn.classList.add("chosen")' in js and 'saveProgress()' in js
-              and "if (storyPausedNow()) return; /* r20.2" in js,
-              f"{name} r21.2b 선택 버튼(.tap) 1탭 = 선택 확정 + 게이지 시작 · 다시 누르면 storyCommitNow 즉시 다음 단계 (일시정지 가드 포함)")
-        check('if (story.active && storyPhotoZone(ev)) {' in js and "storyTogglePaused()" in js
-              and 'if (zc) openCompare(zc);' in js and "function openCompare(card)" in js
-              and "PAUSE_ZONE = \".card.chosen .card-shot\"" in js,
-              f"{name} r21.2b 사진 영역 = 일시정지/계속 전용 · 🔍 알약 = 4장 비교 모달(openCompare) · 선택 0")
-        check("else story.userPaused = true;" in js and "storyStopClock(); else storyArmClock();" in js,
-              f"{name} r20.2 길게 눌러도 손을 떼면 일시정지 유지 · 일시정지 동안 클럭(raf·timer) 취소")
-        check("storyLoop" in js and "storyFinish" in js and "function storyStopClock()" in js and "function storyArmClock()" in js,
-              f"{name} r21.2b 일시정지 클럭 단일 창구 보존 (storyLoop · storyFinish · storyStopClock · storyArmClock)")
-    css_r202 = css_txt[css_txt.find("r20.2 (2026-12-30)"):] if "r20.2 (2026-12-30)" in css_txt else ""
-    check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
-          and "#stepCards .card .r19-story-pause::after{" in css_r202,
-          "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r2140") == 5 and en.count("?v=20261230r2140") == 5 and "20261230r2112" not in ko and "20261230r2112" not in en,
-          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2140 (r21.2 · css·js·tail·seal·sheet)")
+        check("#stepCards .card .tap{" in css_txt and "height:38px !important;" in css_txt and "background:#1C2026 !important;" in css_txt
+              and "color:#FAF8F4 !important;" in css_txt and "border:1px solid rgba(20,23,26,.25) !important;" in css_txt
+              and "box-shadow:inset 0 1px 0 rgba(212,167,44,.32) !important;" in css_txt and "order:3 !important;" in css_txt,
+              "r21.4 선택 버튼 = 얌전한 슬림 38px · #1C2026 · #FAF8F4 · 골드 헤어라인 inset · 설명 아래 맨 아래(order 3)")
+        check('class="zoom-btn" role="button" tabindex="0" aria-label="4장 크게 비교"' in js or 'class="zoom-btn" role="button" tabindex="0" aria-label="Zoom 4-photo compare"' in js,
+              f"{name} r21.4 돋보기 = 텍스트 없는 원형 아이콘 버튼(aria-label 4장 크게 비교/Zoom 4-photo compare)")
+        check("R214_ZOOM_SVG" in js and "zoom-ico" in js, f"{name} r21.4 돋보기 SVG 아이콘(15px)")
+        check("rid-fill one" in js and "rid-fill two" in js and "onePctR" in js and "twoPctR" in js,
+              f"{name} r21.4 비율 막대 = 원플/투플 두 세그먼트(#89CADC / #FEFDE1)")
+        check("서로 다른 스윙 · 밝은 쪽이 내 타입" in js or "Two different swings · Bright side is yours" in js,
+              f"{name} r21.4 비교 사진 캡션 = 서로 다른 스윙 · 밝은 쪽(EN Two different swings · Bright side is yours)")
+    check("#stepCards .card .zoom-btn,\nhtml[lang=\"en\"] #stepCards .card .zoom-btn{" in css_txt
+          and "width:28px !important;" in css_txt and "border:1.5px solid rgba(255,255,255,.78) !important;" in css_txt
+          and "box-shadow:0 2px 8px rgba(0,0,0,.45) !important;" in css_txt and "@keyframes r214ZoomGlint" in css_txt
+          and "3.6s ease-in-out infinite" in css_txt and "right:6px !important;" in css_txt and "bottom:6px !important;" in css_txt,
+          "r21.4 돋보기 원형 28px · 하단 오른쪽(6px) · 윤곽 1.5px + 3.6s 반짝임(쉬머) · reduce 정적")
+    check(".lightbox{background:rgba(10,12,15,.94) !important" in css_txt
+          and "grid-template-columns:1fr 1fr !important" in css_txt
+          and ".lightbox .lb2-f .lb2-shot{position:relative !important;display:block !important;width:100% !important;aspect-ratio:4 / 5 !important" in css_txt
+          and "border:1.5px solid #66B2C7 !important" in css_txt and "border-color:#DDD8A8 !important" in css_txt
+          and "object-fit:cover !important;object-position:center top !important" in css_txt,
+          "r21.4 4장 비교 모달 = 2×2 4칸 동일 4:5 · cover · 정식 테두리 #66B2C7/#DDD8A8 · 어두운 오버레이 rgba(10,12,15,.94)")
+    check('class="lb2-head"' in ko and 'class="lb2-mark"' in ko and 'id="lightboxGauge"' not in ko and 'id="lightboxGauge"' not in en
+          and '<span class="lb2-view">· 옆면</span>' in ko and '<span class="lb2-view">· 정면</span>' in ko
+          and '<span class="lb2-view">· Side</span>' in en and '<span class="lb2-view">· Front</span>' in en
+          and 'id="lightboxImgA"' in ko and 'id="lightboxImgD"' in ko and 'id="lightboxImgA"' in en and 'id="lightboxImgD"' in en,
+          "r21.4 4장 비교 모달 마크업 = 본문 정식 헤더(1번 마크 One plane · 2번 마크 Two plane · 옆면/정면) · 모달 게이지/일시정지 0")
+    check("#stepCards .card .g-act .g-lab{background:#14171A !important}" in css_txt
+          and "#stepCards .card .g-chk .g-lab{background:#1B6B33 !important}" in css_txt
+          and "#stepCards .card .g-cau .g-lab{background:#9E0B0F !important}" in css_txt,
+          "r21.4 설명 보며 3줄 = 동작(먹)·체크(초록 #1B6B33)·주의(빨강 #9E0B0F) 라벨 배지")
+    check("#resHero .rid-bar .rid-fill.one{background:#89CADC !important}" in css_txt
+          and "#resHero .rid-bar .rid-fill.two{background:#FEFDE1 !important;box-shadow:inset 0 0 0 1px #C9B875 !important}" in css_txt
+          and "#resHero .rid-bar{display:flex !important;background:#FAF8F4 !important" in css_txt,
+          "r21.4 결과 비율 막대 = 원플 #89CADC · 투플 #FEFDE1 + #C9B875 테두리 (2세그먼트 flex)")
+    check('.r211-sheet[data-state="closed"]' in css_txt and "translate3d(0,calc(100% - var(--r211-peek)),0)" in css_txt
+          and "body.r211-sheet-open{overflow:hidden !important}" in css_txt,
+          "r21.4 하단 바텀시트 CSS = 닫힘(peek) calc 고정 · 불투명 #FAF8F4 · 열림 중 본문 스크롤 잠금")
+
+    _k0 = css_txt.find("@keyframes uxmSealDrop3D{")
+    kf = css_txt[_k0:css_txt.find("\n}", _k0) + 2] if _k0 >= 0 else ""
+    check("perspective(700px) rotateY(0deg)" in kf and "perspective(700px) rotateY(1080deg)" in kf
+          and "filter" not in kf and "shadow" not in kf and "blur" not in kf and "width" not in kf and "height" not in kf
+          and "animation:uxmSealDrop3D 1s linear both !important" in css_txt and ".88s both !important}" in css_txt
+          and "CLIMAX_MS = 880" in js_ko,
+          "r21.4 씰 스핀 = 순수 transform/opacity(coint spin → 0deg 착지 1.0s·0.88s) · 컨페티 착지 후 시작(CLIMAX_MS 880)")
+    check("function playStampSound()" in tail_txt and "var ti = t0 + 0.88;" in tail_txt
+          and "window.__uxmStampSound = { at: Date.now(), spin: [0, 880], impact: 880, soundOn: true };" in tail_txt
+          and "if (soundOn) playStampSound();" in tail_txt and 'skipped: "sound-off"' in tail_txt,
+          "r21.4 Web Audio 스탬프 사운드 = 0~0.88s 스핀 · 0.88s 착지 임팩트 동기 (소리 꺼짐 기본 존중)")
+    check("같은 스윙" not in js_ko and "Same swing" not in js_en and "같은 스윙" not in ko and "Same swing" not in en
+          and "서로 다른 스윙" in js_ko and "Two different swings" in js_en,
+          "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
+    check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
+          "r21.4 미참조 구버전 og-cover.png 삭제 확인")
+    check(ko.count("?v=20261230r2145") == 9 and en.count("?v=20261230r2145") == 10
+          and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
+          "r21.4 /check/ 9곳 · /check/en/ 10곳 ?v= 쿼리 전부 = ?v=20261230r2145 일괄 통일 (구 버스터 0)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -772,8 +796,8 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r2140' in html and f'{pre}r211-seal.js?v=20261230r2140' in html,
-              f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
+        check(f'{pre}r211-sheet.js?v=20261230r2145' in html and f'{pre}r211-seal.js?v=20261230r2145' in html,
+              f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r2145)")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
           "r21.1 닫힘 peek 50px · 본문 하단 calc(58px + safe-area) 확보 (가림 0px)")
@@ -914,19 +938,19 @@ def static_checks(root: Path):
           "r21.2 ② /check/·/check/en/ 로고 클릭 → / 즉시 · 다시하기 옆 초미니 아웃라인 홈/Home 버튼")
     check(".ribbon .rb-mini-home{display:none" in css_txt and "body.on-step .rb-mini-home,body.on-result .rb-mini-home{display:inline-flex}" in css_txt,
           "r21.2 ② 홈 버튼 CSS = 다시하기와 같은 표시 조건(진단 중·결과) · 초미니 아웃라인")
-    check("🔍 크게 보기</span>" in js_ko and "🔍 Zoom</span>" in js_en,
-          "r21.2 ③⑥ 사진 확대 알약 = '🔍 크게 보기' (EN '🔍 Zoom')")
+    check("🔍 크게 보기</span>" not in js_ko and "🔍 Zoom</span>" not in js_en
+          and "R214_ZOOM_SVG" in js_ko and "R214_ZOOM_SVG" in js_en,
+          "r21.4 사진 확대 = 텍스트 알약 제거 → 원형 돋보기 아이콘(28px · 사진 하단 오른쪽 6px)")
     check("#stepCards .card .zoom-btn{top:8px;right:8px;width:auto;height:26px;min-width:0;padding:0 9px 0 7px;border-radius:999px;background:rgba(14,16,19,.72);" in css_txt,
-          "r21.2 ③ 확대 알약 = 고대비 다크 rgba(14,16,19,.72) + 흰 글씨 · 투명 원형 제거")
+          "r21.2 ③ 확대 알약 규칙 원문 보존(뒤 r21.4 원형 돋보기 블록이 최종 덮음)")
     check("(plane === \"one\" ? '1번 선택 →' : '2번 선택 →')" in js_ko and "(plane === \"one\" ? 'Select 1 →' : 'Select 2 →')" in js_en
           and "원플레인 선택 →" not in js_ko and "Two plane →" not in js_en
           and '<span class="tap">터치해서 선택 →</span>' not in js_ko and '<span class="tap">Tap to choose →</span>' not in js_en,
           "r21.2f 선택 버튼 = 3모드 공통 '1번 선택 →' / '2번 선택 →' (EN 'Select 1 →' / 'Select 2 →') · nowrap")
     check("#stepCards .card .tap{order:1;position:relative;margin:9px 10px 0 !important;min-height:46px !important" in css_txt
-          and "0 3px 0 #05070A,0 7px 14px rgba(14,16,19,.30) !important" in css_txt
-          and "#stepCards .card .tap:active{transform:translateY(1px) scale(.98)" in css_txt
-          and "background:linear-gradient(180deg,#2F3742 0%,#171B21 46%,#0B0E12 100%) !important" in css_txt,
-          "r21.2 ⑥ 볼록 입체 선택 버튼 (상단 하이라이트 inset + 하단 두께 림 0 3px 0 + pressed translateY(1px) scale(.98))")
+          and "height:38px !important;" in css_txt and "margin:7px 8px 0 !important;" in css_txt
+          and "border-radius:9px !important;" in css_txt and "font-size:13.5px !important;" in css_txt,
+          "r21.4 선택 버튼 = 슬림 38px · margin 7px 8px 0 · radius 9px · 13.5px (기존 r21.2 블록 위에 r21.4 가 최종)")
     check("#stepCards .card.chosen .pick{display:none !important}" in css_txt and 'class="pick"' in js_ko,
           "r21.2 ⑥ '선택됨' 축소(.pick) 표시 0 — 1탭 즉시 다음 단계")
     check("#screen-step .qbox .qtext{min-height:calc(1.42em * 2)}" in css_txt and "#screen-step .three{min-height:1.45em}" in css_txt
@@ -949,26 +973,24 @@ def static_checks(root: Path):
     check(".qbox, .qtext, .three, .step-head, .step-bar, #stepGuide, .under-hint, .flow-hint, .fh-txt, .back-btn," in css_txt
           and "{word-break:keep-all;overflow-wrap:break-word}" in css_txt and "word-break:keep-all" in css_txt,
           "r21.2b ① 질문·카드 설명·O/X·하단 안내 word-break:keep-all (어절 쪼개짐 0)")
-    check("function storySetPaused(on)" in js_ko and "function storyTogglePaused()" in js_ko and "일시정지됨 · 다시 눌러 계속" in js_ko
-          and "Paused · tap to resume" in js_en and "#stepCards .card.chosen .tap{display:flex !important}" in css_txt,
-          "r21.2b ② 스토리 게이지 복원 + 일시정지 (사진 탭/롱프레스 · ⏸ · '일시정지됨 · 다시 눌러 계속') · 선택 카드에서도 버튼 유지")
+    check("function storySetPaused" not in js_ko and "function storyTogglePaused" not in js_ko and "일시정지됨 · 다시 눌러 계속" not in js_ko
+          and "Paused · tap to resume" not in js_en and "storySetPaused" not in js_en,
+          "r21.4 스토리 일시정지·게이지 삭제 (KO·EN) — 2번 탭·정지 없음")
     check('id="lightboxCompare"' in ko and 'id="lightboxCompare"' in en
           and 'id="lightboxImgA"' in ko and 'id="lightboxImgB"' in ko and 'id="lightboxImgC"' in ko and 'id="lightboxImgD"' in ko
-          and '<span class="lb2-n">1번</span> 옆면' in ko and '<span class="lb2-n">2번</span> 옆면' in ko
-          and '<span class="lb2-n">1번</span> 정면' in ko and '<span class="lb2-n">2번</span> 정면' in ko
-          and 'class="lb2-tag one"' in en and 'side-two' in en and 'front-two' in en,
-          "r21.2d 🔍 크게 보기 = 실제 4장(2×2) 비교 모달 (1번·2번 × 옆면·정면 · 라벨 · 1장 탭 확대)")
+          and 'class="lb2-head"' in ko and 'class="lb2-head"' in en
+          and '<span class="lb2-n">1번</span>' in ko and '<span class="lb2-n">2번</span>' in ko
+          and '<span class="lb2-n">No. 1</span>' in en and '<span class="lb2-n">No. 2</span>' in en
+          and 'side-two' in en and 'front-two' in en and 'data-lb-view="side-one"' in ko and 'data-lb-view="front-one"' in ko,
+          "r21.4 4장 비교 모달 = 1번·2번 × 옆면·정면 2×2 · 본문 정식 헤더([1번] 마크 One plane · [2번] 마크 Two plane · 옆면/정면)")
     check("function openCompare(card)" in js_ko and "function openCompare(card)" in js_en
           and 'srcOf("one", "side")' in js_ko and 'srcOf("two", "front")' in js_ko and 'srcOf("one", "side")' in en
-          and "if (story.active && !storyPausedNow()) { storyModalPaused = true; storySetPaused(true); }" in js_ko
-          and "if (story.active && storyModalPaused) { storyModalPaused = false; storySetPaused(false); }" in js_ko
-          and "if (story.active && !storyPausedNow()) { storyModalPaused = true; storySetPaused(true); }" in en,
-          "r21.2b/d 모달 열려 있는 동안 게이지 자동 일시정지 · 닫으면 재개 (KO·EN)")
-    check('id="lightboxGauge"' in ko and 'id="lightboxGaugePips"' in ko and 'id="lightboxGaugePause"' in ko
-          and '⏸ 일시정지</span>' in ko and '⏸ Paused</span>' in en and 'class="lbg-fill"' in ko
-          and "#lightboxGauge.is-sweep .lbg-fill{animation:lbgSweep" in css_txt and "@keyframes lbgSweep" in css_txt
-          and 'lightboxGaugeStep' in js_ko and 'lightboxGaugeStep' in js_en,
-          "r21.2e 모달 상단 슬림 게이지 = STEP 진행 핍 + ⏸ 일시정지 + 컬러 스윕 1회 (시각 연출 전용)")
+          and "storyModalPaused" not in js_ko and "storyModalPaused" not in js_en,
+          "r21.4 openCompare = 4장 비교 즉시 오픈 · 모달 게이지 자동 일시정지 로직 0 (KO·EN)")
+    check('id="lightboxGauge"' not in ko and 'id="lightboxGaugePips"' not in ko and 'id="lightboxGaugePause"' not in ko
+          and '⏸ 일시정지</span>' not in ko and '⏸ Paused</span>' not in en and 'lightboxGaugeStep' not in js_ko
+          and 'lightboxGaugeStep' not in js_en,
+          "r21.4 모달 상단 슬림 게이지·⏸ 일시정지 삭제 (KO·EN 마크업·JS 0건)")
     # ⑪ r21.2c — 씰 축소·번짐 0·스탬프 3D 스핀 + Web Audio 동기 사운드
     check("#resHero .res-hero-c .seal-img{width:84px !important;height:84px !important;margin:0 !important;filter:drop-shadow(0 3px 6px rgba(20,23,26,.22)) !important}" in css_txt
           and "#resHero.res-hero{column-gap:10px !important;gap:0 10px !important}" in css_txt
@@ -983,21 +1005,21 @@ def static_checks(root: Path):
           and "c.shadowColor = 'rgba(20,23,26,.22)'" in seal_txt and "createRadialGradient" not in seal_txt
           and 'class="seal-halo"' not in seal_txt and 'class="seal-sparks"' not in seal_txt,
           "r21.2c 카드 PNG/PDF 캔버스 씰 = 글로우·스파클·링 0 · 타이트 그림자 1개 (r211-seal.js 전수)")
-    check("@keyframes uxmSealDrop3D" in css_txt and "rotateY(0deg) rotateZ(-14deg)" in css_txt and "rotateY(720deg)" in css_txt
-          and "scale(2.3)" in css_txt and "65%{opacity:1;transform:translate3d(0,0,0) scale(.92) rotateY(720deg) rotateZ(0deg)}" in css_txt
-          and "74%{transform:translate3d(0,0,0) scale(1.035) rotateY(720deg) rotateZ(1.1deg)}" in css_txt
-          and "#resHeroSeal.uxm-seal-stamp .seal-img{animation:uxmSealDrop3D .95s cubic-bezier(.2,.9,.25,1) both !important}" in css_txt
-          and "#resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:uxmSealRing2 .52s cubic-bezier(.2,.7,.3,1) .62s both !important}" in css_txt
-          and "@keyframes uxmSealHit2" in css_txt and "perspective:520px;transform-style:preserve-3d" in css_txt
-          and "@media (prefers-reduced-motion:reduce){\n  #resHeroSeal.uxm-seal-stamp .seal-img{animation:none !important" in css_txt,
-          "r21.2c 스탬프 3D 스핀 낙하(rotateY 0→720·rotateZ -14→0) → scale 2.3→0.92(0.62s)→1.035→1.0 · 0.95s · 쇼크 링 · 착지 흔들림 · reduce 정적")
+    check("@keyframes uxmSealDrop3D" in css_txt and "perspective(700px) rotateY(0deg)" in css_txt and "perspective(700px) rotateY(1080deg)" in css_txt
+          and "animation:uxmSealDrop3D 1s linear both !important" in css_txt
+          and "filter:none !important;will-change:transform !important;backface-visibility:visible !important}" in css_txt
+          and "#resHeroSeal.uxm-seal-stamp .uxm-seal-ring{animation:uxmSealRing2 .52s cubic-bezier(.2,.7,.3,1) .88s both !important}" in css_txt
+          and "#resHero.uxm-seal-hit{animation:uxmSealHit2 .3s ease-out .88s both !important}" in css_txt
+          and "@keyframes uxmSealHit2" in css_txt
+          and "\n  #resHeroSeal.uxm-seal-stamp .seal-img{animation:none !important" in css_txt,
+          "r21.4 스탬프 = 순수 GPU 동전 스핀(transform·opacity 만 · 0.88s 0deg 착지 · 1.0s) + 쇼크 링·착지 흔들림 0.88s + reduce 정적")
     check("function playStampSound()" in tail_txt and "function warmAudio()" in tail_txt
           and 'so.frequency.setValueAtTime(110, ti); so.frequency.exponentialRampToValueAtTime(42, ti + 0.16);' in tail_txt
-          and "bp.frequency.setValueAtTime(820, t0); bp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.60);" in tail_txt
-          and "var ticks = [0.05, 0.18, 0.31, 0.43, 0.54];" in tail_txt and "var ti = t0 + 0.62;" in tail_txt
+          and "bp.frequency.setValueAtTime(760, t0); bp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.86);" in tail_txt
+          and "var ticks = [0.07, 0.24, 0.42, 0.58, 0.74];" in tail_txt and "var ti = t0 + 0.88;" in tail_txt
           and "if (soundOn) playStampSound();" in tail_txt and "skipped: \"sound-off\"" in tail_txt
           and "document.addEventListener(\"pointerdown\", warmAudio" in tail_txt,
-          "r21.2c Web Audio 합성 스탬프 사운드 (0~0.62s 샤샤라락 · 0.62s 110→42Hz 착지 · 소리 꺼짐 기본 존중 · 제스처 resume)")
+          "r21.4 Web Audio 합성 스탬프 사운드 (0~0.88s 샤샤라락 · 0.88s 110→42Hz 착지 · 소리 꺼짐 기본 존중 · 제스처 resume)")
     check("window.__resultSealInfo = { kind: d.kind, drawn: true, x: dkSealX, y: dkSealY, w: dkSealSize, h: dkSealSize, glow: false, sparks: 0, ribbon: sealArt ? sealArt.ribbon : null };" in js_ko
           and "glow: false, sparks: 0" in js_en,
           "r21.2c 카드 PNG 씰 정보 = glow false · sparks 0")
@@ -1043,9 +1065,9 @@ def static_checks(root: Path):
           "r21.3 바텀시트 왼쪽 아래 = FREE PDF · 4쪽 내 스윙 타입 찾기표 카드 (카드 전체 → /pdf.html · PDF·공유 버튼 유지 · 화보형/8초 자가진단/긴 대시 0)")
     check('window.__fxConfetti' in js_ko and 'celebCanvas' in js_ko and 'packConfettiCanvas' in css_txt,
           "r21.3 컨페티(꽃가루) 100% 유지 (__fxConfetti · celebCanvas · packConfettiCanvas)")
-    check("seal_pure_' + sSide + '.png?v=20261230r2140" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2140"' in js_ko
-          and "seal_pure_' + sSide + '.png?v=20261230r2140" in en and "'seal_pure_' + side + '.png?v=20261230r2140" in seal_txt,
-          "r21.2k 새 왁스 씰(SWINGER 정본) 캐시버스터 ?v=20261230r2140 — 화면·카드 PNG·PDF 공통")
+    check("seal_pure_' + sSide + '.png?v=20261230r2145" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2145"' in js_ko
+          and "seal_pure_' + sSide + '.png?v=20261230r2145" in en and "'seal_pure_' + side + '.png?v=20261230r2145" in seal_txt,
+          "r21.4 새 왁스 씰 캐시버스터 ?v=20261230r2145 — 화면·카드 PNG·PDF 공통")
 
     # ⑨ r21.1c — 혼합형 '빈 인증 슬롯' 실루엣 (순수 씰과 1:1 동일 좌표)
     check(".seal-ghost{" in css_txt and "opacity:.26" in css_txt and ".seal-ribbon.is-pending{" in css_txt
@@ -1061,6 +1083,32 @@ def static_checks(root: Path):
     check('var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed");' in js_ko
           and 'var dkPureSeal = (d.kind === "pure-one" || d.kind === "pure-two" || d.kind === "mixed");' in js_en,
           "r21.1c 혼합형도 순수와 동일한 씰 칸(좌표) 확보")
+
+    # ⑩ r21.4 (2026-12-30) — 캐시 박멸 _headers · 구파일 정리 · 카드 사진 4:5 · 슬림 버튼 · 원형 돋보기 · 4장 비교 · 가이드 3줄 · 비율 막대 · 하단 배너
+    hdr_txt = (root / "_headers").read_text(encoding="utf-8") if (root / "_headers").exists() else ""
+    hdr_paths = ["/", "/index.html", "/check/", "/check/index.html", "/check/en/", "/check/en/index.html",
+                 "/pdf", "/pdf.html", "/privacy", "/privacy.html", "/404.html", "/404"]
+    for hp in hdr_paths:
+        check((hp + "\n  Cache-Control: no-store, no-cache, must-revalidate, max-age=0\n  Pragma: no-cache\n  Expires: 0") in hdr_txt,
+              f"r21.4 _headers {hp} = no-store·Pragma·Expires")
+    check("immutable" not in hdr_txt
+          and "/check/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
+          and "/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
+          and "/og-cover-v2.png\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
+          and "/favicon.ico\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt,
+          "r21.4 _headers immutable 1년 캐시 제거 · CSS·JS·이미지 자산 전부 no-cache (비겹침 와일드카드)")
+    check(hdr_txt.count("Cache-Control: no-store") == 12 and "\n/*\n" not in hdr_txt and not hdr_txt.startswith("/*\n"),
+          "r21.4 _headers no-store 12경로 · 와일드카드 /* 겹침 없음 (같은 헤더 콤마 연결 0)")
+    check("if (state === 'closed' || sheet.dataset.state === 'closing') return;" in sheet_txt
+          and "visualViewport" not in sheet_txt and "closeTimer" in sheet_txt and "sheetH = sheet.offsetHeight" in sheet_txt,
+          "r21.4 하단 바텀시트 JS = 닫힘 상태 재계산 금지 · visualViewport scroll 리스너 제거(스크롤 떨림 0)")
+    check("serviceWorker.register" not in ko and "serviceWorker.register" not in js_ko and "caches.keys()" not in js_ko
+          and "caches.keys()" not in ko and "sw.js" not in ko and "sw.js" not in js_ko,
+          "r21.4 숨은 서비스워커·CacheStorage 코드 0건 (전수 grep)")
+    check("?v=r20" not in ko and "?v=v8" not in ko and "?v=v4" not in ko and "?v=20261228r7" not in (root / "pdf.html").read_text(encoding="utf-8")
+          and "?v=20261230r2145" in (root / "privacy.html").read_text(encoding="utf-8")
+          and "?v=20261230r2145" in (root / "index.html").read_text(encoding="utf-8"),
+          "r21.4 index·check·en·pdf·privacy 전 ?v= → 20261230r2145 통일")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -2841,7 +2889,7 @@ def browser_checks(root: Path, base=None):
         pg.click("#r19PdfSaveBtn")
         pg.wait_for_timeout(900)
         ac_fb = pg.evaluate("() => window.__aClicks || []")
-        ok_ac = any(x["name"] == "8TONGOLF_4p_Guide.pdf" and x["href"].endswith("/check/assets/8tongolf-swing-guide-4p.pdf?v=20261228r7") for x in ac_fb)
+        ok_ac = any(x["name"] == "8TONGOLF_4p_Guide.pdf" and x["href"].endswith("/check/assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145") for x in ac_fb)
         check("공유(□↑)" in note_fb and (any(n == "8TONGOLF_4p_Guide.pdf" for n in dl) or ok_ac),
               "[r19 pdf.html·폴백] share 미지원 → <a download> 로 PDF 저장(절대 HTTPS URL) + '공유(□↑) → 파일에 저장' 안내", f"note={note_fb} dl={dl} a={ac_fb[:1]}")
         c.close()

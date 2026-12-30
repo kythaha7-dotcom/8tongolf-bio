@@ -211,11 +211,9 @@
   var state = [null, null, null, null, null, null];
   var cur = 0;
   var lock = false;
-  /* r19 (2026-12-29) — 스토리식 진행 게이지 바: 카드 선택 뒤 다음 사진(단계)까지 4.5초 정지 + 터치/누름 일시정지
-     (QA 전용 ?story=0 이면 기존 r18 .38s 전환 그대로 — verify_invariants 레거시 플로우가 사용) */
-  var R19_STORY_MS = 4500;
-  try { if (paramOf("story") === "0") R19_STORY_MS = 380; } catch (e) {}
-  var story = { active: false, elapsed: 0, last: 0, raf: 0, timer: 0, pauseAt: 0, ctlHandled: false, userPaused: false, holding: false, token: 0, next: null };
+  /* r21.4 (2026-12-30 사용자 확정) — 스토리 진행 게이지·자동 전환·일시정지 완전 삭제.
+     · 1탭 = 선택 확정 + 즉시 다음 단계/결과 (2번 탭·정지 없음)
+     · 사진 또는 돋보기 = 바로 4장 비교 모달 */
   var fromResult = false;
   var lastCode = "";
   var testMode = "blind"; /* blind | photo | study */
@@ -371,6 +369,22 @@
   })();
 
   /* ── step render ── */
+  /* r21.4 — 돋보기 아이콘(텍스트 없음 · 28px 원형 · 사진 하단 오른쪽) */
+  var R214_ZOOM_SVG = '<svg class="zoom-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4 20.5 20.5"/></svg>';
+  /* r21.4 — '설명 보며' 모드 전용: VER_3L(동작·체크·주의) 3줄 전체 펼침 (초록=체크·O / 빨강=주의·X) */
+  function guideRowsHtml(s, plane) {
+    try {
+      var v3 = (typeof VER_3L !== "undefined" && VER_3L[s.n - 1]) ? VER_3L[s.n - 1][plane] : null;
+      if (!v3) return "";
+      var T3 = (typeof T === "function") ? T : function (a) { return a; };
+      var actInner = (v3.kp ? '<b class="g-kp">' + esc(v3.kp) + '</b> · ' : '') + oxHtml(v3.act) + (v3.en ? '<span class="rel-en">' + esc(v3.en) + '</span>' : '');
+      return '<span class="pts guide-rows">'
+        + '<span class="g-row g-act"><span class="g-lab">' + esc(T3("동작", "Action")) + '</span><span class="g-tx">' + actInner + '</span></span>'
+        + '<span class="g-row g-chk"><span class="g-lab">' + esc(T3("체크", "Check")) + '</span><span class="g-tx">' + oxHtml(v3.chk) + '</span></span>'
+        + '<span class="g-row g-cau"><span class="g-lab">' + esc(T3("주의", "Caution")) + '</span><span class="g-tx">' + oxHtml(v3.cau) + '</span></span>'
+        + '</span>';
+    } catch (e) { return ""; }
+  }
   function cardHtml(s, plane, neutral, slot) {
     var o = s[plane];
     var key = PLANE_KEY[plane], en = PLANE_EN[plane], ko = PLANE[plane];
@@ -379,33 +393,31 @@
     var ptsArr = (o.pts2 && o.pts2.length) ? o.pts2 : o.pts;
     var pts = ptsArr.map(function (p) { return rowItHtml("pt", p); }).join("");
     var markFile = plane === "one" ? "assets/mark_oneplane.png" : "assets/mark_twoplane.png";
-    /* r20 (2026-12-30) — 스토리 진행 바를 별도 흰 박스가 아니라 선택한 카드 사진(.card-shot) 안쪽 오버레이로 통합.
-       카드마다 같은 마크업을 넣고 CSS 는 .card.chosen 안에서만 표시한다(선택 전·다음 단계에서는 hidden). */
-    var r20Story = '<span class="r19-story" hidden>'
-      + '<span class="r19-story-track" aria-hidden="true"><i class="r19-story-fill"></i></span>'
-      + '<span class="r19-story-meta">'
-      + '<span class="r19-story-cap"><span class="r19-story-sec">4.5</span><span class="r19-story-unit">초</span><span class="r19-story-rest"> · 사진을 잠시 눌러 멈춤</span></span>'
-      + '<span class="r19-story-pause" role="button" tabindex="0" aria-label="일시정지" aria-pressed="false">⏸</span>'
-      + '</span></span>';
+    var zoomBtn = '<span class="zoom-btn" role="button" tabindex="0" aria-label="4장 크게 비교" title="4장 크게 비교">' + R214_ZOOM_SVG + '</span>';
     var shotHtml = o.altImg
       ? '<span class="card-shot has-alt" data-side-src="' + o.img + '" data-front-src="' + o.altImg + '">'
         + '<img class="shot-side" src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 측면 사진" width="260" height="420" loading="lazy" decoding="async">'
         + '<img class="shot-front" src="' + o.altImg + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 정면 사진" width="260" height="420" loading="lazy" decoding="async">'
         + '<span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span>'
-        + '<span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍 크게 보기</span>' + r20Story + '</span>'
-      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 동작 사진" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span><span class="zoom-btn" role="button" tabindex="0" aria-label="사진 크게 보기" title="사진 크게 보기">🔍 크게 보기</span>' + r20Story + '</span>';
+        + zoomBtn + '</span>'
+      : '<span class="card-shot"><img src="' + o.img + '" alt="' + label + ' 실제 ' + esc(s.name) + ' 동작 사진" width="260" height="420" loading="lazy" decoding="async"><span class="shot-tag" aria-hidden="true">' + (neutral ? slot : key) + '</span>' + zoomBtn + '</span>';
     var cls = "card " + plane + (neutral ? " blindcard slot-" + slot.toLowerCase() : "");
     var top = neutral
       ? '<span class="card-top"><span class="key">' + slot + '</span> <span class="plane"><b>타입</b></span></span>'
       : '<span class="card-top"><span class="key">' + key + '</span><img class="mark" src="' + markFile + '" alt="" width="22" height="22" decoding="async"><span class="plane"><b>' + en + '</b> plane</span></span>';
     var photoMode = neutral && testMode === "photo";
+    /* r21.4 — '설명 보며'(study) = 동작·체크·주의 3줄 전체 펼침 / '정답 숨김'·'사진만' = 짧은 2줄(사진만 모드는 접힘 토글) */
+    var guideMode = !neutral && testMode === "study";
+    var guideHtml = guideMode ? guideRowsHtml(s, plane) : "";
     return '<button type="button" class="' + cls + '" data-plane="' + plane + '" aria-label="' + label + (o.metaphor ? ' · ' + esc(o.metaphor) : '') + '">'
       + top
       + (o.metaphor ? '<span class="card-meta"><span class="meta">' + esc(o.metaphor) + '</span></span>' : '')
       + shotHtml
-      + (photoMode
-        ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">설명 보기 ▾</span><span class="pts" hidden>' + pts + '</span>'
-        : '<span class="pts">' + pts + '</span>')
+      + (guideMode
+        ? guideHtml
+        : (photoMode
+          ? '<span class="pts-toggle" role="button" tabindex="0" aria-expanded="false">설명 보기 ▾</span><span class="pts" hidden>' + pts + '</span>'
+          : '<span class="pts">' + pts + '</span>'))
       + '<span class="tap">' + (plane === "one" ? '1번 선택 →' : '2번 선택 →') + '</span>' /* r21.2f — 3모드 공통 통일 (1번 선택 → / 2번 선택 →) */
       + '<span class="pick">이쪽 선택됨</span>'
       + '<span class="card-sweep" aria-hidden="true"></span>'
@@ -431,7 +443,6 @@
   }
 
   function renderStep() {
-    storyCancel(); /* r19: 단계가 바뀌면 진행 바 닫기 */
     var s = STEPS[cur];
     var neutral = testMode !== "study";
     var photo = testMode === "photo";
@@ -497,201 +508,14 @@
     renderConf();
   });
 
-  /* ── r19/r20 스토리식 진행 게이지 바 (4.5초 · 터치/누름 일시정지) — 선택한 카드 사진(.card-shot) 안쪽 오버레이 ── */
-  function storyEls() {
-    var host = $("stepCards");
-    var card = host ? host.querySelector(".card.chosen") : null;
-    var q = function (sel) { return card ? card.querySelector(sel) : null; };
-    return { card: card, wrap: q(".r19-story"), fill: q(".r19-story-fill"), cap: q(".r19-story-cap"), sec: q(".r19-story-sec"), btn: q(".r19-story-pause") };
-  }
-  function storyPausedNow() { return !!(story.userPaused || story.holding); }
-  /* r20.2 (2026-12-30) — 자동 전환 클럭(raf + 타이머)을 세우고/멈추는 단일 창구.
-     일시정지되면 돌고 있는 프레임(raf)과 완료 타이머(timeout)를 즉시 취소한다. 일시정지 중에는 프레임·타이머 0. */
-  function storyStopClock() {
-    if (story.raf) { cancelAnimationFrame(story.raf); story.raf = 0; }
-    if (story.timer) { clearTimeout(story.timer); story.timer = 0; }
-  }
-  function storyArmClock() {
-    storyStopClock();
-    if (!story.active || storyPausedNow()) return; /* r20.2 일시정지 상태면 클럭 시작 자체를 막는다 */
-    story.last = 0;
-    story.raf = requestAnimationFrame(storyLoop);
-    story.timer = setTimeout(function () { /* r20.2 RAF 가 멈춰도 시간이 되면 한 번만 깨되, 일시정지면 절대 전환하지 않는다 */
-      if (!story.active || storyPausedNow()) return;
-      storyFinish();
-    }, Math.max(0, R19_STORY_MS - story.elapsed) + 120);
-  }
-  function storyLabel() {
-    var e = storyEls(); if (!e.wrap) return;
-    var pz = storyPausedNow();
-    e.wrap.classList.toggle("is-paused", pz);
-    if (e.btn) {
-      e.btn.textContent = pz ? "▶" : "⏸";
-      e.btn.setAttribute("aria-pressed", pz ? "true" : "false");
-      e.btn.setAttribute("aria-label", pz ? T("계속 보기", "Resume") : T("일시정지", "Pause"));
-    }
-    if (e.cap) {
-      if (pz) e.cap.textContent = T("일시정지됨 · 다시 눌러 계속", "Paused · tap to resume");
-      else e.cap.innerHTML = '<span class="r19-story-sec">' + (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1) + '</span><span class="r19-story-unit">' + T("초", "s") + '</span><span class="r19-story-rest"> · ' + T("사진을 잠시 눌러 멈춤", "Tap or hold to pause") + '</span>';
-    }
-  }
-  function storyPaint() {
-    var e = storyEls(); if (!e.wrap) return;
-    var p = Math.max(0, Math.min(1, story.elapsed / R19_STORY_MS));
-    if (e.fill) e.fill.style.width = (p * 100).toFixed(2) + "%";
-    var secEl = e.card ? e.card.querySelector(".r19-story-sec") : null;
-    if (secEl && !storyPausedNow()) secEl.textContent = (Math.max(0, R19_STORY_MS - story.elapsed) / 1000).toFixed(1);
-    e.wrap.setAttribute("data-p", p.toFixed(3));
-  }
-  function storyLoop(ts) {
-    if (!story.active || storyPausedNow()) { story.raf = 0; return; } /* r20.2 일시정지 가드: 살아 있는 프레임도 진행·전환 0 */
-    var dt = story.last ? Math.min(80, ts - story.last) : 0;
-    story.last = ts;
-    story.elapsed += dt;
-    storyPaint();
-    if (story.elapsed >= R19_STORY_MS) { storyFinish(); return; }
-    story.raf = requestAnimationFrame(storyLoop);
-  }
-  function storyCancel() {
-    var e = storyEls();
-    story.active = false; story.next = null; story.userPaused = false; story.holding = false; story.ctlHandled = false;
-    storyStopClock();
-    if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
-  }
-  function storySetPaused(on) {
-    if (!story.active) return;
-    if (on) { story.userPaused = true; story.holding = false; storyStopClock(); }
-    else { story.userPaused = false; story.holding = false; storyArmClock(); }
-    storyLabel(); storyPaint();
-  }
-  /* r20.2 — 일시정지 ↔ 계속 단일 토글(버튼·하단 띠·짧은 탭·키보드 공용). 멈출 때는 클럭 취소, 재개 때는 남은 시간으로 재시작 */
-  function storyTogglePaused() {
-    if (!story.active) return;
-    story.userPaused = !story.userPaused;
-    story.holding = false;
-    if (story.userPaused) storyStopClock(); else storyArmClock();
-    storyLabel(); storyPaint();
-  }
-  function storyStart(next, plane) {
-    var e = storyEls();
-    if (!(R19_STORY_MS > 1000) || !e.wrap) { story.active = false; setTimeout(next, R19_STORY_MS); return; }
-    storyStopClock();
-    story.token++;
-    story.active = true; story.elapsed = 0; story.last = 0; story.userPaused = false; story.holding = false; story.ctlHandled = false; story.next = next;
-    e.wrap.hidden = false; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p");
-    e.wrap.setAttribute("data-plane", plane === "two" ? "two" : "one"); /* r19: 진행 바 색 = 고른 쪽(원플 #89CADC · 투플 #D4A72C) */
-    if (e.fill) e.fill.style.width = "0%";
-    storyLabel(); storyPaint();
-    storyArmClock();
-  }
-  function storyFinish() {
-    if (!story.active || storyPausedNow()) return; /* r20.2 일시정지 중이면 절대 다음 단계로 넘기지 않는다 */
-    var next = story.next;
-    story.active = false; story.next = null; story.userPaused = false; story.holding = false;
-    storyStopClock();
-    var e = storyEls(); if (e.wrap) { e.wrap.hidden = true; e.wrap.classList.remove("is-paused"); e.wrap.removeAttribute("data-p"); }
-    if (typeof next === "function") next();
-  }
-  /* r20.4 (2026-12-30) — 일시정지/재개 터치 영역 = '선택한 카드의 사진 영역'(.card.chosen .card-shot = 사진·진행 바·하단 띠·⏸ 아이콘)만.
-     · 사진 짧은 탭 = 일시정지 ↔ 계속 · 길게 누름(hold) = 손을 뗀 뒤에도 정지 유지('다시 눌러 계속'으로만 재개)
-     · 하단 선택 버튼(.tap '터치해서 선택 →' / .pick '이쪽 선택됨')·'설명 보기'(.pts-toggle)·제목(.card-top)·여백·반대 카드 = 일시정지 토글 0 */
-  var PAUSE_ZONE = ".card.chosen .card-shot"; /* [r20.4 불변] 일시정지 터치 영역 = 사진 영역 한정 */
-  function storyPhotoZone(ev) {
-    var t = ev && ev.target;
-    if (!t || !t.closest) return null;
-    if (t.closest(".zoom-btn") || t.closest(".pts-toggle") || t.closest(".tap") || t.closest(".pick")) return null;
-    var shot = t.closest(".card-shot");
-    if (!shot) return null;
-    var card = shot.closest(".card");
-    return (card && card.classList.contains("chosen")) ? shot : null;
-  }
-  /* r20.4 — 하단 선택 버튼(.tap/.pick): 일시정지 해제 + 즉시 선택 확정 + 다음 단계(또는 결과)로 이동.
-     진행 중 반대쪽 카드의 '터치해서 선택 →' 를 누르면 그 카드로 선택을 바꿔 확정한다. */
-  function storyCommitNow(cardEl) {
-    if (!story.active) return false;
-    var host = $("stepCards");
-    var plane = cardEl ? cardEl.getAttribute("data-plane") : null;
-    var chosen = host ? host.querySelector(".card.chosen") : null;
-    if (chosen && cardEl && chosen !== cardEl && (plane === "one" || plane === "two")) {
-      chosen.classList.remove("chosen");
-      var oldWrap = chosen.querySelector(".r19-story");
-      if (oldWrap) { oldWrap.hidden = true; oldWrap.classList.remove("is-paused"); oldWrap.removeAttribute("data-p"); }
-      state[cur] = plane;
-      try { saveState(); } catch (e) {}
-      cardEl.classList.add("chosen");
-      var nw = cardEl.querySelector(".r19-story");
-      if (nw) { nw.hidden = false; nw.classList.remove("is-paused"); nw.setAttribute("data-plane", plane === "two" ? "two" : "one"); }
-      try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    }
-    story.userPaused = false; story.holding = false; story.ctlHandled = true;
-    story.pauseAt = (window.performance && performance.now) ? performance.now() : Date.now();
-    storyStopClock();
-    storyFinish();
-    return true;
-  }
-  (function () {
-    var host = $("stepCards");
-    if (!host) return;
-    var downAt = 0, downValid = false, moved = false, sx = 0, sy = 0, wasPaused = false;
-    function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
-    function pauseZone(ev) { return storyPhotoZone(ev); }
-    /* r20.4 iOS 터치: 사진 영역 위 touchstart 기본동작(합성 click · 더블탭 확대) 차단 → 같은 탭이 두 번 토글되지 않는다 */
-    host.addEventListener("touchstart", function (ev) {
-      if (!story.active || !pauseZone(ev)) return;
-      if (ev.cancelable) ev.preventDefault();
-      ev.stopPropagation();
-    }, { passive: false });
-    /* r20.4 iOS 폴백: pointerdown 이 사진 영역에 닿지 못한 경우에도 touchend 에서 한 번만 토글 */
-    host.addEventListener("touchend", function (ev) {
-      if (!story.active || story.ctlHandled || !pauseZone(ev)) return;
-      if (ev.cancelable) ev.preventDefault();
-      ev.stopPropagation();
-      story.ctlHandled = true;
-      story.pauseAt = nowMs();
-      storyTogglePaused();
-    }, { passive: false });
-    host.addEventListener("pointerdown", function (ev) {
-      if (!story.active) return;
-      story.ctlHandled = false;
-      if (!pauseZone(ev)) { downValid = false; return; } /* r20.4: 사진 영역 밖(제목·설명·선택 버튼·여백·반대 카드) = 일시정지 토글 0 */
-      ev.stopPropagation();
-      downValid = true; moved = false; wasPaused = story.userPaused;
-      sx = ev.clientX || 0; sy = ev.clientY || 0;
-      downAt = nowMs();
-      story.holding = true; storyStopClock(); storyLabel(); storyPaint();
-    }, { passive: false });
-    host.addEventListener("pointermove", function (ev) {
-      if (!downValid) return;
-      var dx = (ev.clientX || 0) - sx, dy = (ev.clientY || 0) - sy;
-      if (dx * dx + dy * dy > 144) moved = true; /* 12px 이상 끌면 스크롤로 보고 탭에서 제외 */
-    }, { passive: true });
-    function release(ev) {
-      if (!story.active || !downValid) return;
-      downValid = false;
-      var dur = nowMs() - downAt;
-      story.holding = false;
-      story.ctlHandled = true; story.pauseAt = nowMs();
-      if (ev && ev.type === "pointercancel") story.userPaused = wasPaused; /* 취소(스크롤·제스처) = 누르기 전 상태 유지 */
-      else if (moved) story.userPaused = wasPaused; /* 12px 이상 끄는 스크롤 = 탭 아님 */
-      else if (dur < 280) story.userPaused = !story.userPaused; /* 짧게 탭 = 일시정지 ↔ 계속 토글 */
-      else story.userPaused = true; /* r20.2 길게 누름 = 손을 떼도 일시정지 유지 ('다시 눌러 계속'으로만 재개) */
-      if (storyPausedNow()) storyStopClock(); else storyArmClock();
-      storyLabel(); storyPaint();
-    }
-    host.addEventListener("pointerup", release);
-    host.addEventListener("pointercancel", release);
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden && story.active) storySetPaused(true);
-    });
-  })();
+  /* r21.4 — 스토리 게이지·일시정지 로직 삭제 (선택은 1탭 즉시 전환 · 사진/돋보기 = 4장 비교 모달) */
 
   $("stepCards").addEventListener("click", function (ev) {
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
-      ev.preventDefault();
-      ev.stopPropagation();
+      ev.preventDefault(); ev.stopPropagation();
       var zc = zb.closest(".card");
-      if (zc) openCompare(zc); /* r21.2b — 1번·2번 2장 동시 비교 모달 (열려 있는 동안 게이지 자동 일시정지) */
+      if (zc) openCompare(zc); /* r21.4 — 돋보기 = 바로 4장 비교 모달 (게이지·정지 없음) */
       return;
     }
     var tg = ev.target && ev.target.closest ? ev.target.closest(".pts-toggle") : null;
@@ -707,30 +531,21 @@
       }
       return;
     }
-    /* r20.4: 사진 영역(선택 카드 .card-shot = 사진·진행 바·하단 띠·⏸) 클릭 = 일시정지/계속 전용 (선택 0).
-       pointerdown/up 에서 이미 토글한 같은 탭의 click 은 무시(중복 토글 0) · 키보드/프로그램 click 만 단독 토글 */
-    if (story.active && storyPhotoZone(ev)) {
+    /* r21.4 — 사진 탭 = 바로 4장 비교 모달 (정지 없음) */
+    var shotHit = ev.target && ev.target.closest ? ev.target.closest(".card-shot") : null;
+    if (shotHit) {
       ev.preventDefault(); ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var pnow = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (!story.ctlHandled && !(story.pauseAt && Math.abs(pnow - story.pauseAt) < 900)) storyTogglePaused();
-      story.ctlHandled = false;
+      var sc = shotHit.closest(".card");
+      if (sc) openCompare(sc);
       return;
     }
-    /* r21.2b ⑥ — 선택 버튼(.tap 'A로 선택 →' / 'B로 선택 →'):
-       · 진행 중이면 = 게이지 건너뛰고 즉시 다음 단계(반대 카드 버튼이면 그 카드로 바꿔 확정)
-       · 선택 전이면 = 선택 확정 + 스토리 게이지 시작 (사진 탭/⏸ 로 일시정지 가능) */
+    /* r21.4 — 선택 버튼(.tap): 1탭 = 선택 확정 + 즉시 다음 단계(또는 결과). 게이지·일시정지·2번 탭 없음. */
     var selBtn = ev.target && ev.target.closest ? ev.target.closest(".tap") : null;
     if (!selBtn) return;
     var btn = selBtn.closest(".card");
     if (!btn) return;
     var plane = btn.getAttribute("data-plane");
     if (plane !== "one" && plane !== "two") return;
-    if (story.active) {
-      ev.preventDefault(); ev.stopPropagation();
-      storyCommitNow(btn);
-      return;
-    }
     if (lock) return;
     ev.preventDefault(); ev.stopPropagation();
     lock = true;
@@ -740,33 +555,26 @@
     btn.classList.add("chosen");
     btn.parentNode.classList.add("has-choice");
     try { if (window.__uxmPick) window.__uxmPick(cur, plane, state); } catch (e) {}
-    /* r19/r21.2b: 선택 카드 사진 위 스토리 진행 바가 차오른다 · 사진 짧은 탭/⏸ = 일시정지·계속, 길게 누름 = 누르는 동안 정지 */
-    storyStart(function () {
-      if (storyPausedNow()) return; /* r20.2 일시정지 중이면 다음 단계로 넘기지 않는다 */
-      story.active = false;
-      lock = false;
-      if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
-      var next = -1;
-      for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
-      if (next === -1) { for (var j = 0; j < 6; j++) { if (!state[j]) { next = j; break; } } }
-      if (next === -1) { showResult({ suspense: !fromResult }); return; }
-      fromResult = false;
-      cur = next;
-      renderStep();
-      show("step");
-    }, plane);
+    lock = false;
+    nextStepAfterPick();
   });
+
+  /* r21.4 — 1탭 즉시 전환: 다음 미완료 단계로 바로 이동, 6단계 모두 골랐으면 결과 화면 */
+  function nextStepAfterPick() {
+    if (allAnswered()) { showResult({ suspense: !fromResult }); return; }
+    var next = -1;
+    for (var i = cur + 1; i < 6; i++) { if (!state[i]) { next = i; break; } }
+    if (next === -1) { for (var j = 0; j < 6; j++) { if (!state[j]) { next = j; break; } } }
+    if (next === -1) { showResult({ suspense: !fromResult }); return; }
+    fromResult = false;
+    cur = next;
+    renderStep();
+    show("step");
+  }
 
   /* 사진만 진단 모드 ‘설명 보기’ 토글 · Enter / Space 키보드 지원 (2026-12-23) */
   $("stepCards").addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
-    var kpb = ev.target && ev.target.closest ? ev.target.closest(".r19-story-pause") : null;
-    if (kpb) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      storyTogglePaused();
-      return;
-    }
     var zb = ev.target && ev.target.closest ? ev.target.closest(".zoom-btn") : null;
     if (zb) {
       ev.preventDefault();
@@ -783,9 +591,8 @@
   });
 
   function jumpToStep(idx) {
-    if (lock && !story.active) return;
+    if (lock) return;
     if (isNaN(idx) || idx < 0 || idx > 5 || idx === cur) return;
-    if (story.active) { storyCancel(); lock = false; }
     fromResult = false;
     cur = idx;
     renderStep();
@@ -804,8 +611,7 @@
   });
 
   $("backBtn").addEventListener("click", function () {
-    if (lock && !story.active) return;
-    if (story.active) { storyCancel(); lock = false; }
+    if (lock) return;
     if (fromResult) { fromResult = false; showResult(); return; }
     if (cur === 0) { setUrlCode(""); updateLocalHistory(); show("intro"); return; }
     cur -= 1;
@@ -1091,7 +897,7 @@
     var seam = isMixed ? ('<span class="spot-seam" aria-hidden="true"></span><span class="spot-warn">' + esc("원플 " + d.o + " · 투플 " + d.t) + '</span>') : '';
     var cap = isMixed
       ? '<figcaption class="spot-cap warn">따로 쓰면 완벽 · 섞이면 충돌!</figcaption>'
-      : '<figcaption class="spot-cap">같은 스윙, 정반대 조건 · 밝은 쪽이 내 스윙</figcaption>';
+      : '<figcaption class="spot-cap">서로 다른 스윙 · 밝은 쪽이 내 타입</figcaption>';
     return '<figure class="spot-fig ' + cls + '" id="resSpotFig" aria-label="내 스윙 스포트라이트">'
       + '<div class="spot-row">'
       + '<div class="spot-half left' + dimL + '"><img src="assets/compare_swing_original.jpg" alt="' + alt + '" width="1377" height="1142" decoding="async"><span class="spot-pl">원플레인</span>' + leftBadge + '</div>'
@@ -1226,7 +1032,7 @@
         window.__8tg21Asset = 'assets/';
         sealCol.innerHTML = (window.__8tg21SealHtml
           ? window.__8tg21SealHtml(sSide, '순수 6/6 인증')
-          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2140" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
+          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2145" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -1241,7 +1047,10 @@
       var dkTwoSide = d.t > d.o;
       var dkFillPct = dkTwoSide ? (100 - pctOne) : pctOne;
       var dkSide = d.kind === "pure-one" ? "one" : (d.kind === "pure-two" ? "two" : (d.majority || "two"));
-      var mixGauge = '<div class="rid-bar" aria-hidden="true"><span class="rid-fill ' + (dkTwoSide ? "two" : "one") + '" style="width:' + dkFillPct + '%"></span></div>'
+      /* r21.4 — 비율 막대 정본 공식 색: 원플 #89CADC / 투플 #FEFDE1 (혼합은 one% + two% 두 세그먼트) */
+      var onePctR = Math.round(d.o / 6 * 100);
+      var twoPctR = 100 - onePctR;
+      var mixGauge = '<div class="rid-bar" aria-hidden="true"><span class="rid-fill one" style="width:' + onePctR + '%"></span><span class="rid-fill two" style="width:' + twoPctR + '%"></span></div>'
         + '<div class="rid-nums"><span>원플 ' + d.o + '</span><span>투플 ' + d.t + '</span></div>';
       var pureLegend = '<div class="rid-legend" data-en="Left: One Plane · Right: Two Plane">왼쪽 원플레인 · 오른쪽 투플레인</div>';
       idBox.innerHTML = '<div class="rid-row"><img class="rid-mark" src="assets/mark_' + (dkSide === "one" ? "oneplane" : "twoplane") + '.png" alt="" width="44" height="44" decoding="async"><span class="rid-chip">' + esc(resultPhotoIdentity(d)) + '</span></div>'
@@ -2403,7 +2212,7 @@
       jobs.push(loadDrawableImage(sp.src, { probe: true, bust: !!opts.fresh }).then(function (im) { return ["step:" + sp.key, im]; }));
     });
     if (needSeal && !sealOk) {
-      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2140", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
+      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2145", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
     }
     if (!WM_WHITE) {
       jobs.push(loadDrawableImage("assets/logo_wordmark_white.png", { probe: true, timeout: 4000 }).then(function (im) { return ["wm", im]; }, function () { return ["wm", null]; }));
@@ -2528,7 +2337,7 @@
     VER_3L.forEach(function (r) { t += " " + r.one.kp + " " + r.one.act + " " + (r.one.en || "") + " " + r.one.chk + " " + r.one.cau + " " + r.two.kp + " " + r.two.act + " " + (r.two.en || "") + " " + r.two.chk + " " + r.two.cau; });
     t += " 섞지 말아야 할 핵심 " + VER_DRILLS.one.name + " " + VER_DRILLS.one.body + " " + VER_DRILLS.two.name + " " + VER_DRILLS.two.body;
     VER_DIFF.forEach(function (r) { t += " " + relText(r.one) + " " + relText(r.two) + " " + r.avoid; });
-    t += " 내 스윙 반대쪽 밝은 쪽이 내 스윙 같은 스윙, 정반대 조건 왼쪽 1번 원플레인 오른쪽 2번 투플레인";
+    t += " 내 스윙 반대쪽 밝은 쪽이 내 스윙 서로 다른 스윙 밝은 쪽이 내 타입 왼쪽 1번 원플레인 오른쪽 2번 투플레인";
     t += " 충돌 · 혼합 경고 원플 2 투플 4";
     t += " 🏆 최상위 완성형 · 혼선 ZERO 한 길로 정렬 완료 · 그대로 밀고 가십시오 ⚠ 충돌 주의 · 딱 1곳 엇갈림 여기 하나 때문에 계속 흔들립니다 🚨 치명적 충돌 · 스윙 꼬임 경보 이 상태론 백날 쳐도 연습할수록 꼬입니다";
     t += " 나만의 교정 처방 카드 CARD 02 / 02 PRESCRIPTION 이동 처방 교정 처방 옮길 방향 지금 선택 지금:";
@@ -2800,7 +2609,7 @@
       /* 캡션 스트립 */
       c.fillStyle = isM ? TCOL.cap : INK;
       c.fillRect(x, y + h, w, capH);
-      var capTxt = isM ? MIXED_COLLIDE : "같은 스윙, 정반대 조건 · 밝은 쪽이 내 스윙";
+      var capTxt = isM ? MIXED_COLLIDE : "서로 다른 스윙 · 밝은 쪽이 내 타입";
       var cfs = 16;
       c.font = "900 " + cfs + "px " + SANS;
       while (cfs > 10 && c.measureText(capTxt).width > w - 14) { cfs -= 1; c.font = "900 " + cfs + "px " + SANS; }
@@ -4458,7 +4267,7 @@
   var pdfShareFile = null, pdfShareLoading = null;
   function pdfAssetUrl() {
     var a = document.getElementById("resPdfBtn") || document.getElementById("r17SavePdfBtn");
-    return (a && a.getAttribute("href")) || "assets/8tongolf-swing-guide-4p.pdf?v=20261228r7";
+    return (a && a.getAttribute("href")) || "assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145";
   }
   /* 인앱 공유 시트에 PDF 파일을 넣기 위해 미리 받아 둔다 (클릭 순간 동기 share 가능하도록) */
   function prefetchPdfShareFile() {
@@ -5441,12 +5250,10 @@
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0 });
   }
-  var storyModalPaused = false;
   var lbZoomed = false, lbLastCard = null;
   function closeLightbox() {
     var m = $("lightboxModal"); if (m) m.hidden = true;
     lbZoomed = false;
-    if (story.active && storyModalPaused) { storyModalPaused = false; storySetPaused(false); } /* r21.2b — 모달 닫으면 게이지 재개 */
   }
   /* r21.2b/d — '🔍 크게 보기' → 현재 STEP 실제 사진 4장(1번·2번 × 옆면·정면) 2×2 동시 비교 · 열려 있는 동안 게이지 자동 일시정지
      · 탭하면 그 1장 크게 보기(다시 탭 = 4장 비교로 복귀) */
@@ -5474,23 +5281,7 @@
     var ttl = $("lightboxTitle");
     if (ttl && s) ttl.textContent = "STEP " + ("0" + s.n).slice(-2) + " " + s.name + " · 1번·2번 4장 비교";
     var cap = $("lightboxCap");
-    if (cap && s) cap.textContent = T("윗줄 옆면 · 아랫줄 정면 · 사진을 누르면 1장 크게 · 크게 보는 동안 진행 게이지는 일시정지됩니다", "Top: side · Bottom: front · tap a photo to enlarge · progress pauses while comparing");
-    if (story.active && !storyPausedNow()) { storyModalPaused = true; storySetPaused(true); }
-    /* r21.2e — 모달 상단 슬림 게이지: STEP 진행 핍 + ⏸ 일시정지 표시 + 컬러 스윕 1회 (시각 연출 전용 · 자동 넘김 0) */
-    try {
-      var gs = $("lightboxGaugeStep"), gp = $("lightboxGaugePips"), gg = $("lightboxGauge"), gpa = $("lightboxGaugePause");
-      if (gs && s) gs.textContent = "STEP " + ("0" + s.n).slice(-2) + " / 06 · " + s.name;
-      if (gp) {
-        var ph = "";
-        for (var gi = 0; gi < 6; gi++) {
-          var gcls = "lbg-pip" + ((state[gi] === "one" || state[gi] === "two") ? (" done " + state[gi]) : "") + (gi === cur ? " now" : "");
-          ph += '<i class="' + gcls + '"></i>';
-        }
-        gp.innerHTML = ph;
-      }
-      if (gg) { gg.classList.remove("is-sweep"); void gg.offsetWidth; gg.classList.add("is-sweep"); }
-      if (gpa) gpa.textContent = T("⏸ 일시정지", "⏸ Paused");
-    } catch (e0) {}
+    if (cap && s) cap.textContent = T("윗줄 옆면 · 아랫줄 정면 · 사진을 누르면 1장 크게 · 다시 누르면 4장 비교로", "Top: side · Bottom: front · tap a photo to enlarge · tap again for all 4");
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0, kind: "compare4" });
   }
@@ -5501,7 +5292,7 @@
     single.alt = im.getAttribute("alt") || "";
     single.hidden = false; if (grid) grid.hidden = true;
     lbZoomed = true;
-    var ttag = fig.querySelector(".lb2-tag");
+    var ttag = fig.querySelector(".lb2-head");
     var ttl = $("lightboxTitle");
     if (ttl) ttl.textContent = (ttag ? ttag.innerText.replace(/\s+/g, " ").trim() : "") + (T(" · 크게 보기", " · enlarged"));
     var cap = $("lightboxCap");
@@ -6569,7 +6360,7 @@
   var timers = [], rafs = [];
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var STAMP_GAP = 110;   /* 01→06 스탬프 간격 ms */
-  var CLIMAX_MS = 800;   /* 0.8초 개봉 직후 티어 클라이맥스 */
+  var CLIMAX_MS = 880;   /* r21.4 — 도장 착지(0.88s) 순간 컨페티·클라이맥스 시작 (스핀과 동시 부하 분리) */
   var CTA_MS = 1200;     /* 1.2초 저장 버튼 실크 스윕 */
 
   function $(id) { return document.getElementById(id); }
@@ -7240,22 +7031,7 @@
 })();
 
 
-(function(){
-  var showFront = false;
-  function tick(){
-    var boxes = document.querySelectorAll('.cards .card-shot.has-alt');
-    if(!boxes.length) return;
-    showFront = !showFront;
-    boxes.forEach(function(box){
-      box.classList.toggle('show-front', showFront);
-      var pill = box.querySelector('.view-pill');
-      if(pill) pill.textContent = showFront ? '정면' : '측면';
-      var src = showFront ? box.getAttribute('data-front-src') : box.getAttribute('data-side-src');
-      if(src) box.style.setProperty('--shot-bg', 'url("' + new URL(src, document.baseURI).href + '")');
-    });
-  }
-  setInterval(tick, 2400);
-})();
+/* r21.4 — 정면/측면 자동 전환(setInterval) 삭제: 측면 사진 고정 표시 · 4장 비교 모달에서 정면·측면 한눈에 */
 
 
 /* 2026-12-25 IMG_6801: 인트로 첫 화면에서 3모드·시작 버튼이 안 보일 때만 하단 스크롤 유도 알약을 띄운다.

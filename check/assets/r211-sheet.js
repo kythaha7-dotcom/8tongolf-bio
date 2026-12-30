@@ -14,12 +14,14 @@
   var closeBtn = document.getElementById('r211Close');
   var PEEK = parseInt(sheet.getAttribute('data-peek') || '50', 10);
   var FULL_GAP = 24, OPEN_TOP = 22;
-  var state = 'closed', ty = 0, snaps = { closed: 0, half: 0, full: 0 }, opened = false;
+  var state = 'closed', ty = 0, snaps = { closed: 0, half: 0, full: 0 }, opened = false, closeTimer = 0;
 
   function vh() { return Math.min(window.innerHeight || 0, document.documentElement.clientHeight || 0) || window.innerHeight || 844; }
   function computeSnaps() {
     var H = vh();
-    var closed = H - PEEK;
+    /* r21.4 — 닫힘 좌표 = 시트 자신의 높이 - peek (CSS translate calc(100% - var(--r211-peek)) 와 100% 일치) */
+    var sheetH = sheet.offsetHeight || H;
+    var closed = sheetH - PEEK;
     var full = FULL_GAP;
     var headH = head ? head.offsetHeight : 34;
     var bentoH = bento ? bento.offsetHeight : 376;
@@ -53,11 +55,29 @@
     var prev = state;
     state = next;
     computeSnaps();
-    sheet.dataset.state = next;
-    sheet.classList.toggle('open', next !== 'closed');
-    if (!animate) sheet.classList.add('dragging');
-    applyTy(snaps[next]);
-    if (!animate) { void sheet.offsetHeight; sheet.classList.remove('dragging'); }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    if (next === 'closed') {
+      sheet.classList.remove('open');
+      if (prev !== 'closed' && animate) {
+        /* 닫힘 애니메이션: 잠깐 px로 내려보낸 뒤, 정지 후에는 CSS calc(100% - peek) 로 고정 (스크롤 중 재계산 0) */
+        sheet.dataset.state = 'closing';
+        applyTy(snaps.closed);
+        closeTimer = setTimeout(function () {
+          closeTimer = 0;
+          if (state === 'closed') { sheet.dataset.state = 'closed'; sheet.style.transform = ''; ty = snaps.closed; }
+        }, 390);
+      } else {
+        sheet.dataset.state = 'closed';
+        sheet.style.transform = '';
+        ty = snaps.closed;
+      }
+    } else {
+      sheet.dataset.state = next;
+      sheet.classList.add('open');
+      if (!animate) sheet.classList.add('dragging');
+      applyTy(snaps[next]);
+      if (!animate) { void sheet.offsetHeight; sheet.classList.remove('dragging'); }
+    }
     paintScrim();
     document.body.classList.toggle('r211-sheet-open', next !== 'closed');
     if (prev === 'closed' && next !== 'closed' && !opened) { opened = true; emitOpen(next); }
@@ -125,20 +145,18 @@
   if (scrim) scrim.addEventListener('click', function () { setState('closed', true); });
   if (closeBtn) closeBtn.addEventListener('click', function () { setState('closed', true); });
   function resync() {
+    /* r21.4 — 닫힘(peek) 상태에서는 절대 재계산·재배치하지 않는다.
+       닫힘 위치는 CSS transform: translate3d(0, calc(100% - var(--r211-peek)), 0) 로 자체 고정 →
+       인스타 인앱 스크롤·주소창/툴바 변동 시 하단 배너 bottom 변동 0px. */
+    if (state === 'closed' || sheet.dataset.state === 'closing') return;
     computeSnaps();
     applyTy(snaps[state] !== undefined ? snaps[state] : ty);
     paintScrim();
   }
-  /* r21.1 — 모바일 인앱(주소창·툴바)에서 뷰포트 높이가 늦게 확정돼도 peek 50px 이 정확히 남도록 재정렬 */
+  /* r21.1 → r21.4: 뷰포트 스크롤 리스너 제거(스크롤 중 떨림의 원인) · resize/orientationchange만(열림 상태에서만 동작) */
   window.addEventListener('resize', resync);
   window.addEventListener('orientationchange', resync);
-  if (window.visualViewport) {
-    try {
-      window.visualViewport.addEventListener('resize', resync);
-      window.visualViewport.addEventListener('scroll', resync);
-    } catch (e) {}
-  }
-  window.addEventListener('load', function () { resync(); setTimeout(resync, 220); setTimeout(resync, 900); });
+  window.addEventListener('load', function () { resync(); });
   setTimeout(resync, 220);
   setTimeout(resync, 900);
   window.addEventListener('keydown', function (e) {
@@ -161,6 +179,7 @@
   }
   computeSnaps();
   setState('closed', false);
+  ty = snaps.closed;
   window.__r211Sheet = {
     setState: function (s) { setState(s, false); },
     getState: function () { return state; },

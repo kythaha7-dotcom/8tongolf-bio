@@ -11,7 +11,7 @@
     var txt = label || (side === 'one' ? '순수 6/6 인증' : '순수 6/6 인증');
     var alt = (side === 'one' ? '순수 원플레인 6/6 공식 인증 씰' : '순수 투플레인 6/6 공식 인증 씰');
     /* r21.2c — 글로우(.seal-halo)·스파클(.seal-sparks) 삭제: 씰 본체 + 리본만 */
-    return '<img class="seal-img" src="' + (window.__8tg21Asset || 'assets/') + 'seal_pure_' + side + '.png?v=20261230r2140" alt="' + alt + '" width="512" height="512" loading="eager" decoding="async">'
+    return '<img class="seal-img" src="' + (window.__8tg21Asset || 'assets/') + 'seal_pure_' + side + '.png?v=20261230r2145" alt="' + alt + '" width="512" height="512" loading="eager" decoding="async">'
       + '<span class="seal-ribbon"><span class="sr-t">' + txt + '</span></span>';
   };
 
@@ -19,7 +19,7 @@
   window.__8tg21SealPendingHtml = function (text) {
     var alt = '순수 6/6 인증 대기 슬롯';
     var asset = window.__8tg21Asset || 'assets/';
-    return '<img class="seal-ghost" src="' + asset + 'seal_pure_two.png?v=20261230r2140" alt="' + alt + '" width="512" height="512" loading="eager" decoding="async">'
+    return '<img class="seal-ghost" src="' + asset + 'seal_pure_two.png?v=20261230r2145" alt="' + alt + '" width="512" height="512" loading="eager" decoding="async">'
       + '<span class="seal-ribbon is-pending"><span class="sr-t">' + text + '</span></span>';
   };
 

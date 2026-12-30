@@ -73,22 +73,22 @@
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { window.__uxmStampSound = { at: Date.now(), skipped: "no-audio" }; return; }
-      window.__uxmStampSound = { at: Date.now(), spin: [0, 620], impact: 620, soundOn: true };
+      window.__uxmStampSound = { at: Date.now(), spin: [0, 880], impact: 880, soundOn: true };
       if (!ac) ac = new AC();
       if (ac.state === "suspended" && ac.resume) { try { ac.resume(); } catch (e) {} }
       var t0 = ac.currentTime + 0.01, sr = ac.sampleRate;
       /* ① 스핀 0 ~ 0.62s — 필터 노이즈 스위프 */
-      var dur = 0.62, n = Math.floor(sr * dur), buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
+      var dur = 0.88, n = Math.floor(sr * dur), buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
       for (var i = 0; i < n; i++) { var p = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(p, 1.5) * Math.pow(1 - p, 0.35); }
       var src = ac.createBufferSource(); src.buffer = buf;
       var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.setValueAtTime(1.7, t0);
-      bp.frequency.setValueAtTime(820, t0); bp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.60);
+      bp.frequency.setValueAtTime(760, t0); bp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.86);
       var ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, t0);
-      ng.gain.exponentialRampToValueAtTime(0.15, t0 + 0.34);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
-      src.connect(bp); bp.connect(ng); ng.connect(ac.destination); src.start(t0); src.stop(t0 + 0.64);
+      ng.gain.exponentialRampToValueAtTime(0.15, t0 + 0.46);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.88);
+      src.connect(bp); bp.connect(ng); ng.connect(ac.destination); src.start(t0); src.stop(t0 + 0.90);
       /* ①b 메탈 틱 5연타 (샤샤라락) */
-      var ticks = [0.05, 0.18, 0.31, 0.43, 0.54];
+      var ticks = [0.07, 0.24, 0.42, 0.58, 0.74];
       for (var k2 = 0; k2 < ticks.length; k2++) {
         var ot = ac.createOscillator(), gt = ac.createGain();
         ot.type = "triangle"; ot.frequency.setValueAtTime(2050 + k2 * 150, t0 + ticks[k2]);
@@ -98,7 +98,7 @@
         ot.connect(gt); gt.connect(ac.destination); ot.start(t0 + ticks[k2]); ot.stop(t0 + ticks[k2] + 0.12);
       }
       /* ② 착지 0.62s — 서브 덤프 110→42Hz */
-      var ti = t0 + 0.62;
+      var ti = t0 + 0.88;
       var so = ac.createOscillator(), sg = ac.createGain();
       so.type = "sine"; so.frequency.setValueAtTime(110, ti); so.frequency.exponentialRampToValueAtTime(42, ti + 0.16);
       sg.gain.setValueAtTime(0.0001, ti); sg.gain.exponentialRampToValueAtTime(0.46, ti + 0.008);
@@ -120,7 +120,7 @@
         g2.gain.exponentialRampToValueAtTime(0.0001, ti + 0.32);
         o2.connect(g2); g2.connect(ac.destination); o2.start(ti); o2.stop(ti + 0.34);
       }
-      window.__uxmStampSound = { at: Date.now(), spin: [0, 620], impact: 620, soundOn: true };
+      window.__uxmStampSound = { at: Date.now(), spin: [0, 880], impact: 880, soundOn: true };
     } catch (e) {}
   }
   function warmAudio() { try { if (!soundOn) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!ac) ac = new AC(); if (ac.state === "suspended" && ac.resume) ac.resume(); } catch (e) {} }
@@ -189,8 +189,8 @@
     void col.offsetWidth;
     col.classList.add("uxm-seal-stamp");                 /* r21.2c — 3D 스핀 낙하 → 쾅! 착지 (0.95s · 착지 0.62s) */
     if (hero && !RM) hero.classList.add("uxm-seal-hit"); /* 미세 착지 흔들림 2~3px */
-    T(function () { col.classList.remove("uxm-seal-stamp"); }, 1300);
-    T(function () { if (hero) hero.classList.remove("uxm-seal-hit"); }, 1100);
+    T(function () { col.classList.remove("uxm-seal-stamp"); }, 1500); /* r21.4 — 1.0s 스핀 종료 후 will-change 해제 */
+    T(function () { if (hero) hero.classList.remove("uxm-seal-hit"); }, 1300);
     return true;
   }
   window.__uxmSealStamp = playSealStamp;
@@ -211,18 +211,18 @@
     lastKind = kind;
     stopImpact();
     seqStart = Date.now();
-    window.__uxmImpactSeq = { kind: kind, t0: seqStart, peakAt: 620, endAt: 1500, reduced: RM }; /* r21.2c — 착지 0.62s */
+    window.__uxmImpactSeq = { kind: kind, t0: seqStart, peakAt: 880, endAt: 1700, reduced: RM }; /* r21.4 — 착지 0.88s */
     /* 오버레이 없음 — 순수형 왁스 씰 자리 도장 찍힘 모션만 (혼합형은 티어 등장 + 번개) */
     var stamped = false;
     if (kind === "pure-one" || kind === "pure-two") stamped = playSealStamp(kind);
     if (stamped) {
-      if (!RM) { vib(12); T(function () { vib(24); }, 620); }
+      if (!RM) { vib(12); T(function () { vib(24); }, 880); }
       if (soundOn) playStampSound(); /* r21.2c — 0.00s 스핀 시작 · 0.62s 착지 임팩트에 정확히 동기 */ else { try { window.__uxmStampSound = { at: Date.now(), skipped: "sound-off" }; } catch (e0) {} }
     } else {
       if (soundOn) T(playTeeShot, 90);
     }
     window.__uxmImpactSeq.stamped = stamped;
-    T(function () { window.__uxmImpactSeq = null; }, 1500);
+    T(function () { window.__uxmImpactSeq = null; }, 1700);
   }
   window.__uxmRunImpact = runImpact;
   window.__uxmStopImpact = stopImpact;

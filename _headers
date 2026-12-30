@@ -1,27 +1,77 @@
-# 8tongolf.com · Cloudflare Pages _headers (2026-12-27)
-# 성능 병목 2번: /check/ 외부화 CSS/JS 장기 캐시(버전 쿼리 ?v= 로 갱신) + HTML no-cache
-# 규칙은 비겹침(Cloudflare Pages _headers 는 같은 헤더가 겹치면 값을 , 로 이어붙임)
-
-/check/assets/check-app.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/check/assets/check-app.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/check/assets/check-app-tail.js
-  Cache-Control: public, max-age=31536000, immutable
+# 8tongolf.com · Cloudflare Pages _headers (2026-12-30 r21.4 — 캐시 박멸)
+# HTML 문서(모든 진입 경로) = no-store (브라우저·인앱 디스크 캐시 원천 차단)
+# 자산(CSS·JS·이미지) = no-cache, must-revalidate, max-age=0 (1년 고정 캐시 규칙 삭제)
+# 규칙은 비겹침(Cloudflare Pages _headers 는 같은 경로에 같은 헤더가 겹치면 값을 , 로 이어붙임)
 
 /
-  Cache-Control: no-cache
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
 
 /check/
-  Cache-Control: no-cache
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/check/index.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
 
 /check/en/
-  Cache-Control: no-cache
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/check/en/index.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
 
 /pdf
-  Cache-Control: no-cache
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/pdf.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
 
 /privacy
-  Cache-Control: no-cache
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/privacy.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/404.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+/404
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+  Expires: 0
+
+# ── 자산: 전부 재검증(no-cache) — 1년 고정 캐시 규칙 완전 제거 ──
+/check/assets/*
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/assets/*
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/og-cover-v2.png
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/favicon.ico
+  Cache-Control: no-cache, must-revalidate, max-age=0
