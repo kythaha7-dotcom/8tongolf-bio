@@ -39,7 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap">
-<link rel="stylesheet" href="assets/check-app.css?v=20261230r2150">
+<link rel="stylesheet" href="assets/check-app.css?v=20261230r2160">
 <!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
 <script>
 (function(){
@@ -441,8 +441,21 @@
       <div class="dwrap r-save">
       <div class="res-actions" id="resActions" aria-label="저장 및 공유">
         <button type="button" class="ras ras-main" id="resMainSaveBtn"><span class="ras-k">내 스윙 카드 저장</span><span class="ras-s" id="resMainSaveSub">요약 사진 + 교정 처방 · 2장</span></button>
-        <a class="ras ras-sub" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145" download="8TONGOLF_4쪽가이드.pdf" data-loc="result"><span class="ras-tag" aria-hidden="true">PDF</span><span class="ras-k">4쪽 PDF</span></a>
-        <button type="button" class="ras ras-sub" id="resShareBtn"><span class="ras-tag" aria-hidden="true">K</span><span class="ras-k">카톡 공유</span></button>
+        <!-- r21.6 구이 플러스 저장·공유 메뉴 — 메인 저장 버튼은 그대로 노출 · 보조 4종(4쪽 PDF·카톡 공유·릴리스 2종)만 물방울 확장 -->
+        <div class="r216-fanwrap" id="r216FanWrap" data-open="0">
+          <button type="button" class="r216-gooey" id="r216GooeyBtn" aria-expanded="false" aria-controls="r216Fan" aria-label="저장·공유 메뉴 펼치기 — 4쪽 PDF · 카톡 공유 · 릴리스 2종">
+            <span class="r216-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="r216-gtxt"><span class="r216-gk">저장·공유 메뉴</span><span class="r216-gs">4쪽 PDF · 카톡 공유 · 릴리스 2종</span></span>
+            <span class="r216-garr" aria-hidden="true">▾</span>
+          </button>
+          <div class="r216-fan" id="r216Fan">
+            <span class="r216-goo" aria-hidden="true"><i data-pos="0"></i><i data-pos="1"></i><i data-pos="2"></i><i data-pos="3"></i></span>
+            <a class="r216-fan-b" data-pos="0" id="resPdfBtn" href="assets/8tongolf-swing-guide-4p.pdf?v=20261230r2145" download="8TONGOLF_4쪽가이드.pdf" data-loc="result" aria-label="4쪽 PDF 저장"><span class="r216-fb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.6L18 7.9V20a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/><path d="M13.6 3.5V8H18"/><path d="M8.6 12.6h6.8M8.6 16h4.8"/></svg></span><span class="r216-fb-t">4쪽 PDF</span></a>
+            <button type="button" class="r216-fan-b" data-pos="1" id="resShareBtn" aria-label="카톡 공유"><span class="r216-fb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span class="r216-fb-t">카톡 공유</span></button>
+            <button type="button" class="r216-fan-b" data-pos="2" id="r216RelTwistBtn" aria-label="트위스트 릴리즈 (투플레인) 보기·저장"><span class="r216-fb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.4"/></svg></span><span class="r216-fb-t">트위스트<br>릴리즈</span></button>
+            <button type="button" class="r216-fan-b" data-pos="3" id="r216RelThroughBtn" aria-label="스루 릴리즈 (원플레인) 보기·저장"><span class="r216-fb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13"/><path d="M12.5 6.5 18 12l-5.5 5.5"/><path d="M20.5 5.5v13"/></svg></span><span class="r216-fb-t">스루<br>릴리즈</span></button>
+          </div>
+        </div>
       </div>
       <!-- r11(2026-12-29): STEP BY STEP 은 혼합형은 STAMP 01~06 바로 아래(#resKeyBlock), 순수형은 이 자리(#resStepByStepWrap)에 표시 -->
       <div class="sbs-wrap" id="resStepByStepWrap" hidden></div>
@@ -759,7 +772,7 @@
 <!-- r21 (#10) — 해외(영어권) 브라우저에서만 노출 · 한국어 폰은 hidden 0px -->
 <a class="lang-toast" id="langToast" href="/check/en/" hreflang="en" lang="en" hidden>English version? <span aria-hidden="true">→</span></a>
 <script src="assets/r211-seal.js?v=20261230r2150"></script>
-<script src="assets/check-app.js?v=20261230r2150"></script>
+<script src="assets/check-app.js?v=20261230r2160"></script>
 
 
 
@@ -884,5 +897,6 @@
   </div>
 </section>
 <script src="assets/r211-sheet.js?v=20261230r2145"></script>
+<script src="assets/r216-motion.js?v=20261230r2160"></script>
 </body>
 </html>

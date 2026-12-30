@@ -192,10 +192,13 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2150" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2150 (r21.5)")
-    check("check-app.css?v=20261230r2150" in ko and "check-app.css?v=20261230r2150" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2150 (r21.5 · ko/en)")
+    check("check-app.js?v=20261230r2160" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2160 (r21.6)")
+    check("check-app.css?v=20261230r2160" in ko and "check-app.css?v=20261230r2160" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2160 (r21.6 · ko/en)")
+    check("r216-motion.js?v=20261230r2160" in ko and "r216-motion.js?v=20261230r2160" in en
+          and (root / "check/assets/r216-motion.js").exists(),
+          "r21.6 공용 모션 스크립트 r216-motion.js?v=20261230r2160 — KO·EN 둘 다 로드")
     check("check-app-tail.js?v=20261230r2145" in ko,
           "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4 · r21.4b 미수정)")
     ko_links = check_footer_links(ko, "ko")
@@ -619,10 +622,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 7
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 8
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 3
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 2
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.5 /check/ ?v= 13곳(2150 7곳 = css·r211-seal.js·check-app.js·릴리스 링크 2·파비콘 png 2) · /check/en/ 16곳(2150 8곳) · 구 버스터 0")
+          "r21.6 /check/ ?v= (2145 6 · 2150 5 · 2160 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2160 2 = css·r216-motion.js) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -1217,6 +1220,43 @@ def static_checks(root: Path):
           and "data:image/png;base64" not in (root / "pdf.html").read_text(encoding="utf-8")
           and "data:image/png;base64" not in (root / "404.html").read_text(encoding="utf-8"),
           "r21.5 pdf·privacy·404·check/r 아이콘 = 구 base64·마크 아이콘 → 정식 /favicon.ico 링크 교체")
+    # ⑤ r21.6 (2026-12-30) — 초경량 UI 모션 5종 (KO·EN 공용 · 순수 CSS + 바닐라 JS · 0KB 추가)
+    mot = (root / "check/assets/r216-motion.js").read_text(encoding="utf-8") if (root / "check/assets/r216-motion.js").exists() else ""
+    for nm, html in (("/check/", ko), ("/check/en/", en)):
+        check('id="r216FanWrap"' in html and 'id="r216GooeyBtn"' in html and 'id="r216Fan"' in html
+              and html.count('class="r216-fan-b"') == 4 and html.count('class="r216-goo"') == 1
+              and 'id="resPdfBtn"' in html and 'id="resShareBtn"' in html
+              and 'id="r216RelTwistBtn"' in html and 'id="r216RelThroughBtn"' in html
+              and html.count('class="r216-plus"') == 1,
+              f"{nm} r21.6 구이 플러스 저장·공유 메뉴 = 트리거 + 물방울 레이어 + 부채꼴 버튼 4(4쪽 PDF·카톡 공유·릴리스 2종)")
+        seg = html.split('id="r216FanWrap"')[0]
+        check('id="resMainSaveBtn"' in seg and 'id="resMainSaveBtn"' in html,
+              f"{nm} r21.6 메인 저장 CTA(#resMainSaveBtn) 는 구이 메뉴 앞에 그대로 노출 (숨김 0)")
+    check("feGaussianBlur" in mot and "feColorMatrix" in mot and "feBlend" in mot and 'setAttribute("id", "r216Goo")' in mot
+          and "r216-goo" in mot and "r216-fan-b" in mot,
+          "r21.6 구이 필터 = SVG feGaussianBlur+feColorMatrix+feBlend — 배경 물방울 레이어(.r216-goo) 전용 · 버튼(텍스트/아이콘)은 별도 선명 레이어")
+    check(".r216-fanwrap" in css_txt and "filter:url(#r216Goo)" in css_txt and ".r216-fan-b" in css_txt
+          and "#modeToggle.r216-seg .r216-seg-ring" in css_txt
+          and "@keyframes r216ClipDown" in css_txt and "@keyframes r216ClipPop" in css_txt
+          and ".toast .r216-tcheck" in css_txt and "@keyframes r216CkDraw" in css_txt,
+          "r21.6 CSS = 구이 메뉴 · 탭 슬라이딩(진단 방식 3탭 선택 링) · 클립패스 리빌 · 스프링 토스트 + 성공 체크")
+    check("prefers-reduced-motion:reduce" in mot or "prefers-reduced-motion: reduce" in mot
+          and "@media (prefers-reduced-motion:reduce)" in css_txt.split("r21.6 (2026-12-30)")[1],
+          "r21.6 prefers-reduced-motion: reduce 대응 (CSS·JS 이중 가드)")
+    for nm, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("function r216Pal(kind)" in js and "function playTopConfetti(kind)" in js and "function playPure(kind)" in js
+              and '"#89CADC", "#89CADC", "#89CADC", "#FFFFFF", "#FFFFFF", "#D4AF37"' in js
+              and '"#FEFDE1", "#FEFDE1", "#FEFDE1", "#D4AF37", "#D4AF37", "#FFFFFF"' in js
+              and 'return ["#89CADC", "#FEFDE1", "#D4AF37", "#8F1216"]' in js
+              and 'playTopConfetti("mixed")' in js and "#packConfettiCanvas" in js and "#celebCanvas" in js,
+              f"{nm} r21.6 브랜드 컨페티 = 원플 #89CADC+화이트+골드 / 투플 #FEFDE1+골드+화이트 / 혼합 4색(#89CADC·#FEFDE1·#D4AF37·#8F1216) · 도장 착지 1회")
+    check("tumble" in js_ko and "sway" in js_ko and "Math.pow(0.20, dt)" in js_ko and "Math.pow(0.20, dt)" in js_en
+          and "if (reduced())" in js_ko and "if (reduced())" in js_en,
+          "r21.6 컨페티 물리 = 공기 저항 감속 · 회전(tumble) · 흔들림(sway) · 페이드아웃 · reduced-motion 정지 컷")
+    check("MutationObserver" in mot and "r216-seg-ring" in mot
+          and "r216-reveal-step" in mot and "r216-reveal-result" in mot and "r216-clip-pop" in mot and "r216-tcheck" in mot
+          and "r216-dotpill" not in mot,
+          "r21.6 r216-motion.js = 탭 슬라이딩(모드 3탭 선택 링) · 클립패스 리빌(인트로→STEP·결과·모달) · 성공 체크 토스트 (숨김 처리된 미리보기 점에는 미적용)")
 
     
 # ────────────────────────────── browser checks ──────────────────────────────
@@ -1865,6 +1905,7 @@ def browser_checks(root: Path, base=None):
         pg.on("download", lambda d: dl.append(d.suggested_filename))
         flow(pg)
         pg.click("#resMainSaveBtn"); pg.wait_for_timeout(2600)
+        pg.click("#r216GooeyBtn"); pg.wait_for_timeout(700)   # r21.6 구이 플러스 저장·공유 메뉴 펼침
         pg.click("#resPdfBtn"); pg.wait_for_timeout(900)
         check(len(dl) >= 3 and sum(1 for n in dl if n.lower().endswith(".png")) == 2 and any(n.lower().endswith(".pdf") for n in dl),
               "[데스크톱 1440] 사진 2장 PNG 다운로드 + 4쪽 PDF 직접 다운로드 유지", str(dl))
