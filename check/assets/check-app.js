@@ -161,12 +161,12 @@
       three: "임팩트 직후 클럽·손이 빠져나가는 방향",
       one: {
         metaphor: "", img: "assets/step5_side_op.jpg", altImg: "assets/step5_front_op.jpg",
-        pts: ["인투인(in‑to‑in) 궤도 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "왼손목 손등 익스텐션/경첩 — 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능 — 권장: 손목을 왼손등 쪽으로 접어가는 릴리스(방향 일정 · 큰 훅 방지) / 손목을 왼쪽으로 돌리는 릴리스(거리↑ · 변동폭↑)||2가지 가능 · Through Release 권장 / Twist Release", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 — 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
+        pts: ["인투인(in‑to‑in) 궤도 · 손목을 왼손등 쪽으로 접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "왼손목 손등 익스텐션/경첩 · 손목 '고정'이 아닌 릴리스", "릴리스 2가지 가능 · 권장: 손목을 왼손등 쪽으로 접어가는 릴리스(방향 일정 · 큰 훅 방지) / 손목을 왼쪽으로 돌리는 릴리스(거리↑ · 변동폭↑)||2가지 가능 · Through Release 권장 / Twist Release", "페이드를 치는 느낌 (플랫 궤도 훅 위험 제거 · 구분용 기본)", "대표 연습법: 가슴 앞에 공 끼고 몸통 회전"],
         pts2: ["인투인 · 손목을 왼손등 쪽으로|접어가는 릴리스||Through Release · 왜곡 없는 릴리스", "페이드 · 2가지 가능(권장)|큰 훅 방지"]
       },
       two: {
         metaphor: "", img: "assets/step5_side_tp.jpg", altImg: "assets/step5_front_tp.jpg",
-        pts: ["인아웃(in-out · 1시) 궤도 · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 — 손목을 왼손등 쪽으로 접어가는 릴리스(경첩)는 쓰면 안 된다||Twist Release · 왼손등 접는 릴리스 쓰면 캐스팅·스쿠핑·우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
+        pts: ["인아웃(in-out · 1시) 궤도 · 손목을 왼쪽으로 돌리는 릴리스||Twist Release · 열림→닫힘 필수", "페이스 열림→닫힘을 반드시 써야 한다", "릴리스는 1가지뿐 · 손목을 왼손등 쪽으로 접어가는 릴리스(경첩)는 쓰면 안 된다||Twist Release · 왼손등 접는 릴리스 쓰면 캐스팅·스쿠핑·우측 터짐", "드로우를 치는 느낌", "대표 연습법: 왼어깨 높은 채 등지고 1시로 던지기"],
         pts2: ["인아웃(1시) · 손목을 왼쪽으로|돌리는 릴리스||Twist Release · 열림→닫힘 필수", "드로우 · 1가지뿐"]
       },
       misses: { one: ["갇힘", "엎어치기", "생크"], two: ["엎어치기", "뒤땅 · 탑볼"] },
@@ -1116,11 +1116,11 @@
       var tr = resultTier(d);
       tbEl.className = "tier-banner tier-" + tr.key;
       var tLabel, tLine;
-      if (d.kind === "pure-one") { tLabel = "PURE SWING · 6 / 6"; tLine = "6단계 모두 원플레인 한 방향 — 그대로 이어가십시오"; }
-      else if (d.kind === "pure-two") { tLabel = "PURE SWING · 6 / 6"; tLine = "6단계 모두 투플레인 한 방향 — 그대로 이어가십시오"; }
-      else if ((d.minority || []).length <= 1) { tLabel = "MIXED SWING · 1 STEP OFF"; tLine = "1단계만 반대 조건 — 그 한 곳을 맞추면 이어집니다"; }
-      else { tLabel = "MIXED SWING · " + d.o + " / " + d.t; tLine = "섞인 단계부터 차례로 맞추십시오"; }
-      tbEl.innerHTML = '<span class="tier-badge" id="tierBadge">' + esc(tLabel) + '</span><p class="tier-line" id="tierLine">' + esc(tLine) + '</p>';
+      if (d.kind === "pure-one") { tLabel = "PURE SWING · 6 / 6"; tLine = "6단계 모두 원플레인 한 방향|그대로 이어가시면 됩니다"; }
+      else if (d.kind === "pure-two") { tLabel = "PURE SWING · 6 / 6"; tLine = "6단계 모두 투플레인 한 방향|그대로 이어가시면 됩니다"; }
+      else if ((d.minority || []).length <= 1) { tLabel = "MIXED SWING · 1 STEP OFF"; tLine = "1단계만 반대 조건|그 한 곳을 맞추면 이어집니다"; }
+      else { tLabel = "MIXED SWING · " + d.o + " / " + d.t; tLine = "섞인 단계부터 차례로|맞추시면 됩니다"; }
+      tbEl.innerHTML = '<span class="tier-badge" id="tierBadge">' + esc(tLabel) + '</span><p class="tier-line" id="tierLine">' + esc(tLine).replace(/\|/g, '<br>') + '</p>';
       tbEl.hidden = false;
     }
 
@@ -1226,7 +1226,7 @@
         window.__8tg21Asset = 'assets/';
         sealCol.innerHTML = (window.__8tg21SealHtml
           ? window.__8tg21SealHtml(sSide, '순수 6/6 인증')
-          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2130" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
+          : '<img class="seal-img" src="assets/seal_pure_' + sSide + '.png?v=20261230r2140" alt="순수 6/6 공식 인증 씰" width="512" height="512" loading="eager" decoding="async"><span class="seal-ribbon"><span class="sr-t">순수 6/6 인증</span></span>');
         sealCol.hidden = false;
       } else {
         sealCol.className = "res-hero-c";
@@ -2403,7 +2403,7 @@
       jobs.push(loadDrawableImage(sp.src, { probe: true, bust: !!opts.fresh }).then(function (im) { return ["step:" + sp.key, im]; }));
     });
     if (needSeal && !sealOk) {
-      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2130", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
+      jobs.push(loadDrawableImage("assets/seal_pure_" + needSeal + ".png?v=20261230r2140", { probe: true, bust: !!opts.fresh }).then(function (im) { return ["seal:" + needSeal, im]; }));
     }
     if (!WM_WHITE) {
       jobs.push(loadDrawableImage("assets/logo_wordmark_white.png", { probe: true, timeout: 4000 }).then(function (im) { return ["wm", im]; }, function () { return ["wm", null]; }));
@@ -7470,7 +7470,7 @@
   var T = {
     toastPat: IS_EN ? "Copied the 1-line summary." : "1줄 요약을 복사했습니다.",
     toastLink: IS_EN ? "Share link copied." : "공유용 짧은 링크를 복사했습니다.",
-    toastShare: IS_EN ? "Result text and link copied — paste it in KakaoTalk." : "결과 문구와 링크를 복사했습니다 · 카톡에 붙여넣기",
+    toastShare: IS_EN ? "Result text and link copied · paste it in KakaoTalk." : "결과 문구와 링크를 복사했습니다 · 카톡에 붙여넣기",
     toastShareFail: IS_EN ? "Could not copy. Long-press to copy." : "복사가 되지 않았습니다. 길게 눌러 직접 복사하십시오."
   };
   function toast(msg) {

@@ -298,7 +298,7 @@
     fig.classList.add("uxm-quick");
     fig.setAttribute("role", "button");
     fig.setAttribute("tabindex", "0");
-    fig.setAttribute("aria-label", "8초 진단 바로 시작 — 첫 질문으로 이동");
+    fig.setAttribute("aria-label", "8초 진단 바로 시작 · 첫 질문으로 이동");
     fig.addEventListener("click", function () { sb.click(); });
     fig.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sb.click(); } });
   }

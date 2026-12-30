@@ -3877,3 +3877,11 @@ html body, #app, #screen-step, #screen-result, #stepCards, .card, .card-top, .ca
 /* r21.2c-fix — 씰 칸 최소 폭 = 씰 크기(84px) 로 고정 → EN 에서도 씰·리본이 우측 사진과 간격 10px (겹침 0) */
 #resHero .res-hero-c{min-width:84px !important}
 @media (min-width:960px){#resHero .res-hero-c{min-width:clamp(84px,7.2vw,124px) !important}}
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.3 (2026-12-30) — 결과 히어로 티어 문단 (프로님 IMG_7252)
+   · 긴 대시(em-dash) 0건 · 좌측 열 126px 에서도 어절 안 끊기는 2줄 고정
+   · 씰 84px · 컬럼 gap 10px · 우측 사진 겹침 0px 는 그대로
+   ══════════════════════════════════════════════════════════════════ */
+#resHero .tier-banner .tier-line{font-size:10.5px !important;letter-spacing:-.045em !important;line-height:1.32}
+@media (min-width:960px){#resHero .tier-banner .tier-line{font-size:clamp(12.5px,.95vw,17px) !important;letter-spacing:-.02em !important}}

@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2130" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2130 (r21.2)")
-    check("check-app.css?v=20261230r2130" in ko and "check-app.css?v=20261230r2130" in en,
+    check("check-app.js?v=20261230r2140" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2140 (r21.2)")
+    check("check-app.css?v=20261230r2140" in ko and "check-app.css?v=20261230r2140" in en,
           "check-app.css 캐시 버스터 = ?v=20261230r2112 (r21.1 · ko/en)")
-    check("check-app-tail.js?v=20261230r2130" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2130 (r21.2)")
+    check("check-app-tail.js?v=20261230r2140" in ko,
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2140 (r21.2)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -596,8 +596,8 @@ def static_checks(root: Path):
     check(bool(css_r202) and "#stepCards .card .r19-story-meta{pointer-events:auto !important;" in css_r202
           and "#stepCards .card .r19-story-pause::after{" in css_r202,
           "check-app.css r20.2 하단 띠·버튼 터치 판정(pointer-events auto · ±10px 히트 영역 · 보이는 크기 변화 0)")
-    check(ko.count("?v=20261230r2130") == 5 and en.count("?v=20261230r2130") == 5 and "20261230r2112" not in ko and "20261230r2112" not in en,
-          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2130 (r21.2 · css·js·tail·seal·sheet)")
+    check(ko.count("?v=20261230r2140") == 5 and en.count("?v=20261230r2140") == 5 and "20261230r2112" not in ko and "20261230r2112" not in en,
+          "/check/ 5종 · /check/en/ 3종 캐시 버스터 = ?v=20261230r2140 (r21.2 · css·js·tail·seal·sheet)")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js
@@ -772,7 +772,7 @@ def static_checks(root: Path):
               f"{name} r21.1 전체 열림 = 협업·유튜브·스토어 3 + SNS 5채널")
         check('class="r211-lang"' in html and ((">EN</a>" in html and 'href="/check/en/"' in html) if name == "/check/" else (">KO</a>" in html and 'href="/check/"' in html)),
               f"{name} r21.1 시트 맨 아래 EN/KO 전환 알약")
-        check(f'{pre}r211-sheet.js?v=20261230r2130' in html and f'{pre}r211-seal.js?v=20261230r2130' in html,
+        check(f'{pre}r211-sheet.js?v=20261230r2140' in html and f'{pre}r211-seal.js?v=20261230r2140' in html,
               f"{name} r21.1 r211-sheet.js · r211-seal.js 로드 (캐시 버스터 r211)")
     check("--r211-peek:50px" in css_txt and ".r211-sheet{" in css_txt and "position:fixed" in css_txt
           and ".app{padding-bottom:calc(58px + env(safe-area-inset-bottom)) !important}" in css_txt,
@@ -1010,12 +1010,38 @@ def static_checks(root: Path):
     check('window.location.href = "/";' in js_ko and 'window.location.href = "/";' in js_en
           and 'show("intro");\n    });\n  }' not in js_ko[js_ko.find('if ($("resHomeBtn"))'):js_ko.find('if ($("resHomeBtn"))') + 400],
           "r21.2i 결과 화면 '처음으로'/'Home' = 최신 통합 홈(/)으로 이동 (옛 인트로 버그 수리)")
-    check('id="homeWhyBtn"' in home and 'id="homeWhyModal"' in home and '세상에 골프 이론이 너무 많이 섞여서 뒤죽박죽입니다.' in home and '왜 만들었나?</h2>' in home and '하지만 원플레인과 투플레인, <b>둘로 나누면 다 풀립니다.</b>' in home and '헷갈리지 않고 내 기준 하나를 잡고 편하게 운동하실 수 있도록 만들었습니다.' in home
-          and "기획·분석 김윤택 프로 · 8TONGOLF (@8tongolf)" in home and "왜 만들었나?" in home,
-          "r21.2j 홈 '왜 만들었나?' 펼치기 버튼 + 설명 모달 (IMG_7251 · B안)")
-    check("seal_pure_' + sSide + '.png?v=20261230r2130" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2130"' in js_ko
-          and "seal_pure_' + sSide + '.png?v=20261230r2130" in en and "'seal_pure_' + side + '.png?v=20261230r2130" in seal_txt,
-          "r21.2k 새 왁스 씰(SWINGER 정본) 캐시버스터 ?v=20261230r2130 — 화면·카드 PNG·PDF 공통")
+    why_block = home.split('id="homeWhyModal"')[1].split('home-why-r212j')[0] if 'id="homeWhyModal"' in home else ""
+    check('id="homeWhyBtn"' in home and 'id="homeWhyModal"' in home and '누구도 내 스윙을 대신 선택해 주지 않습니다.' in home and '왜 만들었나?</h2>' in home
+          and '원플레인과 투플레인, <b>둘로 나누면 다 풀립니다.</b>' in home and '내 스윙의 형태가 머릿속에 그려져야 비로소 완성됩니다.' in home
+          and '기준이 서면 나한테 맞는 것만 골라 보고, <b>내 강점을 더 크게 키울 수 있습니다.</b>' in home
+          and '—' not in why_block and '기준 없이 다들' not in why_block and '뒤죽박죽' not in why_block
+          and "기획·분석 김윤택 프로 · 8TONGOLF (@8tongolf)" in home and "가입 없이 바로 · 8초 자가진단 · 6단계 완료 즉시 결과" in home and "왜 만들었나?" in home,
+          "r21.3 홈 '왜 만들었나?' 브랜드 철학 모달 (긴 대시 0 · 비난 0 · 서명·메타 유지)")
+    # ⑬ r21.3 — 결과 티어 문단 2줄(긴 대시 0) · 바텀시트 FREE PDF 카드 · 컨페티 유지
+    check('tLine = "6단계 모두 원플레인 한 방향|그대로 이어가시면 됩니다";' in js_ko
+          and 'tLine = "6단계 모두 투플레인 한 방향|그대로 이어가시면 됩니다";' in js_ko
+          and 'tLine = "1단계만 반대 조건|그 한 곳을 맞추면 이어집니다";' in js_ko
+          and 'tLine = "섞인 단계부터 차례로|맞추시면 됩니다";' in js_ko
+          and "esc(tLine).replace(/\\|/g, '<br>')" in js_ko
+          and "6단계 모두 원플레인 한 방향 —" not in js_ko and "그대로 이어가십시오" not in js_ko,
+          "r21.3 결과 티어 문단 = 긴 대시 제거 · 2줄 고정(파이프→<br>) · 자연스러운 사람 말투")
+    check("왼손목 손등 익스텐션/경첩 · 손목 '고정'이 아닌 릴리스" in js_ko and "릴리스 2가지 가능 · 권장:" in js_ko
+          and "플랫 궤도 훅 위험 제거 · 구분용 기본" in js_ko and "릴리스는 1가지뿐 · 손목을" in js_ko,
+          "r21.3 카드 비교 포인트(pt) 긴 대시 0건 (중점 표기로 교체)")
+    check('#resHero .tier-banner .tier-line{font-size:10.5px !important;letter-spacing:-.045em !important;line-height:1.32}' in css_txt,
+          "r21.3 결과 티어 문단 좌측 열 126px 2줄 고정 CSS (10.5px · -0.045em)")
+    pdf_card = home.split('id="bcardPdf"')[1].split('</div>')[0] + home.split('id="bcardPdf"')[1].split('</div>')[1] if 'id="bcardPdf"' in home else ""
+    check('id="bcardPdf"' in home and 'FREE PDF · 4쪽' in home and '내 스윙 타입 찾기표' in home and '<span class="bb-title">내 스윙 타입 찾기표 <b>PDF</b> →</span>' in home
+          and '6단계 정면·측면 기준표 · 체크 기록칸 · 혼합 시 주의 미스' in home
+          and 'class="bb-cardlink" href="/pdf.html" target="_blank" rel="noopener"' in home
+          and 'href="/pdf.html"' in pdf_card and 'id="shareGuide"' in pdf_card
+          and '화보형' not in pdf_card and '8초 자가진단' not in pdf_card and '—' not in pdf_card,
+          "r21.3 바텀시트 왼쪽 아래 = FREE PDF · 4쪽 내 스윙 타입 찾기표 카드 (카드 전체 → /pdf.html · PDF·공유 버튼 유지 · 화보형/8초 자가진단/긴 대시 0)")
+    check('window.__fxConfetti' in js_ko and 'celebCanvas' in js_ko and 'packConfettiCanvas' in css_txt,
+          "r21.3 컨페티(꽃가루) 100% 유지 (__fxConfetti · celebCanvas · packConfettiCanvas)")
+    check("seal_pure_' + sSide + '.png?v=20261230r2140" in js_ko and '"assets/seal_pure_" + needSeal + ".png?v=20261230r2140"' in js_ko
+          and "seal_pure_' + sSide + '.png?v=20261230r2140" in en and "'seal_pure_' + side + '.png?v=20261230r2140" in seal_txt,
+          "r21.2k 새 왁스 씰(SWINGER 정본) 캐시버스터 ?v=20261230r2140 — 화면·카드 PNG·PDF 공통")
 
     # ⑨ r21.1c — 혼합형 '빈 인증 슬롯' 실루엣 (순수 씰과 1:1 동일 좌표)
     check(".seal-ghost{" in css_txt and "opacity:.26" in css_txt and ".seal-ribbon.is-pending{" in css_txt
