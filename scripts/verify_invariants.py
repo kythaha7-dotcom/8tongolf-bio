@@ -192,12 +192,12 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20261230r2145" in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2145 (r21.4)")
-    check("check-app.css?v=20261230r2145" in ko and "check-app.css?v=20261230r2145" in en,
-          "check-app.css 캐시 버스터 = ?v=20261230r2145 (r21.4 · ko/en)")
+    check("check-app.js?v=20261230r2146" in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20261230r2146 (r21.4b)")
+    check("check-app.css?v=20261230r2146" in ko and "check-app.css?v=20261230r2146" in en,
+          "check-app.css 캐시 버스터 = ?v=20261230r2146 (r21.4b · ko/en)")
     check("check-app-tail.js?v=20261230r2145" in ko,
-          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4)")
+          "/check/ check-app-tail.js 캐시 버스터 = ?v=20261230r2145 (r21.4 · r21.4b 미수정)")
     ko_links = check_footer_links(ko, "ko")
     en_links = check_footer_links(en, "en")
     check(ko_links is not None and len(ko_links) == 3 and all(t == ["유튜브", "인스타그램", "1:1 레슨 카카오톡 오픈채팅"] for t in ko_links),
@@ -619,9 +619,32 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 9 and en.count("?v=20261230r2145") == 10
+    check(ko.count("?v=20261230r2145") == 7 and ko.count("?v=20261230r2146") == 2
+          and en.count("?v=20261230r2145") == 9 and en.count("?v=20261230r2146") == 1
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.4 /check/ 9곳 · /check/en/ 10곳 ?v= 쿼리 전부 = ?v=20261230r2145 일괄 통일 (구 버스터 0)")
+          "r21.4b /check/ ?v= 9곳(check-app.css·check-app.js 2곳 = 20261230r2146 · 7곳 = 20261230r2145) · /check/en/ 10곳(check-app.css 1곳 = r2146 · 9곳 = r2145) (구 버스터 0)")
+    # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
+    for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
+        check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
+              and "var im = r214bShotImgOf(fig);" in js and 'fig.querySelector("img")' not in js,
+              f"{name} r21.4b 단일 확대 = .lb2-shot 실제 스윙 사진만(r214bShotImgOf) · fig.querySelector('img') 아이콘 선택 0건")
+        check("if (/^data:/i.test(s)) return false;" in js
+              and "if (/(icon|mark|symbol|seal|logo|\\.svg)([?#]|$)/i.test(s)) return false;" in js
+              and "step\\d+_(side|front)_(op|tp)\\.jpe?g" in js and "compare_swing_original\\.jpe?g" in js,
+              f"{name} r21.4b 확대 src 가드 = step*.jpg·compare_swing_original.jpg만 허용 (icon·mark·symbol·seal·logo·svg·data: 차단)")
+        check('tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")' in js
+              and js.count('tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")') >= 2,
+              f"{name} r21.4b 모달 클릭·키 확대 핸들러 = 헤더(.lb2-head)·아이콘(.lb2-mark·.fig-tab) closest return 100% 제외")
+        check("if (!src || !r214bIsSwingSrc(src)) return;" in js and "if (!r214bIsSwingSrc(heroSrc)) return;" in js and "var heroSrc = " in js,
+              f"{name} r21.4b 단일 확대 영역 img.src 대입 3곳 전부 가드 경유 (openLightbox · lbZoomInto · openCompareLightbox)")
+    check(".lightbox .lb2-f .lb2-head .lb2-mark{pointer-events:none !important}" in css_txt
+          and "#screen-intro .fig-tab,#screen-intro .fig-tab .mark{pointer-events:none !important}" in css_txt
+          and ".lightbox .lb2-f .lb2-head{cursor:default !important}" in css_txt,
+          "r21.4b 헤더 아이콘 .lb2-mark · .fig-tab pointer-events none (탭 타깃 제외) · 헤더커서 default")
+    check(ko.count('class="lb2-head"') == 4 and en.count('class="lb2-head"') == 4
+          and ko.count('class="lb2-mark"') == 4 and en.count('class="lb2-mark"') == 4
+          and ko.count('class="lb2-shot"') == 4 and en.count('class="lb2-shot"') == 4,
+          "r21.4b 4장 비교 모달 마크업 = 헤더(.lb2-head .lb2-mark) 4 + 사진(.lb2-shot) 4 (KO·EN) 그대로")
     # 16) r20.3 (2026-12-30) — 02 교정 방법 카드: [✕ 원플/투플] 크림슨 네모 배지 + 섞임·꼬임·충돌 배합 문구 + 상단 요약 1줄
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("var VER_MIX_BADGE = " in js and "var VER_MIX_AVOID" in js and "var VER_MIX_RESULT" in js

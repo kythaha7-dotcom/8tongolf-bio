@@ -4070,3 +4070,8 @@ html[lang="en"] #stepCards .card .zoom-btn{
 .r211-sheet[data-state="full"]{transition:transform .36s cubic-bezier(.22,.9,.2,1) !important}
 .r211-sheet.dragging{transition:none !important}
 body.r211-sheet-open{overflow:hidden !important}
+
+/* r21.4b — 4장 비교 모달 헤더(.lb2-head)는 확대 대상 제외 · 아이콘 <img>(.lb2-mark · .fig-tab .mark)는 탭 타깃에서 제외(pointer-events none) · 실제 스윙 사진(.lb2-shot img)만 단독 확대 */
+.lightbox .lb2-f .lb2-head{cursor:default !important}
+.lightbox .lb2-f .lb2-head .lb2-mark{pointer-events:none !important}
+#screen-intro .fig-tab,#screen-intro .fig-tab .mark{pointer-events:none !important}

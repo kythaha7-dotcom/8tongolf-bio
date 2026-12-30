@@ -5241,7 +5241,7 @@
       else if (side) src = side.getAttribute("src");
       else if (first) src = first.getAttribute("src");
     }
-    if (!src) return;
+    if (!src || !r214bIsSwingSrc(src)) return; /* r21.4b — 단일 확대 영역 = 실제 스윙 사진만 */
     var im = $("lightboxImg"); if (!im) return;
     im.src = src;
     im.alt = (STEPS[cur] ? STEPS[cur].name : "단계") + " 사진 크게 보기";
@@ -5285,10 +5285,32 @@
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0, kind: "compare4" });
   }
+  /* r21.4b — 4장 비교 모달 단일 확대 가드
+     ① 헤더(.lb2-head·.lb2-mark·.fig-tab)와 그 아이콘 <img>는 확대 대상에서 100% 제외
+     ② 단일 확대 영역(#lightboxImg)에는 실제 스윙 사진(step*.jpg · compare_swing_original.jpg)만 허용
+        (icon · mark · symbol · seal · logo · svg · data:image/svg 차단) */
+  function r214bIsSwingSrc(src) {
+    if (!src || typeof src !== "string") return false;
+    var s = src.trim();
+    if (/^data:/i.test(s)) return false;
+    if (/(icon|mark|symbol|seal|logo|\.svg)([?#]|$)/i.test(s)) return false;
+    return /(^|\/)step\d+_(side|front)_(op|tp)\.jpe?g([?#]|$)/i.test(s) || /(^|\/)compare_swing_original\.jpe?g([?#]|$)/i.test(s);
+  }
+  function r214bShotImgOf(fig) {
+    if (!fig || !fig.querySelector) return null;
+    var box = fig.querySelector(".lb2-shot");
+    var im = box ? box.querySelector("img") : null;
+    if (!im) return null;
+    return r214bIsSwingSrc(im.getAttribute("src") || "") ? im : null;
+  }
   function lbZoomInto(fig) {
-    var im = fig ? fig.querySelector("img") : null; var single = $("lightboxImg"), grid = $("lightboxCompare");
-    if (!im || !single || !im.getAttribute("src")) return;
-    single.src = im.getAttribute("src");
+    var single = $("lightboxImg"), grid = $("lightboxCompare");
+    if (!fig || !single) return;
+    var im = r214bShotImgOf(fig);
+    if (!im) return;
+    var src = im.getAttribute("src") || "";
+    if (!r214bIsSwingSrc(src)) return;
+    single.src = src;
     single.alt = im.getAttribute("alt") || "";
     single.hidden = false; if (grid) grid.hidden = true;
     lbZoomed = true;
@@ -5301,8 +5323,10 @@
   /* Hero 반반 비교 사진 클릭 → 크게 보기 */
   function openCompareLightbox() {
     var im = $("lightboxImg"); if (!im) return;
+    var heroSrc = "assets/compare_swing_original.jpg";
+    if (!r214bIsSwingSrc(heroSrc)) return; /* r21.4b — 단일 확대 영역 = 실제 스윙 사진만 */
     var gcmp = $("lightboxCompare"); if (gcmp) gcmp.hidden = true; im.hidden = false;
-    im.src = "assets/compare_swing_original.jpg";
+    im.src = heroSrc;
     im.alt = "원플레인 · 투플레인 비교 사진 크게 보기";
     var cap = $("lightboxCap");
     if (cap) cap.textContent = T("원플레인 · 투플레인 비교 사진 · 바깥을 누르면 닫힙니다", "One plane · Two plane comparison · tap outside to close");
@@ -5838,12 +5862,17 @@
       if (ev.target === $("lightboxImg")) { if (lbZoomed && lbLastCard) { lbZoomed = false; openCompare(lbLastCard); } else closeLightbox(); }
     });
     if ($("lightboxCompare")) $("lightboxCompare").addEventListener("click", function (ev) {
-      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      var tg = ev.target;
+      /* r21.4b — 헤더(.lb2-head)·아이콘(.lb2-mark·.fig-tab)은 확대 대상 100% 제외 */
+      if (tg && tg.closest && tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")) return;
+      var f = tg && tg.closest ? tg.closest(".lb2-f") : null;
       if (f) { ev.preventDefault(); lbZoomInto(f); }
     });
     if ($("lightboxCompare")) $("lightboxCompare").addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" && ev.key !== " ") return;
-      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      var tg = ev.target;
+      if (tg && tg.closest && tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")) return;
+      var f = tg && tg.closest ? tg.closest(".lb2-f") : null;
       if (f) { ev.preventDefault(); lbZoomInto(f); }
     });
     document.addEventListener("keydown", function (ev) {

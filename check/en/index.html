@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700;1,900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2145">
+<link rel="stylesheet" href="../assets/check-app.css?v=20261230r2146">
 <script src="../assets/r211-seal.js?v=20261230r2145"></script>
 <style id="en-sync-20261229">
 /* ═══ 2026-12-29 EN SYNC — /check/en/ 전용 덮어쓰기 (한글 check-app.css 공유, EN 타이포·문장 길이 보정만) ═══ */
@@ -5847,7 +5847,7 @@ body{letter-spacing:-.005em}
       else if (side) src = side.getAttribute("src");
       else if (first) src = first.getAttribute("src");
     }
-    if (!src) return;
+    if (!src || !r214bIsSwingSrc(src)) return; /* r21.4b — single zoom area = real swing photos only */
     var im = $("lightboxImg"); if (!im) return;
     im.src = src;
     im.alt = (STEPS[cur] ? STEPS[cur].name : "step") + " photo larger";
@@ -5890,10 +5890,32 @@ body{letter-spacing:-.005em}
     $("lightboxModal").hidden = false;
     gaEv("photo_zoom", { step: s ? s.n : 0, kind: "compare4" });
   }
+  /* r21.4b — 4-photo compare modal single-zoom guard
+     ① header (.lb2-head · .lb2-mark · .fig-tab) and its icon <img> are 100% excluded from zoom
+     ② the single zoom area (#lightboxImg) accepts ONLY real swing photos (step*.jpg · compare_swing_original.jpg)
+        (blocks icon · mark · symbol · seal · logo · svg · data:image/svg) */
+  function r214bIsSwingSrc(src) {
+    if (!src || typeof src !== "string") return false;
+    var s = src.trim();
+    if (/^data:/i.test(s)) return false;
+    if (/(icon|mark|symbol|seal|logo|\.svg)([?#]|$)/i.test(s)) return false;
+    return /(^|\/)step\d+_(side|front)_(op|tp)\.jpe?g([?#]|$)/i.test(s) || /(^|\/)compare_swing_original\.jpe?g([?#]|$)/i.test(s);
+  }
+  function r214bShotImgOf(fig) {
+    if (!fig || !fig.querySelector) return null;
+    var box = fig.querySelector(".lb2-shot");
+    var im = box ? box.querySelector("img") : null;
+    if (!im) return null;
+    return r214bIsSwingSrc(im.getAttribute("src") || "") ? im : null;
+  }
   function lbZoomInto(fig) {
-    var im = fig ? fig.querySelector("img") : null; var single = $("lightboxImg"), grid = $("lightboxCompare");
-    if (!im || !single || !im.getAttribute("src")) return;
-    single.src = im.getAttribute("src");
+    var single = $("lightboxImg"), grid = $("lightboxCompare");
+    if (!fig || !single) return;
+    var im = r214bShotImgOf(fig);
+    if (!im) return;
+    var src = im.getAttribute("src") || "";
+    if (!r214bIsSwingSrc(src)) return;
+    single.src = src;
     single.alt = im.getAttribute("alt") || "";
     single.hidden = false; if (grid) grid.hidden = true;
     lbZoomed = true;
@@ -5905,8 +5927,10 @@ body{letter-spacing:-.005em}
   }
   function openCompareLightbox() {
     var im = $("lightboxImg"); if (!im) return;
+    var heroSrc = "../assets/compare_swing_original.jpg";
+    if (!r214bIsSwingSrc(heroSrc)) return; /* r21.4b — single zoom area = real swing photos only */
     var gcmp = $("lightboxCompare"); if (gcmp) gcmp.hidden = true; im.hidden = false;
-    im.src = "../assets/compare_swing_original.jpg";
+    im.src = heroSrc;
     im.alt = "View the One Plane · Two Plane comparison photo larger";
     var cap = $("lightboxCap");
     if (cap) cap.textContent = T("One Plane · Two Plane comparison photo · tap outside to close", "One plane · Two plane comparison · tap outside to close");
@@ -6424,12 +6448,17 @@ body{letter-spacing:-.005em}
       if (ev.target === $("lightboxImg")) { if (lbZoomed && lbLastCard) { lbZoomed = false; openCompare(lbLastCard); } else closeLightbox(); }
     });
     if ($("lightboxCompare")) $("lightboxCompare").addEventListener("click", function (ev) {
-      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      var tg = ev.target;
+      /* r21.4b — header (.lb2-head) · icon (.lb2-mark · .fig-tab) are 100% excluded from zoom */
+      if (tg && tg.closest && tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")) return;
+      var f = tg && tg.closest ? tg.closest(".lb2-f") : null;
       if (f) { ev.preventDefault(); lbZoomInto(f); }
     });
     if ($("lightboxCompare")) $("lightboxCompare").addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" && ev.key !== " ") return;
-      var f = ev.target && ev.target.closest ? ev.target.closest(".lb2-f") : null;
+      var tg = ev.target;
+      if (tg && tg.closest && tg.closest(".lb2-head, .lb2-mark, .fig-tab, .fig-tabs")) return;
+      var f = tg && tg.closest ? tg.closest(".lb2-f") : null;
       if (f) { ev.preventDefault(); lbZoomInto(f); }
     });
     document.addEventListener("keydown", function (ev) {
