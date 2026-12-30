@@ -1901,11 +1901,11 @@ body{letter-spacing:-.005em}
       var tr = resultTier(d);
       tbEl.className = "tier-banner tier-" + tr.key;
       var tLabel, tLine;
-      if (d.kind === "pure-one") { tLabel = "PURE SWING · 6 / 6"; tLine = "All six steps follow the one-plane direction — keep going"; }
-      else if (d.kind === "pure-two") { tLabel = "PURE SWING · 6 / 6"; tLine = "All six steps follow the two-plane direction — keep going"; }
-      else if ((d.minority || []).length <= 1) { tLabel = "MIXED SWING · 1 STEP OFF"; tLine = "Only one step goes the other way — fix that one and it connects"; }
-      else { tLabel = "MIXED SWING · " + d.o + " / " + d.t; tLine = "Align the mixed steps one at a time"; }
-      tbEl.innerHTML = '<span class="tier-badge" id="tierBadge">' + esc(tLabel) + '</span><p class="tier-line" id="tierLine">' + esc(tLine) + '</p>';
+      if (d.kind === "pure-one") { tLabel = "PURE SWING · 6 / 6"; tLine = "All six steps follow|one-plane · keep going"; }
+      else if (d.kind === "pure-two") { tLabel = "PURE SWING · 6 / 6"; tLine = "All six steps follow|two-plane · keep going"; }
+      else if ((d.minority || []).length <= 1) { tLabel = "MIXED SWING · 1 STEP OFF"; tLine = "Only one step is off|fix it and it connects"; }
+      else { tLabel = "MIXED SWING · " + d.o + " / " + d.t; tLine = "Align the mixed steps|one at a time"; }
+      tbEl.innerHTML = '<span class="tier-badge" id="tierBadge">' + esc(tLabel) + '</span><p class="tier-line" id="tierLine">' + esc(tLine).replace(/\|/g, '<br>') + '</p>';
       tbEl.hidden = false;
     }
 

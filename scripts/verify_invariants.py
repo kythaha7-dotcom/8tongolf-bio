@@ -1030,6 +1030,10 @@ def static_checks(root: Path):
           "r21.3 카드 비교 포인트(pt) 긴 대시 0건 (중점 표기로 교체)")
     check('#resHero .tier-banner .tier-line{font-size:10.5px !important;letter-spacing:-.045em !important;line-height:1.32}' in css_txt,
           "r21.3 결과 티어 문단 좌측 열 126px 2줄 고정 CSS (10.5px · -0.045em)")
+    check('tLine = "All six steps follow|one-plane · keep going";' in en and 'tLine = "All six steps follow|two-plane · keep going";' in en
+          and 'tLine = "Only one step is off|fix it and it connects";' in en and 'tLine = "Align the mixed steps|one at a time";' in en
+          and "esc(tLine).replace(/\\|/g, '<br>')" in en and "one-plane direction — keep going" not in en,
+          "r21.3b EN 결과 티어 문단 = 긴 대시 제거 · 2줄 고정 (순수 원플/투플·혼합 2종)")
     pdf_card = home.split('id="bcardPdf"')[1].split('</div>')[0] + home.split('id="bcardPdf"')[1].split('</div>')[1] if 'id="bcardPdf"' in home else ""
     check('id="bcardPdf"' in home and 'FREE PDF · 4쪽' in home and '내 스윙 타입 찾기표' in home and '<span class="bb-title">내 스윙 타입 찾기표 <b>PDF</b> →</span>' in home
           and '6단계 정면·측면 기준표 · 체크 기록칸 · 혼합 시 주의 미스' in home
