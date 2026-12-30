@@ -619,10 +619,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 6
+    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 7
+          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 8
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.5 /check/ ?v= 11곳(2150 = css·r211-seal.js·check-app.js·릴리스 링크 2 = 5곳) · /check/en/ 14곳(2150 6곳) · 구 버스터 0")
+          "r21.5 /check/ ?v= 13곳(2150 7곳 = css·r211-seal.js·check-app.js·릴리스 링크 2·파비콘 png 2) · /check/en/ 16곳(2150 8곳) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -912,8 +912,8 @@ def static_checks(root: Path):
           "r21.1 apple-touch-icon.png 홈/체크 동일 교체 (180×180)")
     for name, html, pre in (("/", home, "/assets/"), ("/check/", ko, "/assets/"), ("/check/en/", en, "/assets/")):
         check('href="/favicon.ico" sizes="any"' in html
-              and 'type="image/png" sizes="48x48" href="/assets/favicon-48.png"' in html
-              and 'type="image/png" sizes="192x192" href="/assets/favicon-192.png"' in html,
+              and 'type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=20261230r2150"' in html
+              and 'type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=20261230r2150"' in html,
               f"{name} r21.1 <link rel=icon> 3종 = 정식 URL (base64 인라인 0)")
         check('rel="icon" type="image/png" href="data:image/png;base64,' not in html,
               f"{name} r21.1 base64 인라인 파비콘 0")
