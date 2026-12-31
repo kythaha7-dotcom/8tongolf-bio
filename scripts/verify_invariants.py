@@ -194,9 +194,9 @@ def static_checks(root: Path):
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
     check("check-app.js?v=20261231r218" in ko and "check-app.js?v=20261230r2160" not in ko,
           "/check/ check-app.js 캐시 버스터 = ?v=20261231r218 (r21.7 GA 이벤트 보강)")
-    check("check-app.css?v=20261231r218" in ko and "check-app.css?v=20261231r218" in en
+    check("check-app.css?v=20261231r2110" in ko and "check-app.css?v=20261231r218" in en
           and "check-app.css?v=20261230r2160" not in ko and "check-app.css?v=20261230r2160" not in en,
-          "check-app.css 캐시 버스터 = ?v=20261231r218 (r21.7 STEP 인앱 압축 · ko/en)")
+          "check-app.css 캐시 버스터 = KO ?v=20261231r2110 (r21.10 코인3D v2) · EN ?v=20261231r218 유지 (r21.10은 html[lang=ko] 한정 → EN 무변경)")
     check("r216-motion.js?v=20261231r218" in ko and "r216-motion.js?v=20261231r218" in en
           and (root / "check/assets/r216-motion.js").exists(),
           "r21.7 공용 모션 스크립트 r216-motion.js?v=20261231r218 — KO·EN 둘 다 로드")
@@ -526,11 +526,30 @@ def static_checks(root: Path):
           and ".fig-tab .ft-key{" in home and ".fig-tab.one{" in home and ".fig-tab.two{" in home
           and ".fig-shot{position:relative;border-left:6px solid #89CADC;border-right:6px solid #FEFDE1;border-top:1px solid #14171A;border-bottom:1px solid #14171A;" in home,
           "홈 r21 비교 사진 = IMG_7176 정본 프레임 그대로(1377/1142 · 1번 One plane / 2번 Two plane · ft-key 배지 · 좌 #89CADC/우 #FEFDE1 6px) — 변형 0")
-    for name, html in (("/check/", ko), ("/check/en/", en), ("홈", home)):
-        check(html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2
-              and '<span class="fig-tab two"><span class="ft-key">2번</span><img class="mark"' in html if name != "/check/en/" else
-              (html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2 and '<span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark"' in html),
-              f"{name} 비교 사진 상단 바 = [1번][원형 마크] One plane · [2번][원형 마크] Two plane (선택 창과 동일 정렬)")
+    check(ko.count('class="ft-key"') == 2 and ko.count('class="ft-name"') == 2
+          and '<span class="fig-tab one"><span class="ft-key">1번</span><span class="mk3d one"><img class="mark" src="assets/mark_oneplane_144.png"' in ko
+          and '<span class="fig-tab two"><span class="ft-key">2번</span><span class="mk3d two"><img class="mark" src="assets/mark_twoplane_144.png"' in ko,
+          "/check/ r21.10 비교 사진 상단 바 = [1번][코인3D v2 36px · mark_oneplane_144.png] One plane · [2번][코인3D v2 36px · mark_twoplane_144.png] Two plane")
+    check(en.count('class="ft-key"') == 2 and en.count('class="ft-name"') == 2
+          and '<span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark"' in en,
+          "/check/en/ 비교 사진 상단 바 = [No. 2][원형 마크] Two plane (r21.9 그대로 · r21.10은 /check/ KO 한정 → EN 무변경)")
+    check(home.count('class="ft-key"') == 2 and home.count('class="ft-name"') == 2
+          and '<span class="fig-tab two"><span class="ft-key">2번</span><img class="mark"' in home,
+          "홈 비교 사진 상단 바 = [1번][원형 마크] One plane · [2번][원형 마크] Two plane (r21.9 그대로 · 홈 무변경)")
+    # r21.10 (2026-12-31) — 프로님 승인 시안 코인3D v2 (36px · 브러시드 메탈 림 · 유리 돔 · 46px 슬림 에나멜 버튼 · /check/ 인트로 전용)
+    _r2110 = css_txt.split("r21.10 (2026-12-31)")[-1] if "r21.10 (2026-12-31)" in css_txt else ""
+    check((root / "check/assets/mark_oneplane_144.png").exists() and (root / "check/assets/mark_twoplane_144.png").exists(),
+          "r21.10 코인 내부 스윙어 정본 144px PNG 2종 = check/assets/mark_oneplane_144.png · mark_twoplane_144.png")
+    check("r21.10 (2026-12-31)" in css_txt
+          and 'html[lang="ko"] #screen-intro .fig-tabs{height:46px !important;}' in _r2110
+          and 'html[lang="ko"] #screen-intro .fig-tab .mk3d{' in _r2110
+          and "width:36px !important; height:36px !important" in _r2110
+          and "conic-gradient(from 0deg at 50% 50%" in _r2110
+          and "data:image/png;base64" not in _r2110 and "__DATA_" not in _r2110,
+          "r21.10 check-app.css 코인3D v2 = 36px 코인 · 46px 탭 · 22px 칩 · conic 브러시드 메탈 림 · 유리 돔 · data URI 0 (144px PNG 직접 로드)")
+    _r2110_unscoped = [l.strip() for l in _r2110.splitlines() if re.match(r'^\s*(#screen-intro|\.fig-)', l)]
+    check(len(_r2110) > 0 and not _r2110_unscoped,
+          "r21.10 블록 셀렉터 전부 html[lang=\"ko\"] 한정 — /check/en/·홈 무영향", ", ".join(_r2110_unscoped[:2]))
     # OG 2종(+EN) r21.9 정본 양식 ?v=20261231r219 (새 파일명으로 스크래퍼 캐시 우회)
     check("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home and "https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home.split("twitter:image")[1][:120],
           "홈 og:image · twitter:image = og-v219-ko.jpg?v=20261231r219 (스크래퍼 재수집 강제)")
@@ -640,10 +659,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 4 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 3 and ko.count("?v=20261231r219") == 2
-          and en.count("?v=20261230r2145") == 6 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2 and en.count("?v=20261231r219") == 2
+    check(ko.count("?v=20261230r2145") == 4 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 2 and ko.count("?v=20261231r219") == 2 and ko.count("?v=20261231r2110") == 1
+          and en.count("?v=20261230r2145") == 6 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2 and en.count("?v=20261231r219") == 2 and en.count("?v=20261231r2110") == 0
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2161 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2161 2 = css·r216-motion.js) · 구 버스터 0")
+          "r21.10 /check/ ?v= (2145 4 · 2150 5 · 219 2 · 218 2 = check-app.js·r216-motion.js · 2110 1 = check-app.css) · /check/en/ (2145 6 · 2150 7 · 218 2 · 219 2 · 2110 0) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
@@ -1303,9 +1322,22 @@ def static_checks(root: Path):
     check("#stepCards .card .tap{\n  order:3 !important;" in css_txt and "height:38px !important;" in css_txt,
           "r21.7 선택 버튼 확정 디자인 유지 = order 3(설명 아래) · 38px · 색·카드 순서 불변")
     import re as _re_r217
-    _r217_block = css_txt.split("r21.7 (2026-12-31)")[-1]
+    _r217_block = css_txt.split("r21.7 (2026-12-31)")[-1].split("r21.8 (2026-12-31)")[0]
     check(not _re_r217.search(r"#[0-9A-Fa-f]{3,8}\b", _r217_block),
           "r21.7 브랜드 색(#89CADC·#FEFDE1·#D4AF37·매트 블랙) 변경 0 (새 색상값 추가 없음)")
+    # r21.10 코인3D v2 — 새 색상값은 전부 브랜드 색(원플 스카이 · 투플 골드/크림)의 명도 변주만 허용 (색상환 188~198° / 38~60°)
+    import colorsys as _cs_r2110
+    _r2110_hex = sorted(set(h.upper() for h in _re_r217.findall(r"#[0-9A-Fa-f]{6}\b", css_txt.split("r21.10 (2026-12-31)")[-1])))
+    _r2110_bad = []
+    for _h in _r2110_hex:
+        if _h in ("#14171A", "#FFFFFF"):
+            continue
+        _r, _g, _b = [int(_h[i:i+2], 16) / 255 for i in (1, 3, 5)]
+        _hue = _cs_r2110.rgb_to_hsv(_r, _g, _b)[0] * 360
+        if not (188 <= _hue <= 198 or 38 <= _hue <= 60):
+            _r2110_bad.append(f"{_h}({_hue:.0f}°)")
+    check(len(_r2110_hex) > 0 and not _r2110_bad,
+          f"r21.10 코인3D v2 색상 = 전부 브랜드 색 변주만 ({len(_r2110_hex)}개 · 스카이 190~196° / 골드·크림 40~60° + 잉크 #14171A·흰색) · 새 색상 계열 0", ", ".join(_r2110_bad[:4]))
     check('window.__8tEv("release_modal_open", { page: "check"' in js_ko and 'window.__8tEv("result_share_click", { page: "check"' in js_ko
           and 'window.__8tEv("pattern_copy", { page: "check"' in js_ko and 'window.__8tEv("link_copy", { page: "check"' in js_ko
           and js_en.count('window.__8tEv("release_modal_open", { page: "en"') == 1 and js_en.count('window.__8tEv("result_share_click", { page: "en"') == 1

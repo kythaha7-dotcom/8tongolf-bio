@@ -4295,3 +4295,125 @@ details.save-more[open] > .sm-body,details.res-evidence[open] > .re-body{animati
 }
 
 /* ══ r21.8 END ══ */
+
+/* ══════════════════════════════════════════════════════════════════
+   r21.10 (2026-12-31) — 원플·투플 코인 3D v2 마크(36px) + 46px 슬림 에나멜 버튼 [불변 고정값 · verify_invariants.py 가 강제]
+   (/check/ 인트로 비교 사진 프레임 상단 .fig-tabs 전용 · 프로님 승인 시안 v2 그대로 · 셀렉터는 html[lang="ko"] 한정 → /check/en/·홈 무변경)
+   · 브랜드 컬러만 사용: 스카이 #74CEE0/#89CADC/#A5D7E6 · 크림·골드 #D4A72C/#FEFDE1 · 잉크 #14171A
+   · v1(42px) 대비: 사이즈 36px·탭 46px·칩 22px / conic 브러시드 메탈 림 + 스페큘러 /
+     유리 돔 리플렉션(상단 ellipse + 하단 bounce) / 접촉+소프트 2층 그림자
+   · 내부 스윙어 이미지 = assets/mark_oneplane_144.png · mark_twoplane_144.png (512px 정본 → 144px LANCZOS+USM · HTML <img src> 로드 · data URI 미사용)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 에나멜 알약 버튼 (fig-tab) — 46px 슬림 · 상단 유리광택 + 깔끔한 경계선 ── */
+html[lang="ko"] #screen-intro .fig-tabs{height:46px !important;}
+html[lang="ko"] #screen-intro .fig-tab{
+  position:relative; z-index:2; height:46px !important;
+  gap:5px !important; padding:0 9px !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.26),      /* 에나멜 안쪽 깔끔한 경계선 */
+    inset 0 1px 0 rgba(255,255,255,.88),        /* 상단 유리 하이라이트 */
+    inset 0 -1px 0 rgba(20,23,26,.12),          /* 안쪽 하단 음영 */
+    0 1.5px 0 var(--en-side),                   /* 하단 입체 두께 1.5px */
+    0 2.5px 1px rgba(20,23,26,.24),             /* 두께 밑단 */
+    0 5px 8px rgba(20,23,26,.20) !important;    /* 드롭섀도우 */
+}
+html[lang="ko"] #screen-intro .fig-tab.one{
+  --en-side:#5AA7BC;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.24) 18%,rgba(255,255,255,.04) 42%,rgba(255,255,255,0) 56%),
+    linear-gradient(180deg,#CDEFF8 0%,#A6DAE8 20%,#89CADC 56%,#74CEE0 100%) !important;
+}
+html[lang="ko"] #screen-intro .fig-tab.two{
+  --en-side:#D3C98A;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.32) 20%,rgba(255,255,255,.05) 44%,rgba(255,255,255,0) 56%),
+    linear-gradient(180deg,#FFFFF6 0%,#FEFDE1 48%,#F2E9B6 100%) !important;
+}
+/* 1번/2번 잉크 칩 — 22px로 균형 */
+html[lang="ko"] #screen-intro .fig-tab .ft-key{
+  height:22px !important; min-width:30px !important; border-radius:4px !important;
+  font-size:12px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.08), 0 1.5px 0 rgba(6,7,8,.55);
+}
+
+/* ── ② 코인형 3D 마크 (36px · 스튜디오급 럭셔리 배지) ── */
+html[lang="ko"] #screen-intro .fig-tab .mk3d{
+  position:relative !important; display:inline-block !important; vertical-align:middle;
+  width:36px !important; height:36px !important; border-radius:50%; line-height:0;
+  box-shadow:
+    0 0 0 .5px rgba(8,11,13,.55),               /* 외곽 헤어라인 */
+    0 1.5px 0 var(--c-side),                    /* 코인 두께 1.5px */
+    0 2px 0 .5px rgba(8,11,13,.45),             /* 두께 밑단 */
+    0 2.5px .5px rgba(8,11,13,.46),             /* 접촉 그림자 — 번짐 없는 얇은 바닥 음영 */
+    0 4px 5px -1px rgba(8,11,13,.30),           /* 소프트 그림자 1 */
+    0 8px 11px -3px rgba(8,11,13,.18) !important; /* 소프트 그림자 2 */
+}
+/* 내부 스윙어 이미지 — 512px 정본을 LANCZOS+미세 USM 로 144px(36px@4x) 선명 처리한 정본 PNG(assets/mark_*_144.png)를 HTML <img src> 로 직접 로드 */
+html[lang="ko"] #screen-intro .fig-tab .mk3d>img{
+  position:absolute !important; inset:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important;
+  border-radius:50% !important; display:block !important;
+  z-index:0 !important;
+}
+
+/* ②-a 외곽 메탈 베벨 림 — conic-gradient 브러시드 메탈 + 스페큘러 하이라이트 (2px 밴드) */
+html[lang="ko"] #screen-intro .fig-tab .mk3d::before{
+  content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:1;
+  background:
+    radial-gradient(24% 12% at 29% 11%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.34) 48%,rgba(255,255,255,0) 100%),
+    var(--rim);
+  -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 2.3px),#000 calc(100% - 1.9px));
+  mask:radial-gradient(farthest-side,#0000 calc(100% - 2.3px),#000 calc(100% - 1.9px));
+}
+html[lang="ko"] #screen-intro .fig-tab .mk3d.one{
+  --c-side:#1C5263;
+  --rim:conic-gradient(from 0deg at 50% 50%,
+    #B9E6F0 0deg,#8CD3E3 24deg,#58AEC3 52deg,#2E7D94 86deg,#226177 112deg,
+    #31839A 142deg,#6FC0D4 164deg,#A0DAE8 180deg,#5FB2C6 198deg,#297086 228deg,
+    #235F73 252deg,#3F92A8 282deg,#9AD8E6 302deg,#FFFFFF 314deg,#DFF6FB 326deg,
+    #7FC9DA 344deg,#B9E6F0 360deg);
+}
+html[lang="ko"] #screen-intro .fig-tab .mk3d.two{
+  --c-side:#5E430B;
+  --rim:conic-gradient(from 0deg at 50% 50%,
+    #F6DE86 0deg,#E6BE48 24deg,#BD8B1C 52deg,#8A6211 86deg,#61460B 112deg,
+    #8E6713 142deg,#D3A52B 164deg,#F3DA7E 180deg,#C99820 198deg,#7B590E 228deg,
+    #65490C 252deg,#A97E17 282deg,#F3D772 302deg,#FFFDF0 314deg,#FFEFAE 326deg,
+    #DDB342 344deg,#F6DE86 360deg);
+}
+
+/* ②-b 유리 돔 리플렉션 — 상단 맑은 곡선 반사광(ellipse) + 하단 은은한 bounce light + 안쪽 베벨 */
+html[lang="ko"] #screen-intro .fig-tab .mk3d::after{
+  content:""; position:absolute; inset:2px; border-radius:50%; pointer-events:none; z-index:2;
+  background:
+    radial-gradient(38% 22% at 36% 9%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.40) 48%,rgba(255,255,255,0) 100%),
+    radial-gradient(74% 30% at 50% 0%,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(66% 26% at 50% 102%,rgba(255,255,255,.36) 0%,rgba(255,255,255,0) 72%),
+    linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 26%,rgba(0,0,0,0) 58%,rgba(0,0,0,.20) 100%);
+  box-shadow:
+    0 0 0 .5px rgba(6,9,11,.45),                /* 림↔유리 경계 그루브(이중 베벨) */
+    inset 0 .6px 0 rgba(255,255,255,.92),       /* 유리 안쪽 상단 하이라이트 */
+    inset 0 -1px 1.4px rgba(0,0,0,.40),         /* 하단 내부 그림자 */
+    inset 0 0 2.4px rgba(0,0,0,.20);            /* 돔 가장자리 굴절 비네트 */
+}
+
+/* 좁은 폰(≤389px) — 이름 글자 잘림(…) 방지: 글자 14px (시안 캡처 390px에는 미적용) */
+@media (max-width:389.98px){
+  html[lang="ko"] #screen-intro .fig-tab{font-size:14px !important; gap:4px !important; padding:0 7px !important;}
+  html[lang="ko"] #screen-intro .fig-tab .ft-key{min-width:28px !important; padding:0 5px !important;}
+}
+/* 소형 폰(≤359px) — 한 단계 더 축소 */
+@media (max-width:359.98px){
+  html[lang="ko"] #screen-intro .fig-tab{font-size:13px !important; gap:3px !important; padding:0 6px !important;}
+  html[lang="ko"] #screen-intro .fig-tab .ft-key{min-width:26px !important; padding:0 4px !important;}
+  html[lang="ko"] #screen-intro .fig-tab .mk3d{width:32px !important; height:32px !important;}
+}
+
+/* PC(≥960px) — 한 화면 0스크롤(PC fit) 유지: 탭 바 높이는 r21.9 의 clamp 그대로 두고(46px 강제 해제) 코인·칩만 PC 배율로 */
+@media (min-width:960px){
+  html[lang="ko"] #screen-intro .fig-tabs{height:clamp(28px,3.4dvh,42px) !important;}
+  html[lang="ko"] #screen-intro .fig-tab{height:auto !important;}
+  html[lang="ko"] #screen-intro .fig-tab .ft-key{height:clamp(20px,1.5vw,28px) !important; min-width:clamp(30px,2vw,42px) !important; font-size:clamp(12px,.84vw,16px) !important; padding:0 clamp(7px,.5vw,10px) !important;}
+  html[lang="ko"] #screen-intro .fig-tab .mk3d{width:clamp(22px,2.65dvh,32px) !important; height:clamp(22px,2.65dvh,32px) !important;}
+}
