@@ -73,6 +73,12 @@
 /og-cover-v2.png
   Cache-Control: no-cache, must-revalidate, max-age=0
 
+/og-v219-ko.jpg
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/og-v219-en.jpg
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
 # r21.5 — 파비콘·홈화면 아이콘(v2 A안 T-코일)은 정상 캐시 가능 max-age=3600 (no-cache 아님 · 리다이렉트 0)
 /favicon.ico
   Cache-Control: public, max-age=3600, must-revalidate

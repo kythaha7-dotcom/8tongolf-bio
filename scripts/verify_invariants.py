@@ -531,17 +531,34 @@ def static_checks(root: Path):
               and '<span class="fig-tab two"><span class="ft-key">2번</span><img class="mark"' in html if name != "/check/en/" else
               (html.count('class="ft-key"') == 2 and html.count('class="ft-name"') == 2 and '<span class="fig-tab two"><span class="ft-key">No. 2</span><img class="mark"' in html),
               f"{name} 비교 사진 상단 바 = [1번][원형 마크] One plane · [2번][원형 마크] Two plane (선택 창과 동일 정렬)")
-    # OG 2종(+EN) ?v=20261230r2145 (r21.4)
-    check("https://8tongolf.com/og-cover-v2.png?v=20261230r2145" in home and "https://8tongolf.com/og-cover-v2.png?v=20261230r2145" in home.split("twitter:image")[1][:120],
-          "홈 og:image · twitter:image = og-cover-v2.png?v=20261230r2145 (스크래퍼 재수집 강제)")
-    check("https://8tongolf.com/check/assets/og-cover.jpg?v=20261230r2145" in ko and "https://8tongolf.com/check/assets/og-cover-en.jpg?v=20261230r2145" in en,
-          "/check/ og-cover.jpg?v=20261230r2145 · /check/en/ og-cover-en.jpg?v=20261230r2145")
+    # OG 2종(+EN) r21.9 정본 양식 ?v=20261231r219 (새 파일명으로 스크래퍼 캐시 우회)
+    check("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home and "https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home.split("twitter:image")[1][:120],
+          "홈 og:image · twitter:image = og-v219-ko.jpg?v=20261231r219 (스크래퍼 재수집 강제)")
+    check("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in ko and "https://8tongolf.com/og-v219-en.jpg?v=20261231r219" in en,
+          "/check/ og-v219-ko.jpg?v=20261231r219 · /check/en/ og-v219-en.jpg?v=20261231r219")
+    check(ko.count("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219") == 2 and en.count("https://8tongolf.com/og-v219-en.jpg?v=20261231r219") == 2,
+          "/check/·/check/en/ og:image·twitter:image 각 2회 동일 URL")
     _pdf_head = open(str(root / "pdf.html"), encoding="utf-8").read()
-    check(_pdf_head.count("https://8tongolf.com/og-cover-v2.png?v=20261230r2145") == 2 and "?v=v8" not in _pdf_head,
-          "pdf.html og:image · twitter:image = og-cover-v2.png?v=20261230r2145")
-    for ogp in ("og-cover-v2.png", "check/assets/og-cover.jpg", "check/assets/og-cover-en.jpg"):
+    check(_pdf_head.count("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219") == 2 and "?v=v8" not in _pdf_head,
+          "pdf.html og:image · twitter:image = og-v219-ko.jpg?v=20261231r219")
+    for ogp in ("og-v219-ko.jpg", "og-v219-en.jpg", "og-cover-v2.png", "check/assets/og-cover.jpg", "check/assets/og-cover-en.jpg"):
         op = root / ogp
         check(op.exists() and op.stat().st_size > 150000, f"OG 이미지 존재 {ogp} ({op.stat().st_size if op.exists() else 0} B)")
+    def _jpg_size(path):
+        b = path.read_bytes(); i = 2
+        while i + 9 < len(b):
+            if b[i] != 0xFF:
+                i += 1; continue
+            m = b[i + 1]
+            if m in (0xC0, 0xC1, 0xC2):
+                return (int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big"))
+            if m in (0xD8, 0xD9) or 0xD0 <= m <= 0xD7:
+                i += 2; continue
+            i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+        return None
+    check((root / "og-v219-ko.jpg").read_bytes()[:3] == b"\xff\xd8\xff" and (root / "og-v219-en.jpg").read_bytes()[:3] == b"\xff\xd8\xff"
+          and _jpg_size(root / "og-v219-ko.jpg") == (1200, 630) and _jpg_size(root / "og-v219-en.jpg") == (1200, 630),
+          "r21.9 OG KO·EN = 1200×630 JPEG · 새 파일명 og-v219-ko.jpg / og-v219-en.jpg")
     # 저장 플로우 Android 수리 (KO·EN)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("IS_MOBILE_SHARE && !IS_ANDROID_UA" not in js and "if (IS_MOBILE_SHARE && navigator.canShare && window.File) {" in js,
@@ -623,8 +640,8 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 6 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 3
-          and en.count("?v=20261230r2145") == 8 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2
+    check(ko.count("?v=20261230r2145") == 4 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 3 and ko.count("?v=20261231r219") == 2
+          and en.count("?v=20261230r2145") == 6 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2 and en.count("?v=20261231r219") == 2
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
           "r21.7 /check/ ?v= (2145 6 · 2150 5 · 2161 3 = css·check-app.js·r216-motion.js) · /check/en/ (2145 8 · 2150 7 · 2161 2 = css·r216-motion.js) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
@@ -1124,6 +1141,8 @@ def static_checks(root: Path):
           and "/check/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
           and "/assets/*\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
           and "/og-cover-v2.png\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
+          and "/og-v219-ko.jpg\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
+          and "/og-v219-en.jpg\n  Cache-Control: no-cache, must-revalidate, max-age=0" in hdr_txt
           and "/favicon.ico\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt
           and "/apple-touch-icon.png\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt
           and "/assets/favicon-48.png\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, must-revalidate" in hdr_txt,
@@ -1137,12 +1156,12 @@ def static_checks(root: Path):
           and "caches.keys()" not in ko and "sw.js" not in ko and "sw.js" not in js_ko,
           "r21.4 숨은 서비스워커·CacheStorage 코드 0건 (전수 grep)")
     _rpages = [(root / "check/r/pure-one.html").read_text(encoding="utf-8"), (root / "check/r/pure-two.html").read_text(encoding="utf-8"), (root / "check/r/mixed.html").read_text(encoding="utf-8")]
-    check(all("?v=v8" not in t and "og-cover.jpg?v=20261230r2145" in t and t.count("og-cover.jpg?v=20261230r2145") == 2 for t in _rpages),
-          "r21.7 check/r 공유 랜딩 3장 = og:image·twitter:image 구 ?v=v8 → ?v=20261230r2145 통일")
+    check(all("?v=v8" not in t and "og-v219-ko.jpg?v=20261231r219" in t and t.count("og-v219-ko.jpg?v=20261231r219") == 2 for t in _rpages),
+          "r21.9 check/r 공유 랜딩 3장 = og:image·twitter:image og-v219-ko.jpg?v=20261231r219 통일")
     check("?v=r20" not in ko and "?v=v8" not in ko and "?v=v4" not in ko and "?v=20261228r7" not in (root / "pdf.html").read_text(encoding="utf-8")
-          and "?v=20261230r2145" in (root / "privacy.html").read_text(encoding="utf-8")
-          and "?v=20261230r2145" in (root / "index.html").read_text(encoding="utf-8"),
-          "r21.4 index·check·en·pdf·privacy 전 ?v= → 20261230r2145 통일")
+          and "?v=20261231r219" in (root / "privacy.html").read_text(encoding="utf-8")
+          and "?v=20261231r219" in (root / "index.html").read_text(encoding="utf-8"),
+          "r21.9 index·check·en·pdf·privacy OG = og-v219 ?v=20261231r219 통일")
 
     # ⑪ r21.5 (2026-12-30) — 교정카드 겹침 문구 삭제 · 옛 버튼 3개 삭제 · 릴리스 2종 저장 · 파비콘 v2 A안 표준 서빙
     # ① 교정 처방 카드(02) 캔버스에서 사진 6장 하단 겹침 문구 2줄 완전 삭제 (KO·EN)
