@@ -371,7 +371,8 @@
   /* ── step render ── */
   /* r21.4 — 돋보기 아이콘(텍스트 없음 · 28px 원형 · 사진 하단 오른쪽) */
   var R214_ZOOM_SVG = '<svg class="zoom-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4 20.5 20.5"/></svg>';
-  /* r21.4 — '설명 보며' 모드 전용: VER_3L(동작·체크·주의) 3줄 전체 펼침 (초록=체크·O / 빨강=주의·X) */
+  /* r21.4 — '설명 보며' 모드 전용: VER_3L 펼침 (초록=체크·O / 빨강=주의·X) */
+  /* r21.11 (2027-01-01) — 프로님 지시("여기는 주의는 안 넣어도 돼"): STEP 01~06 카드에서 빨간 [주의] 줄 제거 → 동작·체크 2줄만 */
   function guideRowsHtml(s, plane) {
     try {
       var v3 = (typeof VER_3L !== "undefined" && VER_3L[s.n - 1]) ? VER_3L[s.n - 1][plane] : null;
@@ -381,7 +382,6 @@
       return '<span class="pts guide-rows">'
         + '<span class="g-row g-act"><span class="g-lab">' + esc(T3("동작", "Action")) + '</span><span class="g-tx">' + actInner + '</span></span>'
         + '<span class="g-row g-chk"><span class="g-lab">' + esc(T3("체크", "Check")) + '</span><span class="g-tx">' + oxHtml(v3.chk) + '</span></span>'
-        + '<span class="g-row g-cau"><span class="g-lab">' + esc(T3("주의", "Caution")) + '</span><span class="g-tx">' + oxHtml(v3.cau) + '</span></span>'
         + '</span>';
     } catch (e) { return ""; }
   }
@@ -406,7 +406,7 @@
       ? '<span class="card-top"><span class="key">' + slot + '</span> <span class="plane"><b>타입</b></span></span>'
       : '<span class="card-top"><span class="key">' + key + '</span><img class="mark" src="' + markFile + '" alt="" width="22" height="22" decoding="async"><span class="plane"><b>' + en + '</b> plane</span></span>';
     var photoMode = neutral && testMode === "photo";
-    /* r21.4 — '설명 보며'(study) = 동작·체크·주의 3줄 전체 펼침 / '정답 숨김'·'사진만' = 짧은 2줄(사진만 모드는 접힘 토글) */
+    /* r21.4 — '설명 보며'(study) = 동작·체크 2줄 펼침(r21.11 주의 줄 제거) / '정답 숨김'·'사진만' = 짧은 2줄(사진만 모드는 접힘 토글) */
     var guideMode = !neutral && testMode === "study";
     var guideHtml = guideMode ? guideRowsHtml(s, plane) : "";
     return '<button type="button" class="' + cls + '" data-plane="' + plane + '" aria-label="' + label + (o.metaphor ? ' · ' + esc(o.metaphor) : '') + '">'

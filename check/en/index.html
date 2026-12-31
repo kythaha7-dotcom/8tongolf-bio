@@ -1207,7 +1207,8 @@ body{letter-spacing:-.005em}
   }
   /* r21.4 — magnifier icon (no text · 28px circle · bottom-right of the photo) */
   var R214_ZOOM_SVG = '<svg class="zoom-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4 20.5 20.5"/></svg>';
-  /* r21.4 — guided mode only: VER_3L (Action · Check · Caution) three full rows (green = check/O · red = caution/X) */
+  /* r21.4 — guided mode only: VER_3L rows (green = check/O · red = caution/X) */
+  /* r21.11 (2027-01-01) — same as KO: STEP 01~06 cards drop the red [Caution] row → Action · Check two rows only */
   function guideRowsHtml(s, plane) {
     try {
       var v3 = (typeof VER_3L !== "undefined" && VER_3L[s.n - 1]) ? VER_3L[s.n - 1][plane] : null;
@@ -1217,7 +1218,6 @@ body{letter-spacing:-.005em}
       return '<span class="pts guide-rows">'
         + '<span class="g-row g-act"><span class="g-lab">' + esc(T3("Action", "Action")) + '</span><span class="g-tx">' + actInner + '</span></span>'
         + '<span class="g-row g-chk"><span class="g-lab">' + esc(T3("Check", "Check")) + '</span><span class="g-tx">' + oxHtml(v3.chk) + '</span></span>'
-        + '<span class="g-row g-cau"><span class="g-lab">' + esc(T3("Caution", "Caution")) + '</span><span class="g-tx">' + oxHtml(v3.cau) + '</span></span>'
         + '</span>';
     } catch (e) { return ""; }
   }
