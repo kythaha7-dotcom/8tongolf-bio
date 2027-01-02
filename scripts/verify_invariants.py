@@ -192,8 +192,8 @@ def static_checks(root: Path):
     check('yt: "https://www.youtube.com/@8TonGolf/join"' in js_ko and 'yt: "https://www.youtube.com/@8TonGolf/join"' in en
           and "utm_source=check_result&utm_medium=drill" in js_ko and "utm_source=check_en&utm_medium=drill" in en,
           "유튜브 링크 URL(@8TonGolf/join · utm) 유지")
-    check("check-app.js?v=20270101r2111" in ko and "check-app.js?v=20261231r218" not in ko and "check-app.js?v=20261230r2160" not in ko,
-          "/check/ check-app.js 캐시 버스터 = ?v=20270101r2111 (r21.11 STEP 카드 주의 줄 제거)")
+    check("check-app.js?v=20270102r2112" in ko and "check-app.js?v=20261231r218" not in ko and "check-app.js?v=20261230r2160" not in ko,
+          "/check/ check-app.js 캐시 버스터 = ?v=20270102r2112 (r21.12 STEP05 카드 두 번째 bullet 제거)")
     check("check-app.css?v=20261231r2110" in ko and "check-app.css?v=20261231r218" in en
           and "check-app.css?v=20261230r2160" not in ko and "check-app.css?v=20261230r2160" not in en,
           "check-app.css 캐시 버스터 = KO ?v=20261231r2110 (r21.10 코인3D v2) · EN ?v=20261231r218 유지 (r21.10은 html[lang=ko] 한정 → EN 무변경)")
@@ -563,6 +563,17 @@ def static_checks(root: Path):
           "check-app.js r21.11 결과 화면 CARD 02 주의 행 렌더러·#9E0B0F 유지(결과 화면 무변경)")
     check("#stepCards .card .g-cau .g-lab{background:#9E0B0F !important}" in css_txt,
           "r21.11 check-app.css 무변경 — .g-cau 규칙 잔존(마크업에서 미사용) · 새 색·디자인 0")
+    # r21.12 (2027-01-02) — 프로님 지시 "스윙감각을 말하는 건데 갑자기 추천 구질은 뭐야": STEP05 A/B 카드 두 번째 bullet(구질·권장) 줄만 제거
+    check("페이드 · 2가지 가능(권장)|큰 훅 방지" not in js_ko and "드로우 · 1가지뿐" not in js_ko
+          and "\"페이드 · 2가지 가능(권장)|큰 훅 방지\"]" not in js_ko and "\"드로우 · 1가지뿐\"]" not in js_ko,
+          "check-app.js r21.12 STEP05 A/B 카드 두 번째 bullet(페이드·드로우 구질/권장) 제거 — 0건")
+    check("인투인 · 손목을 왼손등 쪽으로|접어가는 릴리스||Through Release · 왜곡 없는 릴리스\"]" in js_ko
+          and "인아웃(1시) · 손목을 왼쪽으로|돌리는 릴리스||Twist Release · 열림→닫힘 필수\"]" in js_ko,
+          "check-app.js r21.12 STEP05 첫 번째 bullet(손목 릴리스 방향)은 그대로 유지 · 단일 원소 배열")
+    check("Fade · 2 options (recommended) · no big hook" not in js_en and "Draw · one release only" not in js_en
+          and "In-to-in · folding release — Through Release · no manipulation\"]" in js_en
+          and "In-to-out (1 o’clock) · rolling release — Twist Release · open→close mandatory\"]" in js_en,
+          "/check/en/ r21.12 STEP05 동일 결함 두 번째 bullet 2건 제거 · 첫 번째 bullet 유지")
     # OG 2종(+EN) r21.9 정본 양식 ?v=20261231r219 (새 파일명으로 스크래퍼 캐시 우회)
     check("https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home and "https://8tongolf.com/og-v219-ko.jpg?v=20261231r219" in home.split("twitter:image")[1][:120],
           "홈 og:image · twitter:image = og-v219-ko.jpg?v=20261231r219 (스크래퍼 재수집 강제)")
@@ -672,10 +683,10 @@ def static_checks(root: Path):
           "r21.4 비교 사진 캡션 = '같은 스윙'/'Same swing' 잔존 0건 · '서로 다른 스윙 · 밝은 쪽이 내 타입'")
     check((root / "_headers").exists() and not (root / "og-cover.png").exists(),
           "r21.4 미참조 구버전 og-cover.png 삭제 확인")
-    check(ko.count("?v=20261230r2145") == 4 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 1 and ko.count("?v=20270101r2111") == 1 and ko.count("?v=20261231r219") == 2 and ko.count("?v=20261231r2110") == 1
-          and en.count("?v=20261230r2145") == 6 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2 and en.count("?v=20261231r219") == 2 and en.count("?v=20261231r2110") == 0 and en.count("?v=20270101r2111") == 0
+    check(ko.count("?v=20261230r2145") == 4 and ko.count("?v=20261230r2150") == 5 and ko.count("?v=20261230r2160") == 0 and ko.count("?v=20261231r218") == 1 and ko.count("?v=20270102r2112") == 1 and ko.count("?v=20261231r219") == 2 and ko.count("?v=20261231r2110") == 1
+          and en.count("?v=20261230r2145") == 6 and en.count("?v=20261230r2150") == 7 and en.count("?v=20261230r2160") == 0 and en.count("?v=20261231r218") == 2 and en.count("?v=20261231r219") == 2 and en.count("?v=20261231r2110") == 0 and en.count("?v=20270102r2112") == 0
           and "20261230r2140" not in ko and "20261230r2140" not in en and "20261228r7" not in ko and "20261228r7" not in en,
-          "r21.11 /check/ ?v= (2145 4 · 2150 5 · 219 2 · 218 1 = r216-motion.js · 2111 1 = check-app.js · 2110 1 = check-app.css) · /check/en/ (2145 6 · 2150 7 · 218 2 · 219 2 · 2110 0) · 구 버스터 0")
+          "r21.12 /check/ ?v= (2145 4 · 2150 5 · 219 2 · 218 1 = r216-motion.js · 2112 1 = check-app.js · 2110 1 = check-app.css) · /check/en/ (2145 6 · 2150 7 · 218 2 · 219 2 · 2110 0) · 구 버스터 0")
     # 15b) r21.4b (2026-12-30) — 4장 비교 모달 헤더 아이콘 확대 버그 수리 (IMG_7280)
     for name, js in (("check-app.js", js_ko), ("/check/en/ 인라인 JS", js_en)):
         check("function r214bIsSwingSrc(src)" in js and "function r214bShotImgOf(fig)" in js
