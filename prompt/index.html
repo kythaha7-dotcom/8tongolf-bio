@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#0E1013">
 <title>ChatGPT 스윙유형 확인 프롬프트 · 원클릭 전체 복사 | 8TONGOLF</title>
 <meta name="description" content="버튼 한 번으로 8TONGOLF ChatGPT 스윙유형 확인 프롬프트 v3.0(3,294자) 전체 복사. ChatGPT에 붙여넣고 백스윙 탑 사진 1장만 올려 보세요.">
 <link rel="canonical" href="https://8tongolf.com/prompt/">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://8tongolf.com/prompt/">
 <meta property="og:title" content="ChatGPT 스윙유형 확인 프롬프트 · 원클릭 전체 복사 | 8TONGOLF">
-<meta property="og:description" content="버튼 한 번으로 3,294자 프롬프트 전체 복사 → ChatGPT에 붙여넣고 백스윙 탑 사진 1장만 올려 보세요.">
+<meta property="og:description" content="버튼 한 번으로 8TONGOLF ChatGPT 스윙유형 확인 프롬프트 v3.0(3,294자) 전체 복사. ChatGPT에 붙여넣고 백스윙 탑 사진 1장만 올려 보세요.">
 <meta property="og:image" content="https://8tongolf.com/og-v219-ko.jpg?v=20261231r219">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="8TONGOLF · ChatGPT 스윙유형 확인 프롬프트 원클릭 복사">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ChatGPT 스윙유형 확인 프롬프트 · 원클릭 전체 복사 | 8TONGOLF">
-<meta name="twitter:description" content="버튼 한 번으로 3,294자 프롬프트 전체 복사 → ChatGPT에 붙여넣고 백스윙 탑 사진 1장만 올려 보세요.">
+<meta name="twitter:description" content="버튼 한 번으로 8TONGOLF ChatGPT 스윙유형 확인 프롬프트 v3.0(3,294자) 전체 복사. ChatGPT에 붙여넣고 백스윙 탑 사진 1장만 올려 보세요.">
 <meta name="twitter:image" content="https://8tongolf.com/og-v219-ko.jpg?v=20261231r219">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="shortcut icon" href="/favicon.ico">
@@ -35,80 +35,177 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#0B0B0D; --panel:#131418; --panel2:#0F1013; --line:#26272D;
-  --gold:#D4A72C; --gold-soft:rgba(212,167,44,.08);
-  --white:#FFFFFF; --body:#E9EAEE; --mute:#989CA6; --dim:#6E727C;
+  --bg:#0E1013; --panel:#14161A; --panel-2:#0F1114;
+  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.12);
+  --gold:#D4A72C; --gold-hi:#F0CB5C; --gold-lo:#B68A1F;
+  --gold-soft:rgba(212,167,44,.10); --gold-line:rgba(212,167,44,.34);
+  --white:#FFFFFF; --body:#E9EAEE; --mute:#989CA6; --dim:#6B7078;
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--white);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--white);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(130% 460px at 50% -110px, rgba(212,167,44,.14) 0%, rgba(212,167,44,.05) 38%, rgba(212,167,44,0) 72%),
+    linear-gradient(180deg,#111317 0%, var(--bg) 320px, #0C0E10 100%);
+  background-repeat:no-repeat;
+}
 a{color:inherit}
-.wrap{max-width:600px;margin:0 auto;padding:0 18px 40px}
-.hero{padding:24px 0 0}
+::selection{background:rgba(212,167,44,.32);color:#fff}
+.wrap{max-width:600px;margin:0 auto;padding:0 20px 46px}
+
+/* ── top bar ── */
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0 0}
 .wm{display:inline-block;line-height:0}
-.wm img{display:block;height:22px;width:auto}
-.kicker{margin:22px 0 8px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
-h1{margin:0;font-size:clamp(26px,7.6vw,36px);line-height:1.22;font-weight:800;letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
-.sub{margin:12px 0 0;font-size:14.5px;line-height:1.6;color:#C4C7CE;word-break:keep-all}
-.sub b{color:#FFFFFF;font-weight:800}
-.rule{height:5px;border-top:2px solid var(--gold);border-bottom:1px solid rgba(212,167,44,.5);margin:20px 0 0}
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
-.steps li{font-size:12.5px;color:#C9CCD3;background:#15161B;border:1px solid #23242B;border-radius:999px;padding:6px 11px;white-space:nowrap}
-.steps li b{color:var(--gold);margin-right:4px}
-.card{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
-.tag{display:flex;align-items:baseline;gap:8px;margin:0 0 11px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--gold)}
-.tag span{color:var(--mute);font-weight:600;letter-spacing:0;font-size:12px}
-.copy-btn{display:block;width:100%;min-height:60px;border:0;border-radius:14px;background:var(--gold);color:#0B0B0D;font:inherit;font-weight:800;font-size:17px;letter-spacing:-.01em;padding:14px 12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 26px rgba(212,167,44,.16);transition:background-color .15s,color .15s,transform .08s}
-.copy-btn:active{transform:scale(.985)}
-.copy-btn.copied{background:#FFFFFF;color:#0B0B0D}
-.copy-btn.ghost{background:transparent;color:var(--white);border:1.5px solid var(--gold);box-shadow:none}
-.copy-btn.ghost.copied{background:#FFFFFF;color:#0B0B0D;border-color:#FFFFFF}
-.hint{margin:10px 2px 0;font-size:13px;line-height:1.55;color:var(--mute);word-break:keep-all}
-.status{margin:10px 2px 0;font-size:13.5px;font-weight:700;min-height:20px;line-height:1.45}
-.status.ok{color:var(--gold)}
-.status.fail{color:#FF9A9A}
-details{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden}
-summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:13.5px;font-weight:700;color:#C9CCD3;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wm img{display:block;height:21px;width:auto}
+.idx{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);font-variant-numeric:tabular-nums}
+.idx b{color:var(--gold);font-weight:800}
+.idx i{font-style:normal}
+
+/* ── hero ── */
+.hero{padding:0}
+.kicker{display:flex;align-items:center;gap:10px;margin:34px 0 14px;font-size:11.5px;font-weight:800;letter-spacing:.17em;color:var(--gold)}
+.kicker::before{content:"";width:22px;height:1px;flex:none;background:linear-gradient(90deg,rgba(212,167,44,0),var(--gold))}
+h1{margin:0;font-size:clamp(29px,8.4vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.04em;word-break:keep-all;text-wrap:balance}
+.sub{margin:16px 0 0;font-size:14.5px;line-height:1.68;color:#BFC3CB;word-break:keep-all}
+.sub b{color:#FFFFFF;font-weight:700}
+.rule{position:relative;height:1px;margin:28px 0 0;background:linear-gradient(90deg,rgba(212,167,44,0),rgba(212,167,44,.85) 14%,#F6DA86 50%,rgba(212,167,44,.85) 86%,rgba(212,167,44,0))}
+.rule::after{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16) 50%,rgba(255,255,255,0))}
+
+/* ── 3-col step bar ── */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.steps li{display:flex;flex-direction:column;gap:7px;min-height:80px;padding:12px 11px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.016));
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.steps .n{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);font-variant-numeric:tabular-nums}
+.steps .t{font-size:12.5px;line-height:1.36;font-weight:600;color:#E7E9ED;letter-spacing:-.01em;word-break:keep-all}
+
+/* ── glass card ── */
+.card{position:relative;margin-top:20px;padding:18px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(165deg,rgba(255,255,255,.058),rgba(255,255,255,.018) 42%,rgba(255,255,255,.028));
+  border:1px solid var(--line);
+  box-shadow:0 34px 70px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent)}
+.card.main{border-color:rgba(212,167,44,.30);
+  background:linear-gradient(165deg,rgba(212,167,44,.085),rgba(255,255,255,.02) 40%,rgba(255,255,255,.024))}
+.card.main::before{background:linear-gradient(90deg,transparent,rgba(240,203,92,.95) 50%,transparent)}
+.tag{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 14px}
+.tag .l{display:flex;align-items:center;gap:9px;min-width:0}
+.tag .k{flex:none;font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold)}
+.tag .sep{flex:none;width:1px;height:10px;background:rgba(212,167,44,.5)}
+.tag .d{font-size:12px;font-weight:600;color:#B9BDC5;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag .len{flex:none;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--gold-hi);padding:4px 9px;border-radius:999px;border:1px solid rgba(212,167,44,.34);background:rgba(212,167,44,.07);font-variant-numeric:tabular-nums}
+
+/* ── copy buttons ── */
+.copy-btn{position:relative;display:block;width:100%;min-height:62px;text-align:center;border:0;border-radius:16px;cursor:pointer;
+  background:linear-gradient(180deg,#EFCC62 0%,#D4A72C 48%,#BE9120 100%);
+  color:#14110A;font:inherit;font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.3;padding:15px 14px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.28),0 18px 38px -16px rgba(212,167,44,.6);
+  transition:transform .09s ease,filter .18s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.copy-btn:active{transform:scale(.985);filter:brightness(.97)}
+.copy-btn.ghost{background:linear-gradient(180deg,rgba(212,167,44,.13),rgba(212,167,44,.04));color:var(--gold-hi);border:1.5px solid rgba(212,167,44,.6);font-size:16px;min-height:58px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.copy-btn.ghost:active{background:rgba(212,167,44,.18)}
+.copy-btn.copied{background:linear-gradient(180deg,#FFFFFF 0%,#ECECEC 100%);color:#0E1013;border-color:#FFFFFF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(255,255,255,.38)}
+.copy-btn.copied::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));
+  animation:sheen .7s ease-out 1;pointer-events:none}
+@keyframes sheen{from{left:-60%}to{left:130%}}
+
+.status{display:none;margin:12px 0 0;padding:11px 13px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;word-break:keep-all}
+.status.ok{display:flex;gap:8px;align-items:flex-start;color:#F6E7B4;background:rgba(212,167,44,.10);border:1px solid rgba(212,167,44,.30);animation:rise .28s ease-out 1}
+.status.ok .chk{flex:none;color:var(--gold-hi);font-weight:800}
+.status.fail{display:block;color:#FFB4B4;background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.26)}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.hint{margin:12px 2px 0;font-size:13px;line-height:1.62;color:var(--mute);word-break:keep-all}
+
+details{margin-top:14px;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:rgba(0,0,0,.30);overflow:hidden;transition:border-color .2s ease}
+details[open]{border-color:rgba(212,167,44,.28)}
+summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:13.5px;font-weight:600;color:#D3D6DC;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"\25BE";color:var(--gold);font-size:12px;transition:transform .2s}
-details[open] summary::after{transform:rotate(180deg)}
-pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.7;color:var(--body);max-height:46vh;overflow:auto;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-.cta{margin-top:24px;display:flex;flex-direction:column;gap:10px}
-.cta-main{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16.5px;letter-spacing:-.01em;padding:16px 14px;border-radius:14px;border:1.5px solid var(--gold);color:var(--gold);background:var(--gold-soft)}
-.cta-main:active{background:rgba(212,167,44,.16)}
-.cta-follow{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:14.5px;color:var(--white);padding:12px 14px;border-radius:14px;background:#15161B;border:1px solid #23242B}
-.cta-follow span{display:block;margin-top:3px;font-weight:500;font-size:12.5px;color:#8F939C}
-.foot{margin-top:26px;text-align:center;font-size:11.5px;color:var(--dim);letter-spacing:.02em}
+summary::after{content:"";flex:none;width:7px;height:7px;margin-right:2px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.28);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  font-family:inherit;font-size:13px;line-height:1.72;color:#DDE0E6;max-height:46vh;overflow:auto;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* ── CTA ── */
+.cta{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.cta-main{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16.5px;letter-spacing:-.01em;padding:17px 14px;border-radius:16px;
+  border:1px solid rgba(212,167,44,.62);color:var(--gold-hi);
+  background:linear-gradient(180deg,rgba(212,167,44,.16),rgba(212,167,44,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);-webkit-tap-highlight-color:transparent}
+.cta-main:active{background:rgba(212,167,44,.22)}
+
+/* ── AI series nav ── */
+.series{margin-top:26px;padding:18px 16px 16px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.series-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 14px}
+.series-head h2{margin:0;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
+.series-head span{font-size:11px;color:var(--dim);letter-spacing:.02em;white-space:nowrap}
+.group + .group{margin-top:14px}
+.group-label{display:flex;align-items:center;gap:7px;margin:0 2px 8px;font-size:11.5px;font-weight:700;color:#A9ADB5;letter-spacing:.01em}
+.group-label b{color:var(--gold-hi);font-weight:800}
+.group-label span{color:var(--dim);font-weight:500}
+.group-label::after{content:"";flex:1;height:1px;margin-left:4px;background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,0))}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pill{display:flex;align-items:center;gap:8px;text-decoration:none;padding:11px 12px;border-radius:13px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);
+  font-size:13.5px;font-weight:700;color:#E8EAEE;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+.pill .num{font-size:10px;font-weight:800;color:var(--dim);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.pill .nm{flex:1}
+.pill .now{font-size:9px;font-weight:800;letter-spacing:.1em;color:#14110A;background:var(--gold);padding:2px 5px;border-radius:4px}
+.pill.cur{background:linear-gradient(180deg,rgba(212,167,44,.17),rgba(212,167,44,.06));border-color:rgba(212,167,44,.55);color:#FFFFFF}
+.pill.cur .num{color:var(--gold)}
+.ig{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:11px 10px;border-radius:12px;text-decoration:none;
+  font-size:12.5px;font-weight:600;color:#C9CCD3;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.ig span{color:var(--gold);font-weight:800}
+
+.foot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-size:11.5px;color:var(--dim);letter-spacing:.03em}
 .foot a{text-decoration:none}
+
 @media (min-width:560px){
-  .wm img{height:26px}
-  .card{padding:20px}
+  .wm img{height:25px}
+  .card{padding:22px}
+  .steps .t{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
 }
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="hero">
-    <a class="wm" href="/" aria-label="8TONGOLF 홈"><img src="/assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a>
+    <div class="top">
+      <a class="wm" href="/" aria-label="8TONGOLF 홈"><img src="/assets/logo_wordmark_white.png" width="2400" height="243" alt="8TONGOLF"></a>
+      <span class="idx" aria-label="AI 프롬프트 시리즈 8종 중 01번"><b>01</b> / 08</span>
+    </div>
     <p class="kicker">8TONGOLF · CHATGPT 전용 프롬프트</p>
     <h1>ChatGPT 스윙유형 확인 프롬프트</h1>
     <p class="sub">버튼 한 번으로 <b>3,294자</b> 메인 프롬프트가 통째로 복사됩니다. ChatGPT 새 대화에 붙여넣고, <b>백스윙 탑 사진 1장</b>만 같이 올려 보세요.</p>
     <div class="rule" aria-hidden="true"></div>
-    <ul class="steps">
-      <li><b>1</b>프롬프트 복사</li>
-      <li><b>2</b>ChatGPT에 붙여넣기</li>
-      <li><b>3</b>백스윙 탑 사진 1장 업로드</li>
-    </ul>
+    <ol class="steps" aria-label="사용 순서 3단계">
+      <li><span class="n">01</span><span class="t">프롬프트 복사</span></li>
+      <li><span class="n">02</span><span class="t">ChatGPT에 붙여넣기</span></li>
+      <li><span class="n">03</span><span class="t">백스윙 탑 사진 1장 업로드</span></li>
+    </ol>
   </header>
 
-  <section class="card" aria-labelledby="tagMain">
-    <p class="tag" id="tagMain">MAIN <span>메인 프롬프트 v3.0 · 사진 1장 업로드용</span></p>
-    <button type="button" class="copy-btn" id="btnMain" aria-describedby="statusMain">📋 메인 프롬프트 v3.0 전체 복사</button>
+  <section class="card main" aria-labelledby="tagMain">
+    <div class="tag" id="tagMain">
+      <span class="l"><span class="k">MAIN</span><span class="sep" aria-hidden="true"></span><span class="d">메인 프롬프트 v3.0</span></span>
+      <span class="len">3,294자</span>
+    </div>
+    <button type="button" class="copy-btn" id="btnMain" aria-describedby="statusMain" data-label="📋 메인 프롬프트 v3.0 전체 복사" data-ok="3,294자 전체가 복사됐어요. ChatGPT 새 대화에 붙여넣고 백스윙 탑 사진 1장을 올려 보세요." data-fail="자동 복사가 안 됐어요. 아래 펼쳐진 미리보기를 길게 눌러 전체 선택 → 복사해 주세요.">📋 메인 프롬프트 v3.0 전체 복사</button>
     <p class="status" id="statusMain" role="status" aria-live="polite"></p>
     <p class="hint">사진 위에 노란 수직선·그립 원·상체 기울기 선까지 그려 주는 v3.0 정본 그대로입니다.</p>
     <details id="detMain">
-      <summary>미리보기 펼쳐 보기 · 3,294자 전문</summary>
+      <summary><span>미리보기 펼쳐 보기 · 3,294자 전문</span></summary>
       <pre id="mainText">너는 짐 하디(Jim Hardy)의 원플레인·투플레인 이론과 8TONGOLF(8톤골프)의 스윙 기준을 완벽히 이해하는 수석 스윙 분석 코치야.
 내가 올린 '백스윙 탑 사진 1장'을 보고, 반드시 [1단계: 사진 위 기준선 표기 이미지 생성]과 [2단계: 왜 그런지 이유 + 부가 분석 글]을 함께 제공해 줘.
 
@@ -169,13 +266,16 @@ pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre
     </details>
   </section>
 
-  <section class="card" aria-labelledby="tagAux">
-    <p class="tag" id="tagAux">BONUS <span>캐러셀 6종 보조 프롬프트 · 추가 질문용</span></p>
-    <button type="button" class="copy-btn ghost" id="btnAux" aria-describedby="statusAux">📋 보조 프롬프트 6종 전체 복사</button>
+  <section class="card aux" aria-labelledby="tagAux">
+    <div class="tag" id="tagAux">
+      <span class="l"><span class="k">BONUS</span><span class="sep" aria-hidden="true"></span><span class="d">보조 프롬프트 6종 · 추가 질문용</span></span>
+      <span class="len">773자</span>
+    </div>
+    <button type="button" class="copy-btn ghost" id="btnAux" aria-describedby="statusAux" data-label="📋 보조 프롬프트 6종 전체 복사" data-ok="보조 프롬프트 6종이 복사됐어요. ChatGPT에 추가 질문으로 붙여넣어 보세요." data-fail="자동 복사가 안 됐어요. 아래 펼쳐진 미리보기를 길게 눌러 전체 선택 → 복사해 주세요.">📋 보조 프롬프트 6종 전체 복사</button>
     <p class="status" id="statusAux" role="status" aria-live="polite"></p>
     <p class="hint">스윙유형 판별 · 섞인 구간 찾기 · 미스샷 원인 3초 컷 · 나한테 맞는 드릴 1개 · 연습장 10분 루틴 · 3단계 성장 로드맵</p>
     <details id="detAux">
-      <summary>미리보기 펼쳐 보기 · 보조 프롬프트 6종</summary>
+      <summary><span>미리보기 펼쳐 보기 · 보조 프롬프트 6종</span></summary>
       <pre id="auxText">🧩 캐러셀 6종 보조 프롬프트 (추가 질문용)
 
 1. 스윙유형 판별
@@ -200,10 +300,32 @@ pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre
 
   <nav class="cta" aria-label="다음 단계">
     <a class="cta-main" href="https://8tongolf.com/check/">8초 자가진단 바로 해보기 →</a>
-    <a class="cta-follow" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener">@8tongolf 팔로우<span>Gemini · Claude · Muse · Pickle 시리즈 예고</span></a>
   </nav>
 
-  <p class="foot"><a href="https://8tongolf.com/">© 2027 8TONGOLF · 8tongolf.com</a></p>
+  <section class="series" aria-labelledby="seriesTitle">
+    <div class="series-head"><h2 id="seriesTitle">8TONGOLF · AI PROMPT SERIES</h2><span>8종 전용</span></div>
+    <div class="group">
+      <p class="group-label"><b>두뇌 4종</b><span>깊이 판별 · 분석</span></p>
+      <div class="grid">
+        <a class="pill cur" href="/prompt/" aria-current="page"><span class="num">01</span><span class="nm">ChatGPT</span><span class="now">NOW</span></a>
+        <a class="pill" href="/prompt/claude/"><span class="num">02</span><span class="nm">Claude</span></a>
+        <a class="pill" href="/prompt/gemini/"><span class="num">03</span><span class="nm">Gemini</span></a>
+        <a class="pill" href="/prompt/codex/"><span class="num">04</span><span class="nm">Codex</span></a>
+      </div>
+    </div>
+    <div class="group">
+      <p class="group-label"><b>비서 4종</b><span>루틴 · 기록 · 피드백</span></p>
+      <div class="grid">
+        <a class="pill" href="/prompt/pickle/"><span class="num">05</span><span class="nm">Pickle</span></a>
+        <a class="pill" href="/prompt/muse/"><span class="num">06</span><span class="nm">Muse</span></a>
+        <a class="pill" href="/prompt/duet/"><span class="num">07</span><span class="nm">Duet</span></a>
+        <a class="pill" href="/prompt/dot/"><span class="num">08</span><span class="nm">Dot</span></a>
+      </div>
+    </div>
+    <a class="ig" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener">@8tongolf 팔로우 · 새 시리즈 소식 받기 <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <footer class="foot"><a href="https://8tongolf.com/">© 2027 8TONGOLF · 8tongolf.com</a></footer>
 </main>
 
 <script>
@@ -260,7 +382,7 @@ pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre
     }
   }
 
-  function setup(btnId, preId, statusId, label, okMsg, failMsg){
+  function setup(btnId, preId, statusId){
     var btn = document.getElementById(btnId);
     var pre = document.getElementById(preId);
     var st = document.getElementById(statusId);
@@ -271,15 +393,19 @@ pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre
     function setOk(){
       btn.textContent = '✅ 복사 완료!';
       btn.classList.add('copied');
-      if(st){ st.textContent = okMsg; st.className = 'status ok'; }
+      if(st){
+        st.className = 'status ok';
+        st.innerHTML = '<span class="chk" aria-hidden="true">✓</span><span></span>';
+        st.lastChild.textContent = btn.dataset.ok || '';
+      }
       clearTimeout(timer);
       timer = setTimeout(function(){
-        btn.textContent = label;
+        btn.textContent = btn.dataset.label || '';
         btn.classList.remove('copied');
       }, 2600);
     }
     function setFail(){
-      if(st){ st.textContent = failMsg; st.className = 'status fail'; }
+      if(st){ st.textContent = btn.dataset.fail || ''; st.className = 'status fail'; }
       if(det) det.open = true;
       try{
         var r = document.createRange();
@@ -294,14 +420,8 @@ pre{margin:0;padding:12px 14px 14px;border-top:1px solid #1E1F25;white-space:pre
     });
   }
 
-  setup('btnMain', 'mainText', 'statusMain',
-    '📋 메인 프롬프트 v3.0 전체 복사',
-    '3,294자 전체가 복사됐어요. ChatGPT 새 대화에 붙여넣고 백스윙 탑 사진 1장을 올려 보세요.',
-    '자동 복사가 안 됐어요. 아래 펼쳐진 미리보기를 길게 눌러 전체 선택 → 복사해 주세요.');
-  setup('btnAux', 'auxText', 'statusAux',
-    '📋 보조 프롬프트 6종 전체 복사',
-    '보조 프롬프트 6종이 복사됐어요. ChatGPT에 추가 질문으로 붙여넣어 보세요.',
-    '자동 복사가 안 됐어요. 아래 펼쳐진 미리보기를 길게 눌러 전체 선택 → 복사해 주세요.');
+  setup('btnMain', 'mainText', 'statusMain');
+  setup('btnAux', 'auxText', 'statusAux');
 })();
 </script>
 </body>
