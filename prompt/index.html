@@ -161,6 +161,9 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
 .pill .now{font-size:9px;font-weight:800;letter-spacing:.1em;color:#14110A;background:var(--gold);padding:2px 5px;border-radius:4px}
 .pill.cur{background:linear-gradient(180deg,rgba(212,167,44,.17),rgba(212,167,44,.06));border-color:rgba(212,167,44,.55);color:#FFFFFF}
 .pill.cur .num{color:var(--gold)}
+.pill.locked{background:rgba(255,255,255,.016);border-color:rgba(255,255,255,.055);color:#8C9099;cursor:default}
+.pill.locked .num{color:#63676F}
+.pill .lock{font-size:9.5px;font-weight:700;letter-spacing:.005em;color:#A4A8B0;white-space:nowrap;flex:none}
 .ig{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:11px 10px;border-radius:12px;text-decoration:none;
   font-size:12.5px;font-weight:600;color:#C9CCD3;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
 .ig span{color:var(--gold);font-weight:800}
@@ -177,6 +180,92 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
 </style>
+<!-- Google tag (gtag.js) · G-6W2BTEYMS4 · 2026-12-25 GA4 13항목(?notrack=1 · 봇 차단 · 공통 매개변수) -->
+<script>
+(function(){
+  var PAGE = "prompt";
+  var GA_ID = "G-6W2BTEYMS4";
+  var NOTRACK_KEY = "8ton_notrack";
+  /* 자동화 봇(Playwright·HeadlessChrome)·크롤러·미리보기 UA */
+  var BOT_UA = /HeadlessChrome|Playwright|Puppeteer|bot|crawl|spider|slurp|facebookexternalhit|kakaotalk-scrap|preview/i;
+  /* 1) ?notrack=1 → 이 브라우저 측정 제외(프로님 폰·내부 QA) / ?notrack=0 → 해제 */
+  try {
+    var qs = window.location.search || "";
+    if (/[?&]notrack=1(?:&|$)/.test(qs)) localStorage.setItem(NOTRACK_KEY, "1");
+    else if (/[?&]notrack=0(?:&|$)/.test(qs)) localStorage.removeItem(NOTRACK_KEY);
+  } catch (e) {}
+  /* 2) 제외 대상이면 gtag.js 자체를 불러오지 않음 → g/collect 전송 0 · 로그 0 */
+  var BLOCKED = false;
+  try {
+    if (localStorage.getItem(NOTRACK_KEY) === "1") BLOCKED = true;
+    if (navigator.webdriver === true) BLOCKED = true;
+    if (BOT_UA.test(navigator.userAgent || "")) BLOCKED = true;
+  } catch (e) {}
+  /* 3) 방문 횟수 — 페이지별, 이번 로드에서 1회 증가 후 세션 동안 유지 */
+  var visitCount = 1;
+  try {
+    var vk = "8ton_visit_" + PAGE;
+    var prev = parseInt(localStorage.getItem(vk) || "0", 10) || 0;
+    visitCount = prev + 1;
+    localStorage.setItem(vk, String(visitCount));
+  } catch (e) {}
+  /* 4) 인앱/브라우저 종류 */
+  var ua = navigator.userAgent || "";
+  var BROWSER = /Instagram/i.test(ua) ? "instagram"
+    : /KAKAOTALK/i.test(ua) ? "kakaotalk"
+    : /NAVER/i.test(ua) ? "naver"
+    : /CriOS|Chrome|Chromium/i.test(ua) ? "chrome"
+    : /Safari/i.test(ua) ? "safari"
+    : "other";
+  /* 5) 공통 매개변수 — 모든 이벤트에 자동 병합 (build_tag 는 check 가 window.__8tBuildTag 설정 시) */
+  var SHARED = { is_returning: visitCount > 1, visit_count: visitCount, in_app_browser_type: BROWSER };
+  /* r21 (#20) — UTM 유입별 전환 추적: utm_source/medium/campaign 을 sessionStorage·localStorage 에 보존 */
+  var UTM = (function(){
+    try {
+      var UKEY = "8tg_utm";
+      var q = new URLSearchParams(window.location.search || "");
+      var u = { source: q.get("utm_source") || "", medium: q.get("utm_medium") || "", campaign: q.get("utm_campaign") || "" };
+      if (u.source || u.medium || u.campaign) {
+        var rec = JSON.stringify({ source: u.source, medium: u.medium, campaign: u.campaign, ts: Date.now() });
+        localStorage.setItem(UKEY, rec); sessionStorage.setItem(UKEY, rec);
+      }
+      var raw = sessionStorage.getItem(UKEY) || localStorage.getItem(UKEY);
+      if (raw) { var o = JSON.parse(raw); return { source: o.source || "", medium: o.medium || "", campaign: o.campaign || "" }; }
+    } catch (e) {}
+    return { source: "", medium: "", campaign: "" };
+  })();
+  window.__8tUtm = UTM;
+  /* r21.1 — 실제 발송 이벤트명(check_start·check_complete·sheet_open 등)까지 UTM 병합 */
+  function isUtmEvent(n){ return n === "check_start" || n === "check_complete" || n === "diag_start" || n === "diag_complete" || n === "kakao_cta_click" || n === "pdf_save" || n === "self_check" || n === "sheet_open"; }
+  window.__8tGa = { page: PAGE, blocked: BLOCKED, visit_count: visitCount, is_returning: visitCount > 1, in_app_browser_type: BROWSER, shared: SHARED };
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag(){ if (!BLOCKED) window.dataLayer.push(arguments); };
+  window.__8tEv = function(name, params){
+    if (BLOCKED || typeof window.gtag !== "function") return;
+    var p = {};
+    if (params && typeof params === "object") { for (var k in params) p[k] = params[k]; }
+    for (var s in SHARED) { if (!(s in p)) p[s] = SHARED[s]; }
+    if (window.__8tBuildTag && !("build_tag" in p)) p.build_tag = window.__8tBuildTag;
+    if (UTM.source && isUtmEvent(name)) {
+      if (!("utm_source" in p)) p.utm_source = UTM.source;
+      if (UTM.medium && !("utm_medium" in p)) p.utm_medium = UTM.medium;
+      if (UTM.campaign && !("utm_campaign" in p)) p.utm_campaign = UTM.campaign;
+    }
+    try { window.gtag("event", name, p); } catch (e) {}
+  };
+  if (BLOCKED) return;
+  var sc = document.createElement("script");
+  sc.async = true;
+  sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  (document.head || document.documentElement).appendChild(sc);
+  window.gtag("js", new Date());
+  window.gtag("config", GA_ID);
+  /* 6) in_app_browser_type — 페이지 로드 1회 (DOMContentLoaded 후 build_tag 확정 시점) */
+  document.addEventListener("DOMContentLoaded", function(){
+    window.__8tEv("in_app_browser_type", { page: PAGE, browser: BROWSER });
+  });
+})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -302,29 +391,6 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
     <a class="cta-main" href="https://8tongolf.com/check/">8초 자가진단 바로 해보기 →</a>
   </nav>
 
-  <section class="series" aria-labelledby="seriesTitle">
-    <div class="series-head"><h2 id="seriesTitle">8TONGOLF · AI PROMPT SERIES</h2><span>8종 전용</span></div>
-    <div class="group">
-      <p class="group-label"><b>두뇌 4종</b><span>깊이 판별 · 분석</span></p>
-      <div class="grid">
-        <a class="pill cur" href="/prompt/" aria-current="page"><span class="num">01</span><span class="nm">ChatGPT</span><span class="now">NOW</span></a>
-        <a class="pill" href="/prompt/claude/"><span class="num">02</span><span class="nm">Claude</span></a>
-        <a class="pill" href="/prompt/gemini/"><span class="num">03</span><span class="nm">Gemini</span></a>
-        <a class="pill" href="/prompt/codex/"><span class="num">04</span><span class="nm">Codex</span></a>
-      </div>
-    </div>
-    <div class="group">
-      <p class="group-label"><b>비서 4종</b><span>루틴 · 기록 · 피드백</span></p>
-      <div class="grid">
-        <a class="pill" href="/prompt/pickle/"><span class="num">05</span><span class="nm">Pickle</span></a>
-        <a class="pill" href="/prompt/muse/"><span class="num">06</span><span class="nm">Muse</span></a>
-        <a class="pill" href="/prompt/duet/"><span class="num">07</span><span class="nm">Duet</span></a>
-        <a class="pill" href="/prompt/dot/"><span class="num">08</span><span class="nm">Dot</span></a>
-      </div>
-    </div>
-    <a class="ig" href="https://www.instagram.com/8tongolf/" target="_blank" rel="noopener">@8tongolf 팔로우 · 새 시리즈 소식 받기 <span aria-hidden="true">↗</span></a>
-  </section>
-
   <footer class="foot"><a href="https://8tongolf.com/">© 2027 8TONGOLF · 8tongolf.com</a></footer>
 </main>
 
@@ -382,7 +448,7 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
     }
   }
 
-  function setup(btnId, preId, statusId){
+  function setup(btnId, preId, statusId, evName){
     var btn = document.getElementById(btnId);
     var pre = document.getElementById(preId);
     var st = document.getElementById(statusId);
@@ -393,6 +459,7 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
     function setOk(){
       btn.textContent = '✅ 복사 완료!';
       btn.classList.add('copied');
+      try { if (typeof gtag === 'function') gtag('event', evName); } catch (e) {}
       if(st){
         st.className = 'status ok';
         st.innerHTML = '<span class="chk" aria-hidden="true">✓</span><span></span>';
@@ -420,8 +487,8 @@ pre{margin:0;padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.06);b
     });
   }
 
-  setup('btnMain', 'mainText', 'statusMain');
-  setup('btnAux', 'auxText', 'statusAux');
+  setup('btnMain', 'mainText', 'statusMain', 'prompt_copy_main');
+  setup('btnAux', 'auxText', 'statusAux', 'prompt_copy_aux');
 })();
 </script>
 </body>
